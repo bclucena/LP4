@@ -39,6 +39,7 @@
 @import url('./screens/board.css');
 @import url('./screens/learning-path.css');
 @import url('./screens/activity.css');
+@import url('./screens/activity-tutorial.css');
 
 /* ---------- Atalho de volta ao catálogo (só no mockup) ---------- */
 .c-back-catalog {

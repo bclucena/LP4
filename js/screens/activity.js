@@ -23,6 +23,7 @@ import { pollMech, openMech } from './activity/poll.js';
 import mosaic from './activity/mosaic.js';
 import exam from './activity/exam.js';
 import { hasIntro, introView, introClose, introFooter } from './activity/intro.js';
+import { hasTutorial, tutorialDialog, restartTutorial } from './activity/tutorial.js';
 
 /* Atividades (fluxo ludos-pro-fluxo, Atividade-Quiz-v2.dc.html): menu de atividades com a capa do curso, barra de desempenho
    (progresso, tempo, sequência, vidas e pontos), a mecânica da vez e o rodapé "Continuar".
@@ -60,6 +61,8 @@ function tweaksFromHash() {
     type: ['b', 'c'].includes(p.get('tipografia')) ? p.get('tipografia') : 'a', // c = LP 4.0 (a B mais os ajustes do Figma)
     card: false, // padrão: conteúdo sem card (o tweak saiu)
     apoio: p.get('apoio') !== '0',
+    // Tutorial animado (tweak, 01/12/2026): ligado = modal com o passo a passo animado antes de começar cada mecânica.
+    tutorial: p.get('tutorial') === 'ligado',
   };
 }
 
@@ -79,7 +82,7 @@ function initialState(loading) {
     loading, view: firstOpen(status), status, justDone: null,
     xp: START.xp, coins: START.coins, lives: START.lives, streak: 0, gain: null, gainFrom: null,
     hidden: false, trailOpen: false, closed: {}, started: {}, restarted: {}, noCoins: {}, resume: null, review: {}, redoAsk: false, consult: false, group: null, search: { open: false, q: '' },
-    exit: false, finalAsk: false, finalText: '', fx: {}, tw, intro: false, explain: null,
+    exit: false, finalAsk: false, finalText: '', fx: {}, tw, intro: false, explain: null, tutorial: null,
   };
   MECHS.forEach(m => { state[m.key] = m.init(); });
   const item = itemFromHash();
@@ -148,6 +151,7 @@ function view(state, ctx) {
     ${state.leave ? switchDialog(state) : ''}
     ${state.finalAsk ? finalDialog(state) : ''}
     ${explain ? explainDialog(f, fx(state, 'dialog')) : ''}
+    ${state.tutorial ? tutorialDialog(state.tutorial, fx(state, 'dialog')) : ''}
     ${side ? '' : trailSheet(state, { pctOf: pctFor(state) })}
     ${side ? '' : moreSheet(state)}
   </div>`;
@@ -180,6 +184,7 @@ function introScreen(state, side) {
       </div>
       ${footer(introFooter)}
     </div>
+    ${state.tutorial ? tutorialDialog(state.tutorial, fx(state, 'dialog')) : ''}
   </div>`;
 }
 
@@ -237,10 +242,20 @@ function toggleGroup(ctx, key) {
     Com movimento reduzido, troca direto. */
 const START_LEAVE_MS = 600;
 
+/** Abre o modal do tutorial animado da mecânica `id` (a animação começa do início). */
+function openTutorial(ctx, id) {
+  sfx('click');
+  restartTutorial();
+  ctx.set({ tutorial: id, fx: { dialog: true } });
+}
+
 function startAct(ctx) {
   if (!ctx.state.intro || ctx.starting) return;
   if (ctx.state.redoAsk) { actions.redoMech(ctx); return; } // Enter na escolha: refazer
   if (ctx.state.resume) { actions.resumeGroup(ctx); return; } // Enter na escolha: continuar de onde parou
+  // Tutorial animado (tweak): antes de entrar na mecânica, o modal com o passo a passo; "Começar" volta aqui e segue.
+  if (ctx.state.tw.tutorial && !ctx.tutorialOk && hasTutorial(ctx.state.view)) { openTutorial(ctx, ctx.state.view); return; }
+  ctx.tutorialOk = false;
   sfx('click');
   // A atividade passa a contar como realizada (começada) no menu: dá para abrir e ver as mecânicas dela.
   const gk = groupKeyOf(ctx.state);
@@ -456,12 +471,34 @@ const actions = {
   finalText: (ctx, el) => ctx.set({ finalText: el.value }),
 
   ...Object.assign({}, ...MECHS.map(m => m.actions)),
+
+  // Tutorial animado (tweak): fechar volta à apresentação; "Ver de novo" recomeça a animação; "Começar" entra na mecânica.
+  closeTutorial: ctx => ctx.set({ tutorial: null }),
+  replayTutorial: ctx => { sfx('click'); restartTutorial(); ctx.render(); },
+  beginTutorial: ctx => {
+    const id = ctx.state.tutorial;
+    ctx.state.tutorial = null;
+    if (id === EXAM_ID) { ctx.tutorialOk = true; exam.actions.startExam(ctx); return; }
+    ctx.tutorialOk = true;
+    startAct(ctx);
+  },
+  // Avaliação: depois de digitar "Iniciar", o tutorial (com o tweak) vem antes das questões.
+  startExam: ctx => {
+    const s = ctx.state;
+    if (s.tw.tutorial && !ctx.tutorialOk && s.finalText.trim().toLowerCase() === 'iniciar') { ctx.state.finalAsk = false; openTutorial(ctx, EXAM_ID); return; }
+    ctx.tutorialOk = false;
+    exam.actions.startExam(ctx);
+  },
 };
 
 /* ---------- Teclado ---------- */
 function onKey(ctx, e) {
   const s = ctx.state;
   if (s.loading) return;
+  if (s.tutorial) {
+    if (e.key === 'Escape') actions.closeTutorial(ctx);
+    return;
+  }
   if (s.intro) {
     if (e.key === 'Enter' && !e.target.closest?.('button, a, input, textarea')) { e.preventDefault(); startAct(ctx); }
     return;
@@ -529,7 +566,7 @@ export function mountActivity(root, { loading = true } = {}) {
 
   // Relógios: um tique por segundo para a mecânica aberta (e para a avaliação, que conta mesmo fora da tela).
   const timer = setInterval(() => {
-    if (ctx.destroyed || ctx.state.loading || ctx.state.intro || ctx.state.exit || ctx.state.leave || ctx.state.consult || ctx.state.finalAsk) return;
+    if (ctx.destroyed || ctx.state.loading || ctx.state.intro || ctx.state.tutorial || ctx.state.exit || ctx.state.leave || ctx.state.consult || ctx.state.finalAsk) return;
     for (const m of MECHS) if (m.tick && (m.id === ctx.state.view || m.tickAlways)) m.tick(ctx);
   }, 1000);
 

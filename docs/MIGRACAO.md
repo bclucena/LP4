@@ -1425,3 +1425,27 @@ Catálogo (páginas de documentação, em `index.html`):
   original.
 - Último módulo (`eTrimEnd`): os pins preenchem desde o começo do trecho (a primeira reta depois do cartão recebe pin) e a
   trilha termina cortada no último pin. Antes o grupo era alinhado ao fim e sobravam retas vazias no começo.
+
+### Atividades: tutorial animado antes de cada mecânica (tweak, 01/12/2026)
+
+- Tweak **Tutorial animado** (Desligado / Ligado; `tutorial=ligado`). Ligado: ao tocar em "Iniciar" (apresentação inicial ou
+  entre mecânicas) e, na Avaliação, depois de digitar "Iniciar", abre um modal "Como jogar" com um wireframe animado e os 3
+  passos da mecânica; o passo da vez acende junto com a animação. "Começar" entra na mecânica, "Ver de novo" recomeça a
+  animação e o X (ou Esc) volta para a apresentação.
+- As 16 mecânicas têm o seu: Quiz, Quiz com apoio, Slideshow, Caça-palavras, Emparedado, Memória, Misturadinho, No lugar,
+  Ordenadinho, Quebra-cabeça, 7 erros, This or that, Enquete, Enquete aberta, Mosaico e Avaliação.
+- Código: `js/screens/activity/tutorial.js` (wireframes e passos) e `css/screens/activity-tutorial.css` (palco 16:10 em %,
+  dedo animado e linha do tempo em 3 fases: aperta em 12/42/72% e solta em 24/54/84% de um loop de 10,5s; classes `t-on-N`,
+  `t-off-N`, `t-gone-N`, `t-sel-N`, `t-ok-N`, `t-bad-N`, `t-hl-N`, `t-grow-N`, `t-ghost-N`). Só tokens semânticos; confere
+  nos dois temas. Com movimento reduzido, mostra o estado final sem animação.
+
+### Avaliação: textos na escala das demais atividades (01/12/2026)
+
+- Apresentação, resultado e gabarito da Avaliação seguem os textos das outras mecânicas (coluna de 720): títulos 18/28 700
+  (eram 30/40 e 20/32), textos 14/20 (eram 16/24), rótulos 12/16, valores dos cartões 16/24 700 (eram 18–20); medidor do
+  resultado com 240px (era 300) e % em 18/28. Só dentro da tela de atividade (`.c-act`, fim de css/screens/activity.css); o
+  diálogo da avaliação no Curso e no Tabuleiro não muda.
+- Cards de informação da avaliação (01/12/2026): no molde do card de pontos e moedas do Curso (`.c-cd-box`): ícone num
+  quadrado cinza, valor em negrito 14/20 e rótulo 12/16 embaixo ("encerramento", "performance mínima", "máximo de moedas",
+  "pontuação máxima"; moedas com o LP-Icon coin). Encerramento na largura toda e os outros três lado a lado (no mobile, 2 e
+  1). Vale na tela de Atividades e no diálogo da avaliação do Curso e do Tabuleiro (`js/components/exam-dialog.js`).

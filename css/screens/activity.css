@@ -1876,24 +1876,14 @@
 .c-act-exam__flag { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background-color: var(--color-background-subtle); color: var(--color-text-brand); }
 .c-act-exam__sub { margin-top: -12px; color: var(--color-text-primary); font-size: 16px; line-height: 24px; font-weight: 600; text-align: center; text-wrap: balance; }
 .c-act-exam__text { color: var(--color-text-default); font-size: 16px; line-height: 24px; text-wrap: pretty; }
-.c-act-exam__infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-
-.c-act-exam__info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 16px 20px;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-xl);
-  background-color: var(--color-surface-elevated);
+/* Cards de informação da avaliação (01/12/2026): os de pontos e moedas do Curso (.c-cd-box); encerramento em cima, na
+   largura toda, e os outros três lado a lado (2 colunas no mobile). */
+.c-act-exam__infos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.c-act-exam__infos > :first-child { grid-column: 1 / -1; }
+@media (max-width: 599px) {
+  .c-act-exam__infos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c-act-exam__infos > :last-child { grid-column: 1 / -1; }
 }
-
-.c-act-exam__info svg { flex: none; }
-.c-act-exam__info > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.c-act-exam__info-label { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
-.c-act-exam__info b { color: var(--color-text-primary); font-size: 18px; line-height: 24px; font-weight: 700; }
-.c-act-exam__info small { color: var(--color-text-secondary); font-size: 14px; font-weight: 500; }
 
 .c-act-exam__note {
   display: flex;
@@ -3769,3 +3759,23 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 .c-act-bank { padding: 0; background-color: transparent; }
 .c-act-bank.is-over { padding: 8px; border-color: var(--color-action); }
 .c-act-ord__bank { padding-top: 0; border-top: 0; }
+
+/* ==================== Avaliação na escala das mecânicas (01/12/2026) ====================
+   Apresentação, resultado e gabarito da Avaliação seguem os textos das demais atividades (coluna de 720): título 18/28 700,
+   textos 14/20 (body), rótulos 12/16 e valores 16/24 700. Antes o título era 30/40 e os textos 16/24. Só dentro da tela de
+   atividade (.c-act): o diálogo da avaliação no Curso e no Tabuleiro fica como está. */
+.c-act .c-act-exam__title h2,
+.c-act .c-act-result__title,
+.c-act .c-act-review__head h2 { font-size: 18px; line-height: 28px; font-weight: 700; letter-spacing: 0; }
+.c-act .c-act-exam__flag { width: 36px; height: 36px; }
+.c-act .c-act-exam__sub,
+.c-act .c-act-exam__text,
+.c-act .c-act-result__text,
+.c-act .c-act-review__head p { font-size: 14px; line-height: 20px; }
+.c-act .c-act-exam__sub { margin-top: -8px; }
+.c-act .c-act-result__stats b { font-size: 16px; line-height: 24px; }
+.c-act .c-act-result__stats > div { padding: 12px 16px; }
+.c-act .c-act-result__pct b { font-size: 18px; line-height: 28px; }
+.c-act .c-act-result__gauge { width: 240px; }
+.c-act .c-act-result__icon svg { width: 56px; height: 56px; }
+.c-act .c-act-review__item > div > b { font-size: 14px; line-height: 20px; }

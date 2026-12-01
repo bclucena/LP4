@@ -70,6 +70,9 @@ export const tweaks = {
     // Sidebar (30/11/2026): o menu de atividades encostado na lateral (padrão) ou flutuando, solto das bordas (desktop).
     { id: 'sidebar', section: 'Layout', label: 'Sidebar', hint: 'Vale no desktop (menu lateral). Float: o menu solto das bordas, com cantos arredondados e sombra', type: 'choice', default: 'default',
       options: [{ value: 'default', label: 'Default' }, { value: 'float', label: 'Float' }] },
+    // Tutorial animado (01/12/2026): modal com um wireframe animado do passo a passo antes de começar cada mecânica.
+    { id: 'tutorial', section: 'Tutorial', label: 'Tutorial animado', hint: 'Ligado: ao tocar em Iniciar, um modal mostra em animação como jogar a mecânica, em 3 passos', type: 'choice', default: 'desligado',
+      options: [{ value: 'desligado', label: 'Desligado' }, { value: 'ligado', label: 'Ligado' }] },
     { id: 'tipografia', section: 'Layout', label: 'Tipografia', hint: 'LP 4.0: tamanhos de fonte, alturas de linha e espaçamentos dos estilos do design system LP 4.0 no Figma', type: 'choice', options: [...versions, { value: 'c', label: 'LP 4.0' }], default: 'a' },
     { id: 'apoio', section: 'Ordenadinho', label: 'Imagem de apoio', type: 'switch', default: true },
   ],
