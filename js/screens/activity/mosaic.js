@@ -72,7 +72,7 @@ export default {
     const perfect = !badN && !missN;
     const why = perfect ? 'Você encontrou os 4 princípios da acessibilidade: perceptível, operável, compreensível e robusto.'
       : `Você acertou ${okN} de ${TOTAL}. Os 4 princípios são perceptível, operável, compreensível e robusto${missN ? ' (os que faltaram estão em amarelo)' : ''}.`;
-    const res = verdict(perfect, { why, title: perfect ? 'Correto!' : okN ? 'Quase!' : 'Incorreto!' });
+    const res = verdict(perfect, { why, topic: 'Os 4 princípios da acessibilidade', title: perfect ? 'Correto!' : okN ? 'Quase!' : 'Incorreto!' });
     return s.justDone === 14 ? { ...defaultFooter(s), ...res } : { label: 'Conferindo…', action: '', disabled: true, ...res };
   },
   pct: s => Math.min(1, s.mos.sel.length / TOTAL) * 0.8,

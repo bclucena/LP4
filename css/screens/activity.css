@@ -2482,16 +2482,8 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 /* Explicação: outlined, com o fundo da página para destacar da faixa colorida. */
 .c-act-foot .c-act-foot__explain { background-color: var(--color-background-default); }
 
-/* Modal da explicação: o diálogo das atividades (.c-act-dialog) com o selo no tom e a etiqueta "Explicação". */
+/* Selo de sucesso dos diálogos das atividades. A explicação (bottom sheet) só tem título do conteúdo e texto (01/12/2026). */
 .c-act-dialog__badge--success { background-color: var(--color-background-success); color: var(--color-text-success); }
-.c-act-explain__kicker {
-  color: var(--color-text-brand);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 .c-act-explain__actions { justify-content: flex-end; }
 
 /* Mobile: resultado numa linha própria (ícone 36, título 14/20), botões dividindo a linha de baixo. */
@@ -3698,8 +3690,6 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
    14/22 (o de leitura) e 4 entre eles; selo do resultado de 40 com ícone de 20, ao lado do texto. Antes: título 20/32 e texto
    16/24, num selo de 48. */
 .c-act-explain { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 12px 16px; }
-.c-act-explain .c-act-dialog__badge { flex: none; width: 40px; height: 40px; border-radius: var(--radius-lg); }
-.c-act-explain .c-act-dialog__badge .c-icon { width: 20px; height: 20px; }
 .c-act-explain .c-act-dialog__text { flex: 1 1 0; min-width: 0; gap: 4px; font-size: 14px; line-height: 22px; }
 .c-act-explain .c-act-dialog__title { font-size: 16px; line-height: 24px; }
 .c-act-explain .c-act-dialog__actions { flex: 1 1 100%; }

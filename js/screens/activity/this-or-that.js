@@ -78,7 +78,7 @@ export default {
     const ok = t.rev && t.pick === q.c;
     return {
       label: !t.rev ? 'Confirmar' : t.i + 1 >= TT.length ? 'Ver resultado' : 'Próxima', action: 'ttAct', disabled: !t.rev && !t.pick,
-      ...(t.rev ? { tone: ok ? 'success' : 'error', feedback: { tone: ok ? 'success' : 'error', title: ok ? 'Correto!' : 'Incorreto!', text: q.e } } : {}),
+      ...(t.rev ? { tone: ok ? 'success' : 'error', feedback: { tone: ok ? 'success' : 'error', title: ok ? 'Correto!' : 'Incorreto!', text: q.e, topic: q.et } } : {}),
     };
   },
   keys: (ctx, e) => {

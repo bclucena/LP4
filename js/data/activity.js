@@ -147,9 +147,9 @@ export const START = { xp: 250, coins: 80, lives: 3 };
 
 /* ---------- 1. Quiz ---------- */
 export const quiz = [
-  { q: 'Qual tag HTML5 é utilizada para definir a navegação principal de um site?', o: ["<div class='nav'>", '<nav>', '<navigation>', '<menu-bar>'], c: 1, e: 'Tags semânticas dizem o papel de cada parte da página, não só a aparência. A <nav> agrupa os links de navegação principais: leitores de tela a anunciam como uma região própria e permitem pular direto para ela, e buscadores entendem a estrutura do site. Uma <div> com classe "nav" só funciona visualmente; para o navegador, ela não significa nada.' },
-  { q: 'Qual propriedade CSS é utilizada para alterar a cor de fundo de um elemento?', o: ['color', 'background-color', 'border-color', 'fill-style'], c: 1, e: 'No CSS, cada propriedade cuida de uma parte da caixa do elemento. O fundo é a área atrás do conteúdo e do padding, e pode receber cor (background-color), imagem ou gradiente. A cor do texto é outra propriedade (color), e a da borda também (border-color): separar essas camadas permite mudar uma sem afetar as outras.' },
-  { q: 'No Flexbox, qual propriedade alinha os itens no eixo transversal?', o: ['justify-content', 'align-items', 'flex-direction', 'grid-gap'], c: 1, e: 'O Flexbox trabalha com dois eixos. O principal segue a direção dos itens (linha ou coluna, definida em flex-direction) e é alinhado com justify-content. O transversal é perpendicular a ele, e é ali que align-items atua: numa linha, ele alinha os itens no sentido vertical (topo, centro, base ou esticados).' },
+  { q: 'Qual tag HTML5 é utilizada para definir a navegação principal de um site?', o: ["<div class='nav'>", '<nav>', '<navigation>', '<menu-bar>'], c: 1, et: 'Tags semânticas e a navegação', e: 'Tags semânticas dizem o papel de cada parte da página, não só a aparência. A <nav> agrupa os links de navegação principais: leitores de tela a anunciam como uma região própria e permitem pular direto para ela, e buscadores entendem a estrutura do site. Uma <div> com classe "nav" só funciona visualmente; para o navegador, ela não significa nada.' },
+  { q: 'Qual propriedade CSS é utilizada para alterar a cor de fundo de um elemento?', o: ['color', 'background-color', 'border-color', 'fill-style'], c: 1, et: 'As camadas da caixa no CSS', e: 'No CSS, cada propriedade cuida de uma parte da caixa do elemento. O fundo é a área atrás do conteúdo e do padding, e pode receber cor (background-color), imagem ou gradiente. A cor do texto é outra propriedade (color), e a da borda também (border-color): separar essas camadas permite mudar uma sem afetar as outras.' },
+  { q: 'No Flexbox, qual propriedade alinha os itens no eixo transversal?', o: ['justify-content', 'align-items', 'flex-direction', 'grid-gap'], c: 1, et: 'Os dois eixos do Flexbox', e: 'O Flexbox trabalha com dois eixos. O principal segue a direção dos itens (linha ou coluna, definida em flex-direction) e é alinhado com justify-content. O transversal é perpendicular a ele, e é ali que align-items atua: numa linha, ele alinha os itens no sentido vertical (topo, centro, base ou esticados).' },
 ];
 export const QUIZ_TIME = 20;
 
@@ -160,15 +160,15 @@ export const quizSupport = [
   { t: 'Estrutura semântica da página', img: 'slideshow-img-3.webp', alt: 'Esquema de uma página com cabeçalho, navegação, conteúdo e rodapé',
     p: 'Uma página bem estruturada separa as regiões pelo papel de cada uma: <header> para o cabeçalho, <nav> para a navegação, <main> para o conteúdo principal e <footer> para o rodapé. Assim navegadores, buscadores e leitores de tela entendem o que é cada parte.',
     q: 'Qual elemento deve envolver o conteúdo principal e único da página?', o: ['<section>', '<main>', '<div>', '<article>'], c: 1,
-    e: 'Cada página tem um assunto central, e o <main> é a região que o envolve, sem o cabeçalho, o menu e o rodapé, que se repetem entre páginas. Por isso ele aparece uma única vez. Leitores de tela oferecem um atalho para pular direto ao <main>, poupando quem navega pelo teclado de passar por todo o menu a cada página.' },
+    et: 'O papel do <main>', e: 'Cada página tem um assunto central, e o <main> é a região que o envolve, sem o cabeçalho, o menu e o rodapé, que se repetem entre páginas. Por isso ele aparece uma única vez. Leitores de tela oferecem um atalho para pular direto ao <main>, poupando quem navega pelo teclado de passar por todo o menu a cada página.' },
   { t: 'O modelo de caixa', img: 'slideshow-img-5.webp', alt: 'Diagrama do modelo de caixa com conteúdo, padding, borda e margem',
     p: 'No CSS, todo elemento é uma caixa. De dentro para fora, ela tem o conteúdo, o padding (espaço interno), a borda e a margem (espaço externo, que separa a caixa das vizinhas).',
     q: 'Qual propriedade cria espaço entre o conteúdo e a borda do elemento?', o: ['margin', 'padding', 'gap', 'outline'], c: 1,
-    e: 'No modelo de caixa, o espaço interno e o externo têm papéis diferentes. O padding afasta o conteúdo da borda e faz parte da caixa: recebe a cor de fundo e aumenta a área clicável. A margin fica do lado de fora, é transparente e serve para afastar a caixa das vizinhas.' },
+    et: 'Espaço interno e externo', e: 'No modelo de caixa, o espaço interno e o externo têm papéis diferentes. O padding afasta o conteúdo da borda e faz parte da caixa: recebe a cor de fundo e aumenta a área clicável. A margin fica do lado de fora, é transparente e serve para afastar a caixa das vizinhas.' },
   { t: 'Layout com Flexbox e Grid', img: 'slideshow-img-6.webp', alt: 'Comparação entre um layout em linha (Flexbox) e um em grade (Grid)',
     p: 'O Flexbox organiza itens em uma direção (linha ou coluna) e é ótimo para barras e listas. O Grid trabalha em duas dimensões ao mesmo tempo (linhas e colunas) e é indicado para o layout da página.',
     q: 'Para montar um layout em linhas e colunas ao mesmo tempo, qual recurso é o mais indicado?', o: ['Flexbox', 'Float', 'Grid', 'Position absolute'], c: 2,
-    e: 'Layouts de página costumam ter regiões alinhadas nas duas direções, como cabeçalho, barra lateral, conteúdo e rodapé. O Grid define linhas e colunas ao mesmo tempo e posiciona cada região nessa grade. O Flexbox distribui itens em uma direção por vez, ideal para componentes como menus e listas, e os dois costumam ser usados juntos.' },
+    et: 'Grid e Flexbox no layout', e: 'Layouts de página costumam ter regiões alinhadas nas duas direções, como cabeçalho, barra lateral, conteúdo e rodapé. O Grid define linhas e colunas ao mesmo tempo e posiciona cada região nessa grade. O Flexbox distribui itens em uma direção por vez, ideal para componentes como menus e listas, e os dois costumam ser usados juntos.' },
 ].map(x => ({ ...x, img: `${IMG}slots/${x.img}` }));
 
 /* ---------- 16. Slideshow ---------- */
@@ -202,6 +202,7 @@ export const slides = [
 /* ---------- 3. Caça-palavras ---------- */
 export const words = ['HTML', 'CSS', 'NAV', 'GRID', 'FLEX'];
 /** Explicação do caça-palavras (conceito): aparece em "Ver explicação" no fim. */
+export const wordsExplainTitle = 'A base das interfaces';
 export const wordsExplain = 'Essas palavras formam a base do desenvolvimento de interfaces. O HTML estrutura o conteúdo e, com tags como a NAV, diz o papel de cada parte. O CSS cuida da aparência, e dentro dele o FLEX (Flexbox) organiza itens em uma direção, enquanto o GRID monta layouts em linhas e colunas ao mesmo tempo.';
 export const WS_SIZE = 10;
 /** Caça-palavras: tempo limite para achar todas as palavras (segundos). */
@@ -212,6 +213,7 @@ export const hangman = {
   question: 'Tags semânticas facilitam a leitura do conteúdo por quais ferramentas de acessibilidade?',
   answer: 'leitores de tela',
   /** Explicação (conceito, não a resposta): aparece em "Ver explicação" ao acertar ou ao ser emparedado. */
+  explainTitle: 'Como funcionam os leitores de tela',
   explain: 'Leitores de tela são programas que transformam o conteúdo da página em voz ou em braille, usados principalmente por pessoas cegas ou com baixa visão. Eles não "veem" o layout: dependem da marcação do HTML para saber o que é cabeçalho, menu, conteúdo principal ou rodapé. Por isso as tags semânticas importam: com elas, a pessoa consegue pular entre regiões e entender a organização da página.',
   maxErrors: 5,
   hintCost: 20,
@@ -240,6 +242,7 @@ export const mix = {
   before: 'Usar tags como <header> e <nav> torna o HTML mais',
   after: ', ajudando leitores de tela e buscadores.',
   /** Explicação (conceito, não a resposta). */
+  explainTitle: 'O que é HTML semântico',
   explain: 'Um HTML é semântico quando cada tag descreve o papel do conteúdo, e não só a aparência. Em vez de usar <div> para tudo, usamos <header>, <nav>, <main>, <article> e <footer>. O resultado visual pode ser o mesmo, mas leitores de tela, buscadores e outros desenvolvedores passam a entender a estrutura da página, o que melhora a acessibilidade, o SEO e a manutenção do código.',
 };
 
@@ -258,6 +261,7 @@ export const place = {
     { id: 'p8', t: 'Pular do <h1> direto para o <h4>', g: 'b' },
   ],
   /** Explicação (conceito, não a resposta). */
+  explainTitle: 'Boas práticas de acessibilidade',
   explain: 'Acessibilidade é garantir que todas as pessoas consigam usar a página, inclusive quem usa leitor de tela, navega só pelo teclado ou tem baixa visão. As boas práticas têm algo em comum: deixam a informação explícita no código. Tags semânticas, texto alternativo, títulos em ordem e bom contraste ajudam; já depender só de cor, de textos vagos ou de elementos sem rótulo deixa parte das pessoas sem a informação.',
 };
 
@@ -270,6 +274,7 @@ export const order = {
   ],
   answer: ['o1', 'o2', 'o3', 'o4'],
   /** Explicação (conceito, não a resposta). */
+  explainTitle: 'A ordem da estrutura semântica',
   explain: 'A estrutura semântica segue a leitura natural da página. O <header> abre com a identidade do site, logo seguido da <nav> com os caminhos principais. O <main> traz o conteúdo central, único de cada página, e o <footer> fecha com informações complementares. <div> e <span> não têm significado: servem só para agrupar e estilizar, quando nenhuma tag semântica se aplica.',
 };
 
@@ -295,11 +300,11 @@ export const spot = {
 
 /* ---------- 11. This or that ---------- */
 export const thisOrThat = [
-  { q: 'Qual tag define o conteúdo principal da página?', a: '<main>', b: '<section>', c: 'a', e: 'O <main> é a região com o assunto central da página, aquilo que muda de uma página para outra. Já o <section> agrupa partes de um conteúdo com tema próprio e pode se repetir. Marcar o <main> uma única vez ajuda leitores de tela a levar a pessoa direto ao que interessa.' },
-  { q: 'Qual afirmação sobre o atributo alt é verdadeira?', a: 'Descreve a imagem para quem usa leitor de tela', b: 'Serve apenas para melhorar o SEO', c: 'a', e: 'Quem não enxerga a imagem depende de uma descrição para entender o que ela comunica. O atributo alt traz esse texto: leitores de tela o leem em voz alta, e ele também aparece quando a imagem não carrega. Imagens só decorativas usam alt vazio, para não interromper a leitura à toa.' },
-  { q: 'Para marcar o rodapé do site, use:', a: '<div id="footer">', b: '<footer>', c: 'b', e: 'Classes e ids são nomes que só fazem sentido para quem escreveu o código; o navegador não sabe o que eles representam. Já o <footer> é uma tag semântica: informa que o bloco traz informações de fechamento, como contato, direitos e links institucionais, e tecnologias assistivas reconhecem essa região sozinhas.' },
-  { q: 'Qual combinação tem melhor legibilidade?', a: 'Texto cinza-claro sobre fundo branco', b: 'Texto escuro sobre fundo claro', c: 'b', e: 'Contraste é a diferença de luminosidade entre o texto e o fundo. Quanto maior, mais fácil a leitura, especialmente para pessoas com baixa visão, daltonismo ou usando a tela no sol. As diretrizes de acessibilidade (WCAG) pedem pelo menos 4,5:1 para textos comuns, e cinza-claro sobre branco quase sempre fica abaixo disso.' },
-  { q: 'Qual texto de link é mais acessível?', a: 'Clique aqui', b: 'Baixar o relatório de 2026 (PDF)', c: 'b', e: 'Leitores de tela permitem listar todos os links da página para navegar mais rápido. Nessa lista, vários "clique aqui" ficam iguais e não dizem para onde levam. Um texto de link descritivo, que informa o destino e até o formato do arquivo, faz sentido sozinho e ajuda todo mundo a decidir se quer clicar.' },
+  { q: 'Qual tag define o conteúdo principal da página?', a: '<main>', b: '<section>', c: 'a', et: 'Conteúdo principal e seções', e: 'O <main> é a região com o assunto central da página, aquilo que muda de uma página para outra. Já o <section> agrupa partes de um conteúdo com tema próprio e pode se repetir. Marcar o <main> uma única vez ajuda leitores de tela a levar a pessoa direto ao que interessa.' },
+  { q: 'Qual afirmação sobre o atributo alt é verdadeira?', a: 'Descreve a imagem para quem usa leitor de tela', b: 'Serve apenas para melhorar o SEO', c: 'a', et: 'Texto alternativo nas imagens', e: 'Quem não enxerga a imagem depende de uma descrição para entender o que ela comunica. O atributo alt traz esse texto: leitores de tela o leem em voz alta, e ele também aparece quando a imagem não carrega. Imagens só decorativas usam alt vazio, para não interromper a leitura à toa.' },
+  { q: 'Para marcar o rodapé do site, use:', a: '<div id="footer">', b: '<footer>', c: 'b', et: 'Tags semânticas e nomes de classe', e: 'Classes e ids são nomes que só fazem sentido para quem escreveu o código; o navegador não sabe o que eles representam. Já o <footer> é uma tag semântica: informa que o bloco traz informações de fechamento, como contato, direitos e links institucionais, e tecnologias assistivas reconhecem essa região sozinhas.' },
+  { q: 'Qual combinação tem melhor legibilidade?', a: 'Texto cinza-claro sobre fundo branco', b: 'Texto escuro sobre fundo claro', c: 'b', et: 'Contraste e legibilidade', e: 'Contraste é a diferença de luminosidade entre o texto e o fundo. Quanto maior, mais fácil a leitura, especialmente para pessoas com baixa visão, daltonismo ou usando a tela no sol. As diretrizes de acessibilidade (WCAG) pedem pelo menos 4,5:1 para textos comuns, e cinza-claro sobre branco quase sempre fica abaixo disso.' },
+  { q: 'Qual texto de link é mais acessível?', a: 'Clique aqui', b: 'Baixar o relatório de 2026 (PDF)', c: 'b', et: 'Links que fazem sentido sozinhos', e: 'Leitores de tela permitem listar todos os links da página para navegar mais rápido. Nessa lista, vários "clique aqui" ficam iguais e não dizem para onde levam. Um texto de link descritivo, que informa o destino e até o formato do arquivo, faz sentido sozinho e ajuda todo mundo a decidir se quer clicar.' },
 ];
 
 /* ---------- 12. Enquete ---------- */

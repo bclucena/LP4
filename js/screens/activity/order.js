@@ -100,7 +100,7 @@ export default {
   },
   footer: s => {
     const o = s.ord;
-    const res = o.msg ? verdict(o.msg.ok, { why: O.explain }) : {};
+    const res = o.msg ? verdict(o.msg.ok, { why: O.explain, topic: O.explainTitle }) : {};
     if (s.justDone === 8) return o.msg?.ok ? { ...defaultFooter(s), ...res } : null;
     return { label: o.res ? 'Conferindo…' : 'Confirmar', action: 'ordConfirm', disabled: !o.ans.length || !!o.res, ...res };
   },

@@ -99,7 +99,7 @@ function makeQuiz({ id, key, items, label }) {
       label: last ? 'Finalizar quiz' : 'Continuar',
       action: A.go,
       tone: ok ? 'success' : 'error',
-      feedback: { tone: ok ? 'success' : 'error', icon: ok ? undefined : q.picked === -1 ? 'clock' : undefined, title: ok ? 'Correto!' : q.picked === -1 ? 'Tempo esgotado!' : 'Incorreto!', text: item.e },
+      feedback: { tone: ok ? 'success' : 'error', icon: ok ? undefined : q.picked === -1 ? 'clock' : undefined, title: ok ? 'Correto!' : q.picked === -1 ? 'Tempo esgotado!' : 'Incorreto!', text: item.e, topic: item.et },
     };
   }
 

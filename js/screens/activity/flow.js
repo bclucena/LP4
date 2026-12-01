@@ -72,9 +72,9 @@ export function finish(ctx, id, { xp = 0, coins = 0, addXp = xp, addCoins = coin
 /** Rodapé padrão: "Continuar" para a próxima atividade, liberado quando a atual está concluída. */
 /** Resultado da resposta na barra inferior: selo "Correto!"/"Incorreto!" e, com `why`, o botão "Explicação" (parts.js,
     footer). `note` = texto curto ao lado do selo, sem explicação. */
-export const verdict = (ok, { why, note, title, icon } = {}) => ({
+export const verdict = (ok, { why, topic, note, title, icon } = {}) => ({
   tone: ok ? 'success' : 'error',
-  feedback: { tone: ok ? 'success' : 'error', title: title ?? (ok ? 'Correto!' : 'Incorreto!'), text: why, note, icon },
+  feedback: { tone: ok ? 'success' : 'error', title: title ?? (ok ? 'Correto!' : 'Incorreto!'), text: why, topic, note, icon },
 });
 
 export function defaultFooter(state) {

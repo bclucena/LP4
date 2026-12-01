@@ -126,8 +126,8 @@ export default {
   view,
   actions,
   footer: s => {
-    if (errorsOf(s.hang.guessed) >= H.maxErrors && s.justDone !== 4) return { label: 'Tentar de novo', action: 'hangRetry', ...verdict(false, { title: 'Emparedado!', why: H.explain }) };
-    if (s.hang.won && s.justDone === 4) return { ...defaultFooter(s), ...verdict(true, { why: H.explain }) };
+    if (errorsOf(s.hang.guessed) >= H.maxErrors && s.justDone !== 4) return { label: 'Tentar de novo', action: 'hangRetry', ...verdict(false, { title: 'Emparedado!', why: H.explain, topic: H.explainTitle }) };
+    if (s.hang.won && s.justDone === 4) return { ...defaultFooter(s), ...verdict(true, { why: H.explain, topic: H.explainTitle }) };
     return null;
   },
   keys: (ctx, e) => {

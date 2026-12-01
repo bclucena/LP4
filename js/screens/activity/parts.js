@@ -502,10 +502,8 @@ const dialog = ({ label, close, body, enter = false }) => `<div class="c-act-dia
 export const explainDialog = (f, enter = false) => {
   const fbk = f.feedback;
   const body = `<div class="c-act-explain" aria-labelledby="act-explain-title">
-      <span class="c-act-dialog__badge c-act-dialog__badge--${fbk.tone}">${icon(fbk.icon ?? (fbk.tone === 'success' ? 'check-circle' : 'x-circle'), 24)}</span>
       <div class="c-act-dialog__text">
-        <span class="c-act-explain__kicker">Explicação</span>
-        <h2 class="c-act-dialog__title" id="act-explain-title">${esc(fbk.title)}</h2>
+        <h2 class="c-act-dialog__title" id="act-explain-title">${esc(fbk.topic ?? fbk.title)}</h2>
         <p id="act-explain-desc">${esc(fbk.text)}</p>
       </div>
     </div>`;

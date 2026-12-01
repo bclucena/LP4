@@ -5,7 +5,7 @@
 
 import { cx, esc } from '../../core/dom.js';
 import { icon } from '../../core/icons.js';
-import { words as WORDS, wordsExplain, WS_SIZE as N, WS_TIME } from '../../data/activity.js';
+import { words as WORDS, wordsExplain, wordsExplainTitle, WS_SIZE as N, WS_TIME } from '../../data/activity.js';
 import { upd, finish, later, streakOn, verdict, defaultFooter } from './flow.js';
 import { sfx } from '../../core/sound.js';
 import { pill } from '../../components/badges.js';
@@ -138,9 +138,9 @@ export default {
   actions: { wsRetry: ctx => { sfx('click'); upd(ctx, 'ws', init()); } },
   footer: s => {
     const ws = s.ws;
-    if (s.justDone === 3) return { ...defaultFooter(s), ...verdict(true, { title: 'Concluído!', why: wordsExplain }) };
+    if (s.justDone === 3) return { ...defaultFooter(s), ...verdict(true, { title: 'Concluído!', why: wordsExplain, topic: wordsExplainTitle }) };
     if (!ws.out) return null;
-    return { label: 'Tentar de novo', action: 'wsRetry', ...verdict(false, { title: 'Tempo esgotado!', icon: 'clock', why: wordsExplain }) };
+    return { label: 'Tentar de novo', action: 'wsRetry', ...verdict(false, { title: 'Tempo esgotado!', icon: 'clock', why: wordsExplain, topic: wordsExplainTitle }) };
   },
   tick,
   timer: s => (s.status[3] === 'done' ? null : s.ws.timer),

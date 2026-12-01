@@ -1402,3 +1402,12 @@ Catálogo (páginas de documentação, em `index.html`):
 - **Card de informações do Curso no tablet: progresso acima do botão (30/11/2026).** A barra de progresso saiu da coluna da esquerda (embaixo da imagem) e foi para o pé da coluna da direita, logo acima do "Continuar"; a coluna da esquerda fica com a imagem e, no pé, os infocards. No HTML o progresso voltou para dentro da coluna de informações (antes do botão); no mobile a ordem continua a mesma.
 - **Card de informações da Rota: pontos e moedas abaixo dos dados (30/11/2026; mobile e tablet).** Os infocards de pontos e moedas voltaram para a coluna de informações, logo abaixo dos dados (no tablet, na coluna da direita), e cada um fica numa linha só: ícone, ganho em negrito, "/total" e "pontos" ou "moedas" ("438/3.500 pontos", "63/500 moedas"; antes "pontos disponíveis" e "moedas disponíveis" numa 2ª linha). As caixas não mudaram. No tablet, a grade do card ficou com uma linha só (imagem à esquerda, informações à direita), sem sobra embaixo da imagem. `inlineRewards` em `js/screens/learning-path.js`.
 - **Pontos e moedas do card do Curso iguais aos da Rota (30/11/2026; mobile e tablet).** Os infocards do card de informações do Curso (e do Tabuleiro no mobile, que usa o mesmo card) passaram a ser os da Rota: uma linha só, ícone, ganho em negrito, "/total" e "pontos" ou "moedas" ("620/3.500 pontos", "62/500 moedas"). Um componente só para os dois: `inlineBox` em `js/screens/course-detail.js` (o `mobileBox` de duas linhas ficou sem uso).
+
+### Explicação: título do conteúdo, sem selo e etiqueta (01/12/2026)
+
+- O bottom sheet da explicação perdeu o selo (ícone) e a etiqueta "EXPLICAÇÃO". O título agora diz do que o texto trata
+  ("Tags semânticas e a navegação", "Contraste e legibilidade"), e o resultado ("Correto!") fica só na barra de baixo.
+- Dados: `et` em cada item do Quiz, do Quiz com apoio e do Isso ou aquilo; `explainTitle` em Emparedado, Mix de letras,
+  No lugar e Ordenadinho; `wordsExplainTitle` no Caça-palavras; Mosaico com "Os 4 princípios da acessibilidade".
+  `verdict()` recebe `topic`; o sheet usa `feedback.topic` e, sem ele, o título do resultado (Memória, 7 erros e
+  Quebra-cabeça, cujos textos ainda são dicas de resultado).

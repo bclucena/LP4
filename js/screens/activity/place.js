@@ -96,7 +96,7 @@ const actions = {
 function footer(state) {
   const pl = state.place;
   // Resultado na barra: acerto com o resumo ao lado do selo; erro com o que deu errado no botão "Explicação".
-  const res = pl.msg ? verdict(pl.msg.ok, { why: P.explain }) : {};
+  const res = pl.msg ? verdict(pl.msg.ok, { why: P.explain, topic: P.explainTitle }) : {};
   if (state.justDone === 7) return pl.msg?.ok ? { ...defaultFooter(state), ...res } : null;
   const left = listOf(state, 'bank').length;
   const ready = !left && !pl.result;
