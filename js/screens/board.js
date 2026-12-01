@@ -1122,7 +1122,7 @@ function roundedSegs(raw, R) {
     dele (um pin só, como nas faixas verticais curtas, fica exatamente no centro). Os trechos são preenchidos na ordem do
     caminho; `from`/`to` limitam o começo (folga até o cartão) e o fim. `alignEnd` (último módulo): preenche do fim para o
     começo e o último pin fica em `to`, na ponta da trilha. Devolve as posições ou null se não couberem. */
-function fixedSlots(path, n, step, from, to, { margin = 48, alignEnd = false } = {}) {
+function fixedSlots(path, n, step, from, to, { margin = 48, alignEnd = false, fillStart = false } = {}) {
   const lines = path.segs.filter(sg => sg.t === 'L' && sg.len > 1);
   // Nunca há pins nas retas que saem do cartão do módulo e que entram no cartão seguinte (30/11/2026): o primeiro trecho e o
   // último ficam vazios. No último módulo (alignEnd) a ponta não entra em cartão nenhum, e o último pin fica nela.
@@ -1139,7 +1139,7 @@ function fixedSlots(path, n, step, from, to, { margin = 48, alignEnd = false } =
   if (rows.reduce((t, r) => t + r.cap, 0) < n) return null;
   const take = new Array(rows.length).fill(0);
   let left = n;
-  const order = alignEnd ? [...rows.keys()].reverse() : [...rows.keys()];
+  const order = alignEnd && !fillStart ? [...rows.keys()].reverse() : [...rows.keys()];
   for (const k of order) { const c = Math.min(rows[k].cap, left); take[k] = c; left -= c; if (!left) break; }
   const out = [];
   rows.forEach((r, k) => {
@@ -1274,18 +1274,44 @@ function eTrimLeg(z, leg, slotsFor, card) {
     tail = [[P[0], ty], [next + E_IN, ty]];
   } else {
     if (P[0] < Q[0]) return leg;
+    next = P[0] + z.E;
+    const top = card.top + E_IN;
+    const bottom = card.top + card.h - E_IN;
     if (inner(P[1])) {
-      next = P[0] + z.E;
       tail = [P, [next + E_IN, P[1]]];
-    } else {
-      next = P[0] + z.E;
+    } else if (P[1] <= top - z.R - 8 || P[1] >= bottom + z.R + 8) {
+      // Pista bem acima ou abaixo do cartão: segue até o meio dele e entra por cima ou por baixo.
       const en = Math.round(next + z.C / 2);
-      const above = P[1] < card.top;
-      tail = [P, [en, P[1]], [en, above ? card.top + E_IN : card.top + card.h - E_IN]];
+      tail = [P, [en, P[1]], [en, P[1] < top ? top : bottom]];
+    } else {
+      // Pista rente à borda do cartão (01/12/2026): não dá para entrar por cima ou por baixo (a reta ficaria por baixo do
+      // cartão), então faz mais uma curva, sobe ou desce até uma altura dentro do cartão e entra pela esquerda.
+      const dir = P[1] < card.top + card.h / 2 ? 1 : -1;
+      const ty = P[1] + dir * Math.max(2 * z.R + 16, Math.abs(Math.min(Math.max(P[1], card.top + 32), card.top + card.h - 32) - P[1]));
+      tail = [P, [P[0], ty], [next + E_IN, ty]];
     }
   }
   const trimmed = { pts: [...pts.slice(0, k + 1), ...tail], next };
+  // Retas curtas demais para as curvas (comprimento negativo) desenham errado: fica o caminho original.
+  if (roundedSegs(trimmed.pts, z.R).segs.some(sg => sg.len < 0)) return leg;
   return slotsFor(trimmed) ? trimmed : leg;
+}
+
+/** Desktop, último módulo (01/12/2026): os pins vêm desde o começo do trecho (sem retas vazias logo depois do cartão) e a
+    trilha termina no último pin, cortada ali. Antes o grupo era alinhado ao fim e sobravam retas vazias no começo. */
+function eTrimEnd(z, leg, n, from) {
+  const path = roundedSegs(leg.pts, z.R);
+  const slots = fixedSlots(path, n, z.step, from, path.total, { alignEnd: true, fillStart: true });
+  if (!slots?.length) return leg;
+  const end = slots[slots.length - 1];
+  const raw = leg.pts;
+  const pts = raw.filter((q, k) => k === 0 || q[0] !== raw[k - 1][0] || q[1] !== raw[k - 1][1])
+    .filter((q, k, arr) => k === 0 || k === arr.length - 1 || !((arr[k - 1][0] === q[0] && q[0] === arr[k + 1][0]) || (arr[k - 1][1] === q[1] && q[1] === arr[k + 1][1])));
+  const lines = path.segs.filter(sg => sg.t === 'L');
+  const k = lines.findIndex(sg => end >= sg.s - 0.5 && end <= sg.s + sg.len + 0.5);
+  if (k < 0) return leg;
+  const P = pointAt(path, end).map(Math.round);
+  return { pts: [...pts.slice(0, k + 1), P], next: P[0] };
 }
 
 /** Vagas de pins por trecho reto do caminho (26/11/2026; desktop e tablet). Cada segmento reto (sem as curvas) recebe um número
@@ -1363,11 +1389,11 @@ function trailELayout(p, cardHs, dw = document.documentElement.clientWidth) {
     // Desktop (30/11/2026): distância fixa entre os pins (z.step, ao longo do caminho), como no mobile; só as voltas
     // necessárias para caber o grupo de pins entre os cartões (sem o comprimento mínimo z.minLeg). Substitui as vagas por trecho.
     const deskSlots = false;
-    const slotsFor = lg => { const pa = roundedSegs(lg.pts, z.R); return fixedSlots(pa, n, z.step, E_IN + 56, pa.total - (last ? 0 : E_IN + 56), { alignEnd: last }); };
+    const slotsFor = lg => { const pa = roundedSegs(lg.pts, z.R); return fixedSlots(pa, n, z.step, E_IN + 56, pa.total - (last ? 0 : E_IN + 56), { alignEnd: last, fillStart: last }); };
     const fits = lg => !!slotsFor(lg);
     if (z === E_SIZES.desk) {
       while (!fits(leg) && teeth < 40) leg = eLegPoints(z, rect, by, sides, ++teeth, last, bh);
-      if (!last) leg = eTrimLeg(z, leg, slotsFor, { top: cardY(mi + 1), h: bh });
+      leg = last ? eTrimEnd(z, leg, n, E_IN + 56) : eTrimLeg(z, leg, slotsFor, { top: cardY(mi + 1), h: bh });
     } else {
       while ((manhattan(leg.pts) < need || leg.next - x < z.minLeg) && teeth < 30) leg = eLegPoints(z, rect, by, sides, ++teeth, last, bh);
     }

@@ -1419,3 +1419,9 @@ Catálogo (páginas de documentação, em `index.html`):
   num trecho vertical, vira para a direita na pista (se ela cruza o cartão) ou na altura mais próxima dentro do cartão;
   num horizontal, segue até o meio do cartão e entra por cima ou por baixo. Só vale se os pins continuam cabendo com o
   passo fixo; a reta que entra no cartão continua sem pins (com 1 pin, ele fica no trecho anterior a ela).
+- Ajuste (01/12/2026): quando o trecho com o último pin é horizontal numa pista rente à borda do cartão seguinte (nem por
+  dentro, nem bem acima ou abaixo dele), a trilha faz mais uma curva, sobe ou desce para dentro da altura do cartão e entra
+  pela esquerda (antes seguia reta e o pin ficava na reta de entrada). Retas curtas demais para as curvas mantêm o caminho
+  original.
+- Último módulo (`eTrimEnd`): os pins preenchem desde o começo do trecho (a primeira reta depois do cartão recebe pin) e a
+  trilha termina cortada no último pin. Antes o grupo era alinhado ao fim e sobravam retas vazias no começo.
