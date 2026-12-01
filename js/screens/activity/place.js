@@ -20,7 +20,7 @@ function chip(state, id) {
   const sel = pl.sel === id;
   const ok = r === true || lock;
   return `<button type="button" class="${cx('c-act-chip-drag', ok && 'is-right', r === false && 'is-wrong', sel && 'is-selected', r === false && fx(state, 'placeCheck') && 'is-shake')}" data-action="placeTap" data-id="${id}" data-drag-place ${lock || pl.result ? 'data-fixed' : ''} aria-pressed="${sel}" aria-label="${esc(item.t)}${lock ? ', correta' : r === false ? ', errada' : sel ? ', selecionada' : ''}">
-    ${icon(ok ? 'check-circle' : r === false ? 'x-circle' : 'move', 16)}<span>${esc(item.t)}</span>
+    ${ok || r === false ? icon(ok ? 'check-circle' : 'x-circle', 16) : ''}<span>${esc(item.t)}</span>
   </button>`;
 }
 
@@ -43,7 +43,6 @@ function view(state) {
     ${head({ mech: 'No lugar', task: 'Leve cada opção ao quadro certo', how: 'Arraste e solte ou toque na opção e depois no quadro', title: esc(P.question) })}
     <div class="c-act-place__zones">${zones}</div>
     <div class="c-act-bank" data-action="placeZone" data-zone="bank" data-drop-place="bank">
-      <div class="c-act-bank__head"><b>Opções</b><span>${bank.length} de ${P.items.length} restantes</span></div>
       <div class="c-act-bank__chips">${bank.length ? bank.map(id => chip(state, id)).join('') : `<span class="c-act-bank__done">${icon('check', 16)}Tudo posicionado. Confira e confirme.</span>`}</div>
     </div>
   </section>`;
@@ -97,7 +96,7 @@ const actions = {
 function footer(state) {
   const pl = state.place;
   // Resultado na barra: acerto com o resumo ao lado do selo; erro com o que deu errado no botão "Explicação".
-  const res = pl.msg ? verdict(pl.msg.ok, { why: pl.msg.t }) : {};
+  const res = pl.msg ? verdict(pl.msg.ok, { why: P.explain }) : {};
   if (state.justDone === 7) return pl.msg?.ok ? { ...defaultFooter(state), ...res } : null;
   const left = listOf(state, 'bank').length;
   const ready = !left && !pl.result;

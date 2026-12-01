@@ -9,7 +9,7 @@ import { avatar } from '../components/avatar.js';
 import { rail } from '../components/rail.js';
 import { progressDonut, progressLabeled } from '../components/progress.js';
 import { fmtMinutes } from '../data/course-detail.js';
-import { stickyAside, mobileBox } from './course-detail.js';
+import { stickyAside, inlineBox } from './course-detail.js';
 import { route, routeSteps, routeStates, stepKinds } from '../data/learning-path.js';
 import { kindLabel, periodLabel } from '../data/missions.js';
 import { materialInfo } from '../data/library.js';
@@ -333,7 +333,7 @@ const mobileTabs = (state, d) => {
 
 /** Card da rota no mobile: os elementos do card mobile do Curso — capa limpa, selos acima do título, título, linha, a duração
     como 1ª informação, as informações
-    (ícones de 8, 10/12, "Certificado") e os infocards de pontos e moedas (mobileBox). */
+    (ícones de 8, 10/12, "Certificado") e os infocards de pontos e moedas (inlineBox, numa linha). */
 const mobileSummary = d => `<section class="c-cd-mcard c-cd-mcard--rota" aria-labelledby="lp-title">
     <div class="c-cd-mcard__media">
       <img class="c-cd-mcard__cover" src="${esc(route.cover)}" alt="" />
@@ -344,16 +344,29 @@ const mobileSummary = d => `<section class="c-cd-mcard c-cd-mcard--rota" aria-la
         <h1 class="c-cd-mcard__title" id="lp-title">${esc(route.title)}</h1>
       </div>
       <hr class="c-cd-mcard__rule" />
-      <ul class="c-cd-mcard__facts">${[[icon('clock', 12), `<b>${esc(fmtMinutes(d.totalMin))}</b> de conteúdo`], ...facts(d, 12)].map(([ic, text]) => `<li>${ic}<span>${text}</span></li>`).join('')}</ul>
-      <div class="c-cd-mcard__boxes">${mobileRewards(d)}</div>
+      <ul class="c-cd-mcard__facts">${shortFacts(d).map(([ic, text]) => `<li>${ic}<span>${text}</span></li>`).join('')}</ul>
+      ${/* Pontos e moedas logo abaixo dos dados (30/11/2026; no tablet, na coluna da direita), numa linha só: "438/3.500 pontos". */ ''}
+      <div class="c-cd-mcard__boxes c-cd-mcard__boxes--inline">${inlineRewards(d)}</div>
     </div>
   </section>`;
 
-/** Pontos e moedas no card mobile: os infocards do card mobile do Curso (mobileBox). */
-const mobileRewards = d => {
+/** Pontos e moedas do card da Rota numa linha (inlineBox, o mesmo do card do Curso). */
+const inlineRewards = d => {
   const r = routeRewards(d);
-  return `${mobileBox(icon('star', 12), fmtInt(r.got.pts), fmtInt(r.max.pts), d.finished ? 'pontos ganhos' : 'pontos disponíveis')}${mobileBox(lpIcon('coin', 12), fmtInt(r.got.coins), fmtInt(r.max.coins), d.finished ? 'moedas ganhas' : 'moedas disponíveis')}`;
+  return `${inlineBox(icon('star', 12), fmtInt(r.got.pts), fmtInt(r.max.pts), 'pontos')}${inlineBox(lpIcon('coin', 12), fmtInt(r.got.coins), fmtInt(r.max.coins), 'moedas')}`;
 };
+
+/** Dados do card de informações em texto curto, no formato do card do Curso (30/11/2026): sem negrito e sem "de conteúdo",
+    "Usuários … o curso", "Acesso …" e "Última atualização". O card lateral do desktop continua com `facts`. */
+const shortFacts = d => [
+  [icon('clock', 12), esc(fmtMinutes(d.totalMin))],
+  d.open ? [icon('shuffle', 12), 'Rota liberada'] : [lpIcon('sequence', 12), 'Rota sequencial'],
+  [icon('book', 12), `${d.courseCount} cursos e ${d.total - d.courseCount} conteúdos`],
+  [icon('users', 12), `${esc(route.started)} iniciaram`],
+  [icon('monitor', 12), 'Mobile e desktop'],
+  [lpIcon('badge-3', 12), 'Certificado'],
+  [lpIcon('calendar-check-off', 12), `Atualizado em ${esc(route.updated)}`],
+];
 
 function mobilePanel(state, d) {
   const body = state.tab === 'cursos'

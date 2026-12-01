@@ -1,5 +1,5 @@
 import { activities } from './activity.js';
-import { modules as boardModules } from './board.js';
+import { modules as boardModules, basePinCounts } from './board.js';
 
 /* Tweaks do mockup (como no protótipo ludos-pro-fluxo): variações de cada tela para revisão de design. Não fazem parte do
    produto. Cada tweak vira um parâmetro do endereço (#curso?estado=concluido), então o link compartilhado já abre a variação.
@@ -37,6 +37,8 @@ export const tweaks = {
     { id: 'estado', section: 'Rota', label: 'Estado da rota', hint: 'Liberada: nada concluído e todas as etapas disponíveis, em qualquer ordem', type: 'choice', options: [...courseStates, { value: 'liberada', label: 'Liberada' }], default: 'andamento' },
   ],
   tabuleiro: [
+    // Pins por módulo (30/11/2026): quantas atividades cada trecho da trilha tem; a trilha cresce ou encolhe junto.
+    ...boardModules.map((m, i) => ({ id: `pins${i + 1}`, section: 'Pins por módulo', label: `Módulo ${i + 1}`, type: 'range', min: 1, max: 20, step: 1, default: String(basePinCounts[i]) })),
     { id: 'estado', section: 'Curso', label: 'Estado do curso', hint: 'Trilha liberada: nada concluído e todos os pins (atividades, avaliações e missões) disponíveis, em qualquer ordem', type: 'choice', options: [...courseStates, { value: 'liberado', label: 'Trilha liberada' }], default: 'andamento' },
     { id: 'certificado', section: 'Curso', label: 'Certificado', hint: 'Aparece com o curso concluído. Em andamento: o curso faz parte de um conjunto de cursos que libera o certificado', type: 'choice', default: 'recebido',
       options: [{ value: 'recebido', label: 'Recebido' }, { value: 'andamento', label: 'Em andamento' }] },
@@ -62,6 +64,12 @@ export const tweaks = {
     // Estado da trilha (25/11/2026): os mesmos estados do Curso. "Todas liberadas" substitui o antigo switch "Desbloquear todas".
     { id: 'estado', section: 'Trilha', label: 'Estado da trilha', hint: 'Não iniciado: só a 1ª atividade do módulo 1 liberada. Em andamento: até a 5ª atividade do módulo 1. Concluído: todas liberadas. Todas liberadas: todas abertas, com a lista de mecânicas', type: 'choice', default: 'nao-iniciado',
       options: [...courseStates, { value: 'liberado', label: 'Todas liberadas' }] },
+    // Atividades (27/11/2026): o menu em "Todas liberadas" sem nada feito ou com atividades já realizadas.
+    { id: 'atividades', section: 'Trilha', label: 'Atividades', hint: 'Vale com o estado "Todas liberadas". Não feitas: os cards só iniciam a atividade, sem chevron. Feitas: as duas primeiras concluídas (o chevron mostra as mecânicas) e a terceira começada, com 5 mecânicas (3 liberadas e 2 bloqueadas)', type: 'choice', default: 'nao-feitas',
+      options: [{ value: 'nao-feitas', label: 'Não feitas' }, { value: 'feitas', label: 'Feitas' }] },
+    // Sidebar (30/11/2026): o menu de atividades encostado na lateral (padrão) ou flutuando, solto das bordas (desktop).
+    { id: 'sidebar', section: 'Layout', label: 'Sidebar', hint: 'Vale no desktop (menu lateral). Float: o menu solto das bordas, com cantos arredondados e sombra', type: 'choice', default: 'default',
+      options: [{ value: 'default', label: 'Default' }, { value: 'float', label: 'Float' }] },
     { id: 'tipografia', section: 'Layout', label: 'Tipografia', hint: 'LP 4.0: tamanhos de fonte, alturas de linha e espaçamentos dos estilos do design system LP 4.0 no Figma', type: 'choice', options: [...versions, { value: 'c', label: 'LP 4.0' }], default: 'a' },
     { id: 'apoio', section: 'Ordenadinho', label: 'Imagem de apoio', type: 'switch', default: true },
   ],

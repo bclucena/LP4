@@ -21,11 +21,11 @@ function makeQuiz({ id, key, items, label }) {
   const init = () => ({ qi: 0, answered: false, picked: null, sel: null, timer: QUIZ_TIME, correct: 0 });
   const current = q => items[Math.min(q.qi, items.length - 1)];
 
-  /** Apoio da pergunta (só no quiz com apoio): imagem 16:9 e texto, no mesmo formato dos tópicos do Slideshow. */
+  /** Apoio da pergunta (só no quiz com apoio): imagem 16:9 e texto (título e parágrafo; sem o rótulo "Texto de apoio" desde
+      30/11/2026), no mesmo formato dos tópicos do Slideshow. */
   const support = (item, q) => (item.img ? `<div class="c-act-quiz__support">
       ${figure({ src: item.img, alt: item.alt ?? item.t }, 'c-act-figure--wide')}
       <div class="c-act-slide__text">
-        <span class="c-act-read__kicker c-act-read__kicker--system">Texto de apoio</span>
         <h3 class="c-act-slide__title">${esc(item.t)}</h3>
         <p class="c-act-read__p">${code(item.p)}</p>
       </div>

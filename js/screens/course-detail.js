@@ -472,11 +472,12 @@ export function mobileSummary(d) {
       </div>
       <hr class="c-cd-mcard__rule" />
       <ul class="c-cd-mcard__facts">
-        <li>${icon('clock', 12)}<span><b>${esc(fmtMinutes(d.totalMin))}</b> de conteúdo</span></li>
-        <li>${icon('users', 12)}<span><b>${esc(course.started)}</b> Usuários iniciaram o curso</span></li>
-        <li>${icon('monitor', 12)}<span>Acesso mobile e desktop</span></li>
+        ${/* Textos curtos (30/11/2026): "3h 24min", "312 iniciaram", "Mobile e desktop", "Certificado", "Atualizado em …". */ ''}
+        <li>${icon('clock', 12)}<span>${esc(fmtMinutes(d.totalMin))}</span></li>
+        <li>${icon('users', 12)}<span>${esc(course.started)} iniciaram</span></li>
+        <li>${icon('monitor', 12)}<span>Mobile e desktop</span></li>
         <li>${lpIcon('badge-3', 12)}<span>Certificado</span></li>
-        <li>${lpIcon('calendar-check-off', 12)}<span>Última atualização <b>${esc(course.updated)}</b></span></li>
+        <li>${lpIcon('calendar-check-off', 12)}<span>Atualizado em ${esc(course.updated)}</span></li>
       </ul>
       <div class="c-cd-mcard__progress">
         <div class="c-cd-mcard__progress-head"><span>${d.finished ? 'Concluído!' : 'Progresso'}</span><span>${d.pct}%</span></div>
@@ -489,12 +490,19 @@ export function mobileSummary(d) {
           : `<span class="c-button c-button--primary c-button--block c-cd-mcard__cta" aria-disabled="true" data-state="disabled">Em breve</span>`}
       </div>
     </div>
-    <div class="c-cd-mcard__boxes">
-      ${mobileBox(icon('star', 12), fmtInt(d.rewards.got.pts), fmtInt(d.rewards.max.pts), d.finished ? 'pontos ganhos' : 'pontos disponíveis')}
-      ${mobileBox(lpIcon('coin', 12), fmtInt(d.rewards.got.coins), fmtInt(d.rewards.max.coins), d.finished ? 'moedas ganhas' : 'moedas disponíveis')}
+    ${/* Pontos e moedas numa linha só, como no card da Rota (30/11/2026): "620/3.500 pontos". */ ''}
+    <div class="c-cd-mcard__boxes c-cd-mcard__boxes--inline">
+      ${inlineBox(icon('star', 12), fmtInt(d.rewards.got.pts), fmtInt(d.rewards.max.pts), 'pontos')}
+      ${inlineBox(lpIcon('coin', 12), fmtInt(d.rewards.got.coins), fmtInt(d.rewards.max.coins), 'moedas')}
     </div>
   </section>`;
 }
+
+/** Infocard de pontos ou moedas numa linha (30/11/2026; cards de informações do Curso e da Rota): ícone, ganho em negrito,
+    "/total" e "pontos" ou "moedas" ("620/3.500 pontos"). */
+export const inlineBox = (iconHtml, got, max, unit) => `<div class="c-cd-mbox c-cd-mbox--inline">
+    <span class="c-cd-mbox__value">${iconHtml}<b>${esc(got)}</b><span class="c-cd-mbox__of">/${esc(max)} ${unit}</span></span>
+  </div>`;
 
 /** Infocard de pontos ou moedas do card mobile: ícone de 8, recebido/possível (12/16) e o rótulo (10/12) alinhado ao número. */
 export const mobileBox = (iconHtml, got, max, label) => `<div class="c-cd-mbox">

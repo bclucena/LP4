@@ -25,7 +25,7 @@ function view(state) {
       <span class="c-act-chip-drag__num">${i + 1}</span><span>${esc(text(id))}</span>
     </button>`;
   }).join('');
-  const bank = o.bank.map(id => `<button type="button" class="c-act-chip-drag c-act-chip-drag--code" data-action="ordTap" data-id="${id}" data-drag-ord ${o.res ? 'data-fixed' : ''} aria-label="${esc(text(id))}, toque para adicionar">${icon('move', 16)}<span>${esc(text(id))}</span></button>`).join('');
+  const bank = o.bank.map(id => `<button type="button" class="c-act-chip-drag c-act-chip-drag--code" data-action="ordTap" data-id="${id}" data-drag-ord ${o.res ? 'data-fixed' : ''} aria-label="${esc(text(id))}, toque para adicionar"><span>${esc(text(id))}</span></button>`).join('');
   return `<section class="c-act-card c-act-ord" aria-label="Ordenadinho">
     ${head({ mech: 'Ordenadinho', task: 'Coloque as opções na ordem certa', how: 'Arraste para a área de resposta ou toque para adicionar', title: esc(O.question) })}
     <div class="${cx('c-act-ord__layout', !img && 'c-act-ord__layout--solo')}">
@@ -36,7 +36,6 @@ function view(state) {
           ${ans || `<span class="c-act-zone__empty">${icon('download', 22)}Arraste as opções e solte aqui, na ordem</span>`}
         </div>
         <div class="c-act-ord__bank" data-drop-ord="bank">
-          <span class="c-act-ord__label">Opções · ${o.bank.length} disponíveis</span>
           <div class="c-act-ord__chips">${bank || '<span class="c-act-ord__none">Todas as opções estão na resposta</span>'}</div>
         </div>
       </div>
@@ -101,7 +100,7 @@ export default {
   },
   footer: s => {
     const o = s.ord;
-    const res = o.msg ? verdict(o.msg.ok, { why: o.msg.t }) : {};
+    const res = o.msg ? verdict(o.msg.ok, { why: O.explain }) : {};
     if (s.justDone === 8) return o.msg?.ok ? { ...defaultFooter(s), ...res } : null;
     return { label: o.res ? 'Conferindo…' : 'Confirmar', action: 'ordConfirm', disabled: !o.ans.length || !!o.res, ...res };
   },
