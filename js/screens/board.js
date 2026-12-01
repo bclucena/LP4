@@ -1244,6 +1244,50 @@ function eLegPoints(z, a, by, sides, teeth, last, bh = z.cardH) {
   return { pts, next };
 }
 
+/** Desktop (01/12/2026): depois do trecho reto com o último pin, a reta seguinte já entra no cartão do próximo módulo (antes
+    sobravam voltas vazias, porque as voltas vêm inteiras). Corta o caminho no fim desse trecho e liga direto ao cartão:
+    - trecho vertical: vira para a direita na pista, se ela cruza o cartão, ou antes dela, na altura mais próxima que ainda
+      fica dentro do cartão, e entra pela esquerda;
+    - trecho horizontal: continua até o meio do cartão e entra por cima ou por baixo (ou reto, se a pista cruza o cartão).
+    Só troca se os pins continuam cabendo (slotsFor); senão fica o caminho original. `card`: topo e altura do próximo cartão. */
+function eTrimLeg(z, leg, slotsFor, card) {
+  const raw = leg.pts;
+  const pts = raw.filter((q, k) => k === 0 || q[0] !== raw[k - 1][0] || q[1] !== raw[k - 1][1])
+    .filter((q, k, arr) => k === 0 || k === arr.length - 1 || !((arr[k - 1][0] === q[0] && q[0] === arr[k + 1][0]) || (arr[k - 1][1] === q[1] && q[1] === arr[k + 1][1])));
+  const slots = slotsFor(leg);
+  if (!slots?.length) return leg;
+  const lines = roundedSegs(pts, z.R).segs.filter(sg => sg.t === 'L');
+  const lastPin = slots[slots.length - 1];
+  const k = lines.findIndex(sg => lastPin >= sg.s - 0.5 && lastPin <= sg.s + sg.len + 0.5);
+  // O trecho seguinte ao do último pin já é o que entra no cartão: nada a cortar.
+  if (k < 0 || k >= lines.length - 2) return leg;
+  const Q = pts[k];
+  const P = pts[k + 1];
+  const inner = y => y >= card.top + 32 && y <= card.top + card.h - 32; // longe dos cantos arredondados do cartão
+  let tail;
+  let next;
+  if (Q[0] === P[0]) {
+    // Vira na altura mais próxima da ponta que ainda fica dentro do cartão (a própria pista, se ela cruza o cartão).
+    const ty = Math.min(Math.max(P[1], card.top + 32), card.top + card.h - 32);
+    if ((ty - Q[1]) * (P[1] - ty) < 0) return leg;
+    next = P[0] + z.E;
+    tail = [[P[0], ty], [next + E_IN, ty]];
+  } else {
+    if (P[0] < Q[0]) return leg;
+    if (inner(P[1])) {
+      next = P[0] + z.E;
+      tail = [P, [next + E_IN, P[1]]];
+    } else {
+      next = P[0] + z.E;
+      const en = Math.round(next + z.C / 2);
+      const above = P[1] < card.top;
+      tail = [P, [en, P[1]], [en, above ? card.top + E_IN : card.top + card.h - E_IN]];
+    }
+  }
+  const trimmed = { pts: [...pts.slice(0, k + 1), ...tail], next };
+  return slotsFor(trimmed) ? trimmed : leg;
+}
+
 /** Vagas de pins por trecho reto do caminho (26/11/2026; desktop e tablet). Cada segmento reto (sem as curvas) recebe um número
     de pins pela direção: `vCap` nos verticais e `hCap` nos horizontais; o primeiro trecho que comporta um pin (logo depois do
     cartão) e o último (antes do cartão seguinte ou da chegada) recebem 1. Os pins ficam a `margin` das curvas (não as cobrem) e
@@ -1323,6 +1367,7 @@ function trailELayout(p, cardHs, dw = document.documentElement.clientWidth) {
     const fits = lg => !!slotsFor(lg);
     if (z === E_SIZES.desk) {
       while (!fits(leg) && teeth < 40) leg = eLegPoints(z, rect, by, sides, ++teeth, last, bh);
+      if (!last) leg = eTrimLeg(z, leg, slotsFor, { top: cardY(mi + 1), h: bh });
     } else {
       while ((manhattan(leg.pts) < need || leg.next - x < z.minLeg) && teeth < 30) leg = eLegPoints(z, rect, by, sides, ++teeth, last, bh);
     }

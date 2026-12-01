@@ -1411,3 +1411,11 @@ Catálogo (páginas de documentação, em `index.html`):
   No lugar e Ordenadinho; `wordsExplainTitle` no Caça-palavras; Mosaico com "Os 4 princípios da acessibilidade".
   `verdict()` recebe `topic`; o sheet usa `feedback.topic` e, sem ele, o título do resultado (Memória, 7 erros e
   Quebra-cabeça, cujos textos ainda são dicas de resultado).
+
+### Tabuleiro (desktop): a trilha entra no cartão logo depois do último pin (01/12/2026)
+
+- As voltas da trilha E vêm inteiras, então às vezes sobravam trechos vazios entre o último pin do módulo e o cartão do
+  módulo seguinte. `eTrimLeg` (board.js) corta o caminho no fim do trecho reto com o último pin e liga direto ao cartão:
+  num trecho vertical, vira para a direita na pista (se ela cruza o cartão) ou na altura mais próxima dentro do cartão;
+  num horizontal, segue até o meio do cartão e entra por cima ou por baixo. Só vale se os pins continuam cabendo com o
+  passo fixo; a reta que entra no cartão continua sem pins (com 1 pin, ele fica no trecho anterior a ela).
