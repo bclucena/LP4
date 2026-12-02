@@ -6,7 +6,8 @@ import { minWidth } from '../core/media.js';
 import { tag, pill, mobilePill } from '../components/badges.js';
 import { avatar } from '../components/avatar.js';
 import { panel, sheetFooter } from '../components/panel.js';
-import { pagination } from '../components/pagination.js';
+import { paginationBar } from '../components/pagination.js';
+import { emptyState } from '../components/empty-state.js';
 import { progressDonut, progressLabeled, infoLine } from '../components/progress.js';
 import { pillMenu, radioMenu, categoryMenu, categoryGroup, filterDivider, singleGroup, layoutSubStrip } from '../components/filters.js';
 import { categoryMenuActions, categoryDraftActions } from '../components/category-actions.js';
@@ -15,9 +16,11 @@ import { categoryLabel, contentOptions, progressOptions, courseOrderOptions } fr
 import { courses, defaultCourseFilters, applyFilters } from '../data/courses.js';
 
 /* Cursos (handoff 1.Cursos, Layout A): abas Todos, Obrigatórios e Sugeridos, filtros, cards e paginação.
-   Cards grandes e filtros em pílulas a partir de 1180; abaixo, cards compactos e filtros em bottom sheet. */
+   Cards grandes a partir de 1000 (3 colunas; 4 a partir de 1920), filtros em pílulas e paginação a partir de 1180; abaixo,
+   cards compactos e filtros em bottom sheet. */
 
-const DESKTOP = 1180;
+const DESKTOP = 1180; // filtros em pílulas e paginação
+const BIG_CARDS = 1000; // Figma 1179: os cards grandes já aparecem com a navigation bar, em 3 colunas
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const activeCount = f => [!!f.category.cat, f.content !== 'todos', f.progress !== 'todos', f.order !== 'recentes'].filter(Boolean).length;
 
@@ -134,18 +137,26 @@ const tabsOf = () => [
 
 function view(state) {
   const desktop = minWidth(DESKTOP);
+  const big = minWidth(BIG_CARDS);
   const tabs = tabsOf();
   const list = applyFilters(courses, state.tab, state.filters);
   const dirty = !same(state.filters, defaultCourseFilters());
 
   let content;
   if (!state.loading && list.length === 0) {
-    content = `<div class="c-lib-empty"><b>Nenhum curso encontrado</b><span>Tente mudar ou limpar os filtros.</span><button type="button" data-action="clearFilters">Limpar filtros</button></div>`;
+    // Figma "Variação 1 — Empty state": com filtro, o botão refaz a busca (limpa os filtros).
+    content = emptyState({
+      title: 'Nenhum conteúdo disponível',
+      text: dirty
+        ? 'Nenhum curso ou rota de aprendizagem com esses filtros. Refaça a busca para ver todos.'
+        : 'Parece que você ainda não tem cursos ou rotas de aprendizagem atribuídas. Explore nossa biblioteca para começar sua jornada.',
+      action: dirty ? { label: 'Refazer busca', action: 'clearFilters', icon: 'rotate-ccw' } : { label: 'Ir para a biblioteca', action: 'goLibrary', icon: 'arrow-right' },
+    });
   } else {
     const cards = state.loading
-      ? range(desktop ? 6 : 8, () => (desktop ? skeletonDesktop() : skeletonCompact()))
-      : list.map(c => (desktop ? courseCard(c) : courseCardCompact(c))).join('');
-    content = `<div class="${cx('c-course-grid', desktop ? 'c-course-grid--desktop' : 'c-course-grid--compact')}">${cards}</div>`;
+      ? range(big ? 6 : 8, () => (big ? skeletonDesktop() : skeletonCompact()))
+      : list.map(c => (big ? courseCard(c) : courseCardCompact(c))).join('');
+    content = `<div class="${cx('c-course-grid', big ? 'c-course-grid--desktop' : 'c-course-grid--compact')}">${cards}</div>`;
   }
 
   return `
@@ -153,7 +164,7 @@ function view(state) {
     ${menuHeader({ tabs, tab: state.tab, filters: filterPills(state) })}
     <div class="c-courses-swipe" data-reveal="content">
       ${content}
-      ${desktop && !state.loading && list.length > 0 ? `<div class="c-lib-footer"><span>Mostrando <b>${list.length}</b> de 31</span>${pagination({ page: state.page, pages: 4 })}<span class="c-lib-footer__size">Exibir 12</span></div>` : ''}
+      ${desktop && !state.loading && list.length > 0 ? paginationBar({ shown: list.length, total: 31, page: state.page, pages: 4 }) : ''}
     </div>
     ${state.sheet ? filtersSheet(state, state.tab) : ''}`;
 }
@@ -164,6 +175,7 @@ const actions = {
   setTab: (ctx, el) => ctx.set({ tab: el.dataset.id }),
   goPage: (ctx, el) => ctx.set({ page: Number(el.dataset.page) }),
   clearFilters: ctx => ctx.set({ filters: defaultCourseFilters() }),
+  goLibrary: () => { location.hash = 'biblioteca'; },
 
   // Sheet de filtros (mobile e tablet)
   openFilters: ctx => ctx.set({ sheet: true, full: false, draft: structuredClone(ctx.state.filters), draftOpen: ctx.state.filters.category.cat, fresh: true }),

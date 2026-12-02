@@ -3,16 +3,24 @@
 /* ---------- Grade ---------- */
 .c-ce-grid--desktop {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* Figma: 3 colunas de 1179 a 1440, 4 a partir de 1920 (como Cursos) */
   gap: 16px;
   margin-top: 16px;
+}
+
+@media (max-width: 1179px) {
+  .c-ce-grid--desktop { margin-top: 0; padding: 16px 24px; }
+}
+
+@media (min-width: 1920px) {
+  .c-ce-grid--desktop { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .c-ce-grid--compact {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding: 8px;
+  padding: 16px 8px 8px;
 }
 
 @media (min-width: 768px) {
@@ -22,19 +30,13 @@
   }
 }
 
-@media (min-width: 1000px) {
-  .c-ce-grid--compact {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 /* ---------- Card ---------- */
 .c-ce-card {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--color-border-default);
   border-radius: 16px;
   background-color: var(--color-background-default);
 }
@@ -229,3 +231,52 @@
 @media (min-width: 1180px) {
   .c-ce-toast { bottom: 24px; }
 }
+
+/* ---------- Alinhamento com o Figma (01/12/2026) ---------- */
+/* Contorno por dentro e o card inteiro abre o detalhe */
+.c-ce-card::after { content: ''; position: absolute; inset: 0; z-index: 3; border: 1px solid var(--color-border-default); border-radius: inherit; pointer-events: none; }
+.c-ce-card__open { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.c-ce-card:has(.c-ce-card__open:hover) { box-shadow: var(--shadow-md); }
+.c-ce-card__badge, .c-ce-card__pills { pointer-events: none; }
+
+/* Grande (Figma "cardCertificate"): corpo 16 com 24 entre as informações e o progresso; dentro, 8 e o título numa caixa de 48 */
+.c-ce-card:not(.c-ce-card--compact) .c-ce-card__body { gap: 24px; }
+.c-ce-card:not(.c-ce-card--compact) .c-ce-card__info { display: flex; flex-direction: column; align-items: stretch; gap: 8px; color: inherit; }
+.c-ce-card:not(.c-ce-card--compact) .c-ce-card__title { margin-bottom: 8px; }
+.c-ce-card__date { display: inline-flex; align-items: center; gap: 4px; color: var(--color-text-secondary); }
+.c-ce-card__tags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Compacto (Figma "card home certificados mobile"): capa 152x86 a 8 da borda, selos na base da capa, corpo 12/8/8/8 */
+.c-ce-card--compact { gap: 0; padding: 0; }
+.c-ce-card__media { position: relative; padding: 8px 8px 0; }
+.c-ce-card__pills { position: absolute; bottom: -6px; left: 12px; z-index: 4; display: flex; gap: 1px; }
+.c-ce-card--compact .c-ce-card__body { gap: 8px; padding: 12px 8px 8px; }
+.c-ce-card__line { display: flex; align-items: center; gap: 2px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-ce-card__mtags { display: flex; gap: 2px; padding-left: 10px; }
+.c-ce-card--compact .c-ce-card__foot b { color: var(--color-text-default); font-size: 12px; line-height: 16px; }
+
+/* ---------- Detalhe (drawer e bottom sheet) ---------- */
+.c-ce-panel .c-panel__body { padding: 16px; }
+.c-ce-panel__title { display: flex; align-items: center; gap: 8px; padding: 0 16px 8px; color: var(--color-text-default); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-ce-detail { display: flex; flex-direction: column; gap: 16px; }
+.c-ce-detail__cover { aspect-ratio: 16 / 9; border-radius: 16px; }
+.c-ce-detail__title { display: flex; align-items: flex-start; gap: 8px; }
+.c-ce-detail__title h2 { flex: 1; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-ce-detail__fav { display: flex; padding: 10px; margin: -8px -8px 0 0; border-radius: 12px; color: var(--color-surface-system-emphasis); }
+.c-ce-detail__fav:hover { background-color: var(--color-surface-system-subtle); }
+.c-ce-detail__tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.c-ce-detail__rule { display: block; height: 1px; background-color: var(--color-background-muted); }
+.c-ce-detail__head h3 { color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-ce-detail__head p { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-ce-detail__tabs { display: flex; gap: 4px; }
+.c-ce-items { display: flex; flex-direction: column; gap: 16px; }
+.c-ce-item { display: flex; flex-direction: column; gap: 8px; padding: 15px; border: 1px solid var(--color-border-default); border-radius: 16px; }
+.c-ce-item__head { display: flex; align-items: flex-start; gap: 8px; color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
+.c-ce-item__icon { display: flex; flex: none; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 8px; background-color: var(--color-background-subtle); color: var(--color-icon-default); }
+.c-ce-item__body { display: flex; flex-direction: column; gap: 8px; padding-left: 40px; }
+.c-ce-item__hint, .c-ce-item__when { display: flex; align-items: center; gap: 4px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-ce-dot { width: 2px; height: 2px; border-radius: 50%; background-color: var(--color-icon-tertiary); }
+.c-ce-item__go { display: inline-flex; width: fit-content; align-items: center; gap: 4px; margin-top: 8px; color: var(--color-surface-system-emphasis); font-size: 14px; line-height: 20px; font-weight: 800; }
+.c-ce-item__go:hover { text-decoration: underline; }
+.c-ce-perf .c-progress__track { position: relative; }
+.c-ce-perf__min { position: absolute; top: 100%; width: 0; height: 0; margin-left: -3px; border: 3px solid transparent; border-bottom-color: var(--color-icon-default); transform: translateY(1px) rotate(0deg); }

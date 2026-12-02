@@ -1,10 +1,11 @@
 import { cx, esc, range } from '../core/dom.js';
 import { icon } from '../core/icons.js';
+import { lpIcon } from '../core/lp-icons.js';
 import { createView, closeOnOutside, onEscape } from '../core/view.js';
 import { minWidth } from '../core/media.js';
 import { pill } from '../components/badges.js';
 import { panel, sheetFooter } from '../components/panel.js';
-import { pagination } from '../components/pagination.js';
+import { paginationBar } from '../components/pagination.js';
 import { pillMenu, radioMenu, filterDivider, singleGroup } from '../components/filters.js';
 import { datePicker, maskDate, mpill } from '../components/mobile.js';
 import { menuTop, menuHeader } from '../shell/shell.js';
@@ -30,9 +31,9 @@ function periodLabel(f) {
 /* ---------- Linha do extrato ---------- */
 const money = (n, symbol) => `${n < 0 ? '-' : '+'}${symbol === 'pts' ? `${Math.abs(n)}pts` : `$${Math.abs(n)}`}`;
 
-/** Valor em pontos (estrela) ou moedas (cifrão): verde quando ganha, vermelho quando gasta. */
+/** Valor em pontos (estrela) ou moedas (LP-Icon coin, como no Figma): verde quando ganha, vermelho quando gasta. */
 const amount = (n, kind) =>
-  `<span class="${cx('c-ex-amount', n < 0 && 'is-negative')}">${icon(kind === 'pts' ? 'star' : 'dollar-sign', 16)}${money(n, kind)}</span>`;
+  `<span class="${cx('c-ex-amount', n < 0 && 'is-negative')}">${kind === 'pts' ? icon('star', 16) : lpIcon('coin', 16)}${money(n, kind)}</span>`;
 
 function row(e, tab, desktop) {
   const k = kinds[e.kind];
@@ -42,9 +43,9 @@ function row(e, tab, desktop) {
     ? (desktop ? pill({ label: 'Conteúdo removido pelo administrador', color: 'yellow' }) : mpill({ tone: 'warning', iconName: 'info', label: 'Conteúdo removido pelo administrador' }))
     : '';
   return `<li class="c-ex-row">
-    <span class="c-ex-row__icon" aria-hidden="true">${icon(k.icon, 16)}</span>
+    <span class="c-ex-row__icon" aria-hidden="true">${k.lp ? lpIcon(k.icon, 18) : icon(k.icon, 18)}</span>
     <div class="c-ex-row__main">
-      <p class="c-ex-row__title"><b>${k.action}</b><span class="c-ex-row__sep" aria-hidden="true"> · </span><span class="c-ex-row__name">${esc(e.name)}</span></p>
+      <p class="c-ex-row__title"><b>${k.action}</b><span class="c-ex-row__sep" aria-hidden="true"></span><span class="c-ex-row__name">${esc(e.name)}</span></p>
       <div class="c-ex-row__meta"><time datetime="${e.date}">${formatDate(e.date, desktop)}</time>${removed}</div>
     </div>
     <div class="c-ex-row__values">${showPoints ? amount(e.points, 'pts') : ''}${showCoins ? amount(e.coins, 'coins') : ''}</div>
@@ -122,8 +123,8 @@ function view(state) {
     <div class="c-ex-card" data-reveal="content">
       ${periodButton(state, desktop)}
       ${content}
-      ${desktop && !state.loading && list.length > 0 ? `<div class="c-ex-footer"><span>Mostrando <b>${list.length}</b> lançamentos</span>${pagination({ page: state.page, pages: 3 })}</div>` : ''}
     </div>
+    ${desktop && !state.loading && list.length > 0 ? paginationBar({ shown: list.length, total: 31, page: state.page, pages: 3 }) : ''}
     ${state.sheet === 'filters' ? filtersSheet(state) : ''}
     ${state.sheet === 'period' ? periodSheet(state) : ''}`;
 }

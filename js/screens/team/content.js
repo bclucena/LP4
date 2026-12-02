@@ -18,7 +18,7 @@ export function contentInfo(cb, memberProgress) {
   const current = cb.trail[cb.trail.length - 1];
   const kind = current ? (childOf[current.kind] ?? current.kind) : cb.tab;
   const items = current ? children(current.kind, current.path) : rootItems(cb.tab);
-  const hasPrazo = kind === 'curso';
+  const hasPrazo = kind === 'curso' || kind === 'rota'; // Figma: rota e curso têm Obrigatório e Prazo
   const by = cb.by === 'prazo' && !hasPrazo ? 'perf' : cb.by; // sem prazo neste nível, volta para a performance
   const dir = by === cb.by ? cb.dir : defaultDir[by];
   const sorted = sortContent(items, { by, dir }, memberProgress);
@@ -43,9 +43,10 @@ const typeTabs = (tab, cards) =>
 /** Colunas por nível. `w` é a largura em px; `compact` (1024 a 1179) estreita as colunas e tira Obrigatório e Prazo. */
 function tableCols(kind, compact) {
   if (kind === 'atividade') return [['jog', 'Jogadas', 80], ['prog', 'Progressão', 128], ['perf', 'Performance', 112]];
-  if (kind === 'modulo' || kind === 'rota') return [['prog', 'Progressão', 128], ['perf', 'Performance', 112]];
+  if (kind === 'modulo') return [['prog', 'Progressão', 128], ['perf', 'Performance', 112]];
   if (compact) return [['prog', 'Progressão', 112], ['perf', 'Performance', 96]];
-  return [['prog', 'Progressão', 128], ['perf', 'Performance', 112], ['obr', 'Obrigatório', 96], ...(kind === 'curso' ? [['prazo', 'Prazo', 112]] : [])];
+  // Rota e curso (Figma "1440 x 900" e "conteudo - curso"): Progressão 128, Performance 111, Obrigatório 100 e Prazo 96.
+  return [['prog', 'Progressão', 128], ['perf', 'Performance', 112], ['obr', 'Obrigatório', 100], ['prazo', 'Prazo', 96]];
 }
 
 function tableRow(n, i, { cols, compact, kind, memberProgress }) {
@@ -54,11 +55,12 @@ function tableRow(n, i, { cols, compact, kind, memberProgress }) {
     jog: `<span class="c-tm-ccell">${plays(n.path)}</span>`,
     prog: bar(stat(n.path, memberProgress)),
     perf: `<span class="c-tm-ccell">${stat(n.path, 5)}%</span>`,
-    obr: `<span class="c-tm-ccell c-tm-ccell--emph">${icon('check-circle', 16)}</span>`,
+    // Obrigatório: check-circle quando é; minus-circle quando não é (Figma).
+    obr: `<span class="c-tm-ccell c-tm-ccell--emph" aria-label="${requiredOf(n.path) ? 'Obrigatório' : 'Não obrigatório'}">${icon(requiredOf(n.path) ? 'check-circle' : 'minus-circle', 16)}</span>`,
     prazo: `<span class="c-tm-ccell">${date(n.path)}</span>`,
   };
-  const sub = compact && kind === 'curso'
-    ? `<span class="c-tm-crow__sub"><span class="c-tm-crow__req">${icon('check-circle', 12)}Obrigatório</span><span>Prazo ${date(n.path)}</span></span>`
+  const sub = compact && (kind === 'curso' || kind === 'rota')
+    ? `<span class="c-tm-crow__sub">${requiredOf(n.path) ? `<span class="c-tm-crow__req">${icon('check-circle', 12)}Obrigatório</span>` : ''}<span>Prazo ${date(n.path)}</span></span>`
     : '';
   const attrs = open ? `type="button" data-action="cbDrill" data-id="${n.path.join('.')}"` : '';
   return `${i > 0 ? '<div class="c-tm-rule c-tm-rule--inset"></div>' : ''}
@@ -88,7 +90,7 @@ function contentTable(cb, info, { compact, memberProgress, slide }) {
     ${typeTabs(cb.tab, false)}
     <div class="${cx('c-tm-slide', slide && `lp-slide-in-${slide === 'fwd' ? 'right' : 'left'}`)}">
       ${back}
-      <div class="c-tm-ctable">
+      <div class="${cx('c-tm-ctable', cols.length >= 4 && !compact && 'is-spread')}">
         <div class="c-tm-ctable__head">
           <div role="row" class="${cx('c-tm-ctable__cols', compact && 'is-compact')}">
             <span class="c-tm-ctable__first">${head(first)}</span>

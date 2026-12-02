@@ -1,11 +1,12 @@
 // Página do usuário da tela Gestores. A partir de 1024: indicadores, conteúdo em tabela, horas, certificados, conquistas e missões.
 // Abaixo de 1024 (versão "B"): cabeçalho enxuto, abas Resumo, Conteúdo, Certificados e Missões e um único painel por vez.
-import { esc, cx } from '../../core/dom.js';
+import { esc, cx, norm } from '../../core/dom.js';
 import { icon } from '../../core/icons.js';
+import { lpIcon } from '../../core/lp-icons.js';
 import { minWidth } from '../../core/media.js';
 import { avatar } from '../../components/avatar.js';
 import { contentBrowser } from './content.js';
-import { filterLines, sortButton } from './parts.js';
+import { filterLines, sortButton, searchField } from './parts.js';
 import {
   badgeTones, certOrderLabel, certs, fmtDate, sortCerts, missionStates, missionTitle, filterMissions,
 } from './data.js';
@@ -23,7 +24,7 @@ function profileHeader(m) {
     <span class="c-tm-head__side">
       <span class="c-tm-head__wallet">
         <span class="c-tm-wallet c-tm-wallet--points">${icon('star', 14)}100</span>
-        <span class="c-tm-wallet c-tm-wallet--coins">${icon('dollar-sign', 14)}100</span>
+        <span class="c-tm-wallet c-tm-wallet--coins">${lpIcon('coin', 14)}100</span>
       </span>
       <span class="c-tm-head__last">${icon('log-in', 16)}<b>Último acesso</b><span>31 Dez. 2027</span></span>
     </span>
@@ -111,35 +112,53 @@ const missionsCard = state => {
 };
 
 /* ---------- Certificados e missões: mobile (listas simples, em cartão próprio) ---------- */
+/* Abas Certificados e Missões (abaixo de 1024), como no Figma: título com lupa, cabeçalho "Título" com a ordenação ou o
+   Status à direita, e linhas compactas (ícone em quadrado de 24, título numa linha, data ou tipo embaixo). */
+const listSearch = (state, label) => {
+  const on = state.listSearching || !!state.lq;
+  return {
+    on,
+    action: `<button type="button" class="c-tm-icon-btn" aria-label="${label}" aria-pressed="${on}" data-action="toggleListSearch">${icon('search', 16)}</button>`,
+    field: on ? searchField({ value: state.lq, label, input: 'listSearch', clear: 'clearListSearch', key: 'tm-list-search' }) : '',
+  };
+};
+const byTerm = (state, title) => !state.lq.trim() || norm(title).includes(norm(state.lq.trim()));
+
 function certsMobile(state) {
   const label = certOrderLabel(state.certOrder);
-  return `<section id="sec-certs" class="c-tm-card c-tm-section c-tm-section--flat">
-    <header class="c-tm-section__head c-tm-section__head--between">
-      <div class="c-tm-section__title"><h2>Certificados do usuário</h2><p>Certificados recebidos pelo usuário</p></div>
-      ${sortButton({ label, kind: 'certs', aria: `Ordenar por ${label}. Tocar para mudar.` })}
+  const s = listSearch(state, 'Buscar certificado');
+  const list = sortCerts(state.certOrder).filter(c => byTerm(state, c.title));
+  return `<section id="sec-certs" class="c-tm-card c-tm-section c-tm-section--list">
+    <header class="c-tm-section__head">
+      <div class="c-tm-section__title"><h2>Certificados</h2><p>Últimos certificados recebidos</p></div>
+      <span class="c-tm-section__action">${s.action}</span>
     </header>
-    <ul class="c-tm-mlist">${sortCerts(state.certOrder).map((c, i) => `<li>${rowRule(i)}
-      <div class="c-tm-mrow"><span class="c-tm-mrow__icon">${icon('award', 20)}</span>
-        <span class="c-tm-mrow__body"><b>${esc(c.title)}</b>
-          <span class="c-tm-mrow__foot"><span class="c-tm-mrow__meta">${icon('calendar', 12)}${fmtDate(c.date)}</span>
-            <button type="button" class="c-tm-mrow__download" aria-label="Baixar certificado">${icon('download', 16)}</button></span>
-        </span>
+    ${s.field}
+    <div class="c-tm-lhead"><span class="c-tm-lhead__title">Título${icon('arrow-down', 14)}</span>${sortButton({ label, kind: 'certs', aria: `Ordenar por ${label}. Tocar para mudar.` })}</div>
+    ${list.length === 0 ? '<p class="c-tm-empty">Nenhum certificado encontrado.</p>' : ''}
+    <ul class="c-tm-mlist">${list.map((c, i) => `<li>${rowRule(i)}
+      <div class="c-tm-mrow"><span class="c-tm-mrow__icon">${lpIcon('badge-3', 16)}</span>
+        <span class="c-tm-mrow__body"><b>${esc(c.title)}</b><span class="c-tm-mrow__meta">${fmtDate(c.date)}</span></span>
+        <button type="button" class="c-tm-mrow__download" aria-label="Baixar certificado">${icon('download', 16)}</button>
       </div></li>`).join('')}</ul>
   </section>`;
 }
 
 function missionsMobile(state) {
-  const all = filterMissions(state.statusSel);
-  return `<section id="sec-missoes" class="c-tm-card c-tm-section c-tm-section--flat">
-    <header class="c-tm-section__head c-tm-section__head--between">
-      <div class="c-tm-section__title"><h2>Missões do usuário</h2><p>Missões para o usuário participar</p></div>
-      ${statusFilter(state, 'c-tm-status--corner')}
+  const s = listSearch(state, 'Buscar missão');
+  const all = filterMissions(state.statusSel).filter(() => byTerm(state, missionTitle));
+  return `<section id="sec-missoes" class="c-tm-card c-tm-section c-tm-section--list">
+    <header class="c-tm-section__head">
+      <div class="c-tm-section__title"><h2>Missões</h2><p>Missões disponíveis</p></div>
+      <span class="c-tm-section__action">${s.action}</span>
     </header>
-    ${all.length === 0 ? '<p class="c-tm-empty">Nenhuma missão com esse status.</p>' : ''}
+    ${s.field}
+    <div class="c-tm-lhead"><span class="c-tm-lhead__title">Título${icon('arrow-down', 14)}</span>${statusFilter(state)}</div>
+    ${all.length === 0 ? '<p class="c-tm-empty">Nenhuma missão encontrada.</p>' : ''}
     <ul class="c-tm-mlist">${all.map((m, i) => `<li>${rowRule(i)}
-      <div class="c-tm-mrow"><span class="c-tm-mrow__icon">${icon('target', 20)}</span>
+      <div class="c-tm-mrow"><span class="c-tm-mrow__icon">${icon('target', 16)}</span>
         <span class="c-tm-mrow__body"><b>${esc(missionTitle)}</b>
-          <span class="c-tm-mrow__foot"><span class="c-tm-mrow__meta">${icon('flag', 12)}Meta · Individual</span>${statePill(m.state)}</span>
+          <span class="c-tm-mrow__foot"><span class="c-tm-mrow__meta">${icon('flag', 12)}Meta<span class="c-tm-dot"></span>Individual</span>${statePill(m.state)}</span>
         </span>
       </div></li>`).join('')}</ul>
   </section>`;
@@ -149,7 +168,7 @@ function missionsMobile(state) {
 function summaryBlock(m) {
   const hero = [['Progressão', m.progress, 'pie-chart'], ['Performance', m.performance, 'trending-up']];
   const shortcuts = [
-    ['conteudo', '<span class="c-tm-only-m">Rotas</span><span class="c-tm-only-md">Rotas de aprendizagem</span>', m.courses, 'layers', 'rota'],
+    ['conteudo', '<span class="c-tm-only-m">Rotas</span><span class="c-tm-only-md">Rotas de aprendizagem</span>', m.courses, 'package', 'rota'],
     ['conteudo', 'Cursos', m.courses, 'book', 'curso'],
     ['certs', 'Certificados', m.certs, 'award', ''],
     ['missoes', 'Missões', m.missions, 'target', ''],
@@ -169,7 +188,7 @@ function summaryBlock(m) {
     </button>`).join('')}
   </div>
   <div class="c-tm-pair">
-    ${card({ title: 'Conquistas', subtitle: 'Últimas conquistas recebidas', body: achievementsBody(6) })}
+    ${card({ title: 'Conquistas', subtitle: 'Últimas conquistas recebidas', body: achievementsBody(8) })}
     ${card({ title: 'Horas de treinamento', subtitle: 'Quantidade de horas treinadas vs. disponíveis', body: hoursBody() })}
   </div>`;
 }
@@ -183,15 +202,15 @@ export function profileWide(state, m) {
     ['Certificados', m.certs, '/128', 'award'],
     ['Missões', m.missions, '/128', 'target'],
   ];
-  return `<div class="c-tm-profile">
-    <button type="button" class="c-tm-back-link" data-action="closeProfile">${icon('arrow-left', 14)}Voltar</button>
+  return `<button type="button" class="c-tm-back-link c-tm-back-link--page" data-action="closeProfile">${icon('arrow-left', 18)}Voltar</button>
+  <div class="c-tm-profile">
     ${profileHeader(m)}
     <div class="c-tm-stats">${stats.map(([k, v, total, ic]) => `<div class="c-tm-stat">
       <span class="c-tm-stat__label"><span class="c-tm-ibox">${icon(ic, 16)}</span>${k}</span>
       <b>${v}${total ? `<small>${total}</small>` : ''}</b>
     </div>`).join('')}</div>
     ${card({
-      id: 'sec-conteudo', title: 'Conteúdo', subtitle: 'Informação do desempenho nas rotas de aprendizagem e cursos', action: icon('search', 16), className: 'c-tm-section--content',
+      id: 'sec-conteudo', title: 'Conteúdo', subtitle: 'Informação do desempenho nas rotas e cursos', action: icon('search', 16), className: 'c-tm-section--content',
       body: contentBrowser(state.cb, { variant: 'table', compact: !minWidth(1180), memberProgress: m.progress, slide: state.slide }),
     })}
     <div class="c-tm-grid">
@@ -213,15 +232,21 @@ export function profileNarrow(state, m) {
   let panel = '';
   if (sec === 'resumo') panel = summaryBlock(m);
   else if (sec === 'conteudo') {
+    // Como no Figma, a busca fica atrás da lupa do título (abre o campo; com texto digitado, continua aberta).
+    const searching = state.cbSearching || !!state.cb.q;
     panel = card({
-      title: 'Conteúdo', subtitle: 'Informação do desempenho nas rotas e cursos',
-      body: contentBrowser(state.cb, { variant: 'cards', compact: true, search: true, memberProgress: m.progress, slide: state.slide }),
+      title: 'Conteúdo', subtitle: 'Informação do desempenho nas rotas e cursos', className: 'c-tm-section--narrow',
+      action: `<button type="button" class="c-tm-icon-btn" aria-label="Buscar conteúdo" aria-pressed="${searching}" data-action="toggleCbSearch">${icon('search', 16)}</button>`,
+      body: contentBrowser(state.cb, { variant: 'cards', compact: true, search: searching, memberProgress: m.progress, slide: state.slide }),
     });
   } else if (sec === 'missoes') panel = missionsMobile(state);
   else if (sec === 'certs') panel = certsMobile(state);
+  // Figma "user header mobile": faixa com Voltar, usuário, divisor e pontos; abaixo, a faixa das abas ("menu top mobile").
   return `<div class="c-tm-profile c-tm-profile--b">
-    <div class="c-tm-topbar"><button type="button" class="c-tm-topbar__back" data-action="closeProfile">${icon('arrow-left', 14)}Voltar</button></div>
-    ${profileHeader(m)}
+    <div class="c-tm-mhead">
+      <button type="button" class="c-tm-topbar__back" data-action="closeProfile">${icon('arrow-left', 16)}Voltar</button>
+      ${profileHeader(m)}
+    </div>
     <div role="tablist" aria-label="Seções do usuário" class="c-tm-tabs u-hide-scroll" data-scroll-key="tm-tabs">
       ${profileTabs.map(t => `<button type="button" role="tab" class="${cx('c-tm-tab', sec === t.id && 'is-on')}" aria-selected="${sec === t.id}" data-action="goSection" data-id="${t.id}" data-kind="${t.id === 'conteudo' ? 'rota' : ''}">${t.label}</button>`).join('')}
     </div>

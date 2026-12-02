@@ -25,7 +25,7 @@
 
 @media (min-width: 768px) {
   .c-fq-card {
-    padding: 16px;
+    padding: 15px; /* 16 do Figma com o contorno por dentro */
     border-radius: var(--radius-2xl);
   }
 }
@@ -214,3 +214,14 @@ button.c-fq-icon-button:hover {
   .c-fq-skeleton__row { animation: none; }
   .c-fq-icon-button { transition: none; }
 }
+
+/* Figma "div" entre as perguntas: recuado 16 dos dois lados (desktop) */
+@media (min-width: 1180px) {
+  .c-fq-divider { margin-inline: 16px; }
+}
+
+/* Regulamento aberto no próprio card (Figma 10.1 [Interna], "regulamento múltiplo"): Voltar e o título acima do documento */
+.c-fq-dochead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
+.c-fq-dochead h2 { color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-fq-back { display: inline-flex; align-items: center; gap: 4px; color: var(--color-surface-system-emphasis); font-size: 14px; line-height: 20px; font-weight: 800; }
+.c-fq-back:hover { text-decoration: underline; }

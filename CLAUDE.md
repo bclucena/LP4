@@ -51,7 +51,7 @@ de layout daqui. Leia antes de criar: `README.md`, `docs/ARQUITETURA.md` (como e
 | 360 | navigation bar | 44 | não | 360 |
 | 768 | navigation bar | 64 | não | padding 24 |
 | 1179 | navigation bar | 64 | não | padding 24 (detalhe em drawer) |
-| 1180 | menu lateral | 64 | 240 | padding 16 |
+| 1180 | menu lateral | 64 | 240 | padding 16 (esq.) / 24 (dir.) |
 | 1366 | menu lateral | 64 | 272 | padding 24 |
 | 1440+ | menu lateral | 64 | 306 | padding 24 |
 

@@ -120,11 +120,15 @@ const actions = {
   cbBack: ctx => ctx.set({ cb: { ...ctx.state.cb, trail: ctx.state.cb.trail.slice(0, -1), q: '' }, slide: 'back' }),
   cbSearch: (ctx, el) => ctx.set({ cb: { ...ctx.state.cb, q: el.value } }),
   cbClearSearch: ctx => ctx.set({ cb: { ...ctx.state.cb, q: '' } }),
+  toggleListSearch: ctx => ctx.set({ listSearching: !ctx.state.listSearching, lq: '' }),
+  listSearch: (ctx, el) => ctx.set({ lq: el.value }),
+  clearListSearch: ctx => ctx.set({ lq: '' }),
+  toggleCbSearch: ctx => ctx.set({ cbSearching: !ctx.state.cbSearching, cb: { ...ctx.state.cb, q: '' } }),
 
   /* Página do usuário abaixo de 1024: abas e atalhos do Resumo */
   goSection: (ctx, el) => {
     const { id, kind } = el.dataset;
-    ctx.set({ sec: id, cb: id === 'conteudo' ? newContent(kind || 'rota') : ctx.state.cb, statusMenu: false, slide: '', centerTab: true });
+    ctx.set({ sec: id, cb: id === 'conteudo' ? newContent(kind || 'rota') : ctx.state.cb, statusMenu: false, slide: '', centerTab: true, listSearching: false, lq: '' });
     scrollTop();
   },
 
@@ -180,12 +184,19 @@ export function mountTeam(root, { loading = true } = {}) {
       loading, member: null, course: 'todos', sort: { key: 'performance', dir: 'desc' }, page: 1, searching: false, q: '',
       menu: null, sheet: null, fresh: false, slide: '',
       // página do usuário
-      cb: newContent('rota'), sec: 'resumo', statusSel: [], statusMenu: false, certOrder: 'recent', centerTab: false,
+      cb: newContent('rota'), cbSearching: false, listSearching: false, lq: '', sec: 'resumo', statusSel: [], statusMenu: false, certOrder: 'recent', centerTab: false,
     },
     view,
     actions,
     breakpoints: [768, 1024, 1180],
     onRender: ctx => {
+      // Página do usuário = página de foco, como no Figma (B.Gestores [Interna]): sem menu lateral e sem a busca do mobile, com a
+      // navigation bar. O app limpa esses atributos ao trocar de tela (js/app.js, mountScreen).
+      const shell = document.getElementById('shell');
+      if (shell) {
+        if (ctx.state.member !== null) { shell.dataset.layout = 'focus'; shell.dataset.focusNav = ''; }
+        else if (shell.dataset.layout === 'focus') { delete shell.dataset.layout; delete shell.dataset.focusNav; }
+      }
       ctx.state.slide = ''; // a animação de troca de nível vale só para a renderização que a pediu
       if (ctx.state.centerTab) {
         ctx.state.centerTab = false;

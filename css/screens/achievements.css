@@ -3,16 +3,25 @@
 /* ---------- Grade ---------- */
 .c-ac-grid--desktop {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* Figma (Layout B): 4 colunas de 1179 a 1440, 5 a partir de 1920 */
   gap: 16px;
   margin-top: 16px;
 }
 
+@media (max-width: 1179px) {
+  .c-ac-grid--desktop { margin-top: 0; padding: 16px 24px; }
+}
+
+@media (min-width: 1920px) {
+  .c-ac-grid--desktop { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* Mobile: 3 colunas de 109 com 8 entre elas (Figma "card home conquistas mobile"); tablet: 3 colunas */
 .c-ac-grid--compact {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  padding: 8px;
+  padding: 16px 8px 8px;
 }
 
 @media (min-width: 768px) {
@@ -22,26 +31,20 @@
   }
 }
 
-@media (min-width: 1000px) {
-  .c-ac-grid--compact {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 /* ---------- Selo hexagonal ---------- */
 .c-ac-badge {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  background-image: linear-gradient(to bottom, var(--color-gray-300), var(--color-gray-400));
+  background-image: linear-gradient(to bottom, var(--color-background-skeleton), var(--color-border-strong));
   clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
-  color: #fff;
+  color: var(--color-text-on-color);
   font-weight: 900;
 }
 
 .c-ac-badge.is-done {
-  background-image: linear-gradient(to bottom, #facc15, #ea580c);
+  background-image: linear-gradient(to bottom, var(--color-border-level), var(--color-text-warning));
 }
 
 .c-ac-badge__text {
@@ -284,3 +287,30 @@
   flex-wrap: wrap;
   gap: 4px;
 }
+
+/* ---------- Card como no Figma (01/12/2026) ---------- */
+.c-ac-badge--fluid { width: 100%; aspect-ratio: 1; font-size: clamp(12px, 3.2cqw, 34px); }
+.c-ac-card { position: relative; gap: 16px; padding: 0; overflow: hidden; border: 0; container-type: inline-size; }
+.c-ac-card::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--color-border-default); border-radius: inherit; pointer-events: none; }
+.c-ac-card__media { position: relative; display: flex; width: 100%; flex-direction: column; padding: 8px 8px 0; }
+.c-ac-card__top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.c-ac-card__top > :first-child { justify-self: start; }
+.c-ac-card__body { display: flex; width: 100%; flex-direction: column; gap: 4px; padding: 0 16px 16px; }
+.c-ac-card__title { font-size: 14px; line-height: 20px; }
+.c-ac-card__status { color: var(--color-text-default); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-ac-card__status.is-done { color: var(--color-text-success); }
+
+@media (min-width: 1000px) {
+  .c-ac-card { border-radius: 16px; }
+}
+
+/* Compacto: selo quadrado a 8 da borda, "Novo" no canto, corpo 12/8/8/8 com o título centralizado em 2 linhas */
+.c-ac-card--compact { gap: 0; border-radius: 8px; }
+.c-ac-card--compact .c-ac-card__new { position: absolute; top: 8px; left: 8px; z-index: 1; }
+.c-ac-card--compact .c-ac-card__body { gap: 8px; padding: 12px 8px 8px; }
+.c-ac-card--compact .c-ac-card__title { display: -webkit-box; height: 36px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 12px; line-height: 18px; }
+.c-ac-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.c-ac-card--compact .c-ac-card__kind { gap: 2px; }
+.c-ac-card__check { color: var(--color-text-success); }
+.c-ac-card__top { height: 24px; }
+.c-ac-card__top > span { display: flex; align-items: center; }

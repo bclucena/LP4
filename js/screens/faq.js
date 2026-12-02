@@ -9,26 +9,15 @@ import { faqs, regulations, regulationPages } from '../data/faq.js';
    São duas áreas: #faq (menu lateral e "Mais") e #regulamento (menu do perfil). Não há alternador entre elas no Figma.
    - Perguntas frequentes: um card com o acordeão (uma pergunta aberta por vez). No desktop (1179+) todas começam fechadas;
      no mobile e no tablet a primeira começa aberta.
-   - Regulamentos: vários viram uma lista e cada item abre o documento em modal ("regulamento full"); com um só, o documento
-     abre direto no card ("regulamento único"). Para ver esse estado: #regulamento?unico=1.
+   - Regulamentos: vários viram uma lista e cada item abre o documento no próprio card, com "Voltar" e o título (Figma
+     10.1 [Interna], "regulamento múltiplo"); com um só, o documento abre direto no card ("regulamento único"). Para ver esse
+     estado: #regulamento?unico=1.
    O título ("Perguntas frequentes" / "Regulamentos") é o menu top do mobile e do tablet; no desktop o menu lateral já mostra a área. */
 
 /* ---------- Documento (páginas do PDF) ---------- */
 const doc = (title, className = '') =>
   `<div class="${cx('c-fq-doc', className)}" tabindex="0" role="document" aria-label="${esc(title)}">
     ${regulationPages.map((src, i) => `<img class="c-fq-doc__page" src="${src}" alt="${esc(title)}: página ${i + 1}" />`).join('')}
-  </div>`;
-
-const docModal = title =>
-  `<div class="c-fq-modal" role="dialog" aria-modal="true" aria-labelledby="fq-modal-title">
-    <div class="c-fq-modal__scrim" data-action="closeDoc"></div>
-    <div class="c-fq-modal__box">
-      <div class="c-fq-modal__head">
-        <h2 class="c-fq-modal__title" id="fq-modal-title">${esc(title)}</h2>
-        <button type="button" class="c-fq-icon-button" aria-label="Fechar" data-action="closeDoc" data-key="fq-close">${icon('x', 16)}</button>
-      </div>
-      ${doc(title, 'c-fq-doc--modal')}
-    </div>
   </div>`;
 
 /* ---------- Itens ---------- */
@@ -46,7 +35,7 @@ const faqItem = (f, i, open) =>
 
 const regulationItem = (title, i) =>
   `<div class="c-fq-item">
-    <button type="button" class="c-fq-item__header" aria-haspopup="dialog" data-action="openDoc" data-id="${i}" data-key="fq-r-${i}">
+    <button type="button" class="c-fq-item__header" data-action="openDoc" data-id="${i}" data-key="fq-r-${i}">
       <span class="c-fq-item__title">${esc(title)}</span>
       <span class="c-fq-icon-button c-fq-icon-button--link" aria-hidden="true">${icon('external-link', 16)}</span>
     </button>
@@ -73,11 +62,17 @@ function regulationView(state) {
   let content;
   if (state.loading) content = skeleton();
   else if (one) content = `<section class="c-fq-card c-fq-card--doc" aria-label="Regulamento">${doc(regulations[0])}</section>`;
-  else content = `<section class="c-fq-card" aria-label="Regulamentos">${list(regulations.map(regulationItem))}</section>`;
+  else if (state.doc !== null) {
+    const title = regulations[state.doc];
+    content = `<section class="c-fq-card c-fq-card--doc" aria-label="${esc(title)}">
+      <div class="c-fq-dochead"><button type="button" class="c-fq-back" data-action="closeDoc" data-key="fq-close">${icon('arrow-left', 16)}Voltar</button><h2>${esc(title)}</h2></div>
+      ${doc(title)}
+    </section>`;
+  } else content = `<section class="c-fq-card" aria-label="Regulamentos">${list(regulations.map(regulationItem))}</section>`;
+  const docOpen = one || state.doc !== null;
   return `
     ${menuTop({ title: one ? 'Regulamento' : 'Regulamentos', withFilter: false })}
-    <div class="${cx('c-fq', one && 'c-fq--doc')}" data-reveal="content">${content}</div>
-    ${state.doc !== null && !one ? docModal(regulations[state.doc]) : ''}`;
+    <div class="${cx('c-fq', docOpen && 'c-fq--doc')}" data-reveal="content">${content}</div>`;
 }
 
 export function mountFaq(root, { loading = true } = {}) {

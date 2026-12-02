@@ -199,23 +199,6 @@
   gap: 8px;
 }
 
-.c-rk-rules {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 12px;
-  border: 1px solid var(--color-surface-system-soft);
-  border-radius: 999px;
-  color: var(--color-surface-system-emphasis);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-}
-
-.c-rk-rules:hover {
-  background-color: var(--color-surface-system-subtle);
-}
-
 .c-rk-state {
   margin-left: auto;
   padding: 2px 8px;
@@ -235,16 +218,6 @@
   .c-rk-state {
     font-size: 12px;
   }
-}
-
-.c-rk-rules-box {
-  padding: 12px;
-  border: 1px solid var(--color-border-default);
-  border-radius: 12px;
-  background-color: var(--color-background-subtle);
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 20px;
 }
 
 .c-rk-countdown {
@@ -301,14 +274,14 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background-image: linear-gradient(to bottom right, var(--color-surface-system-default), var(--color-red-500));
+  background-image: linear-gradient(to bottom right, var(--color-surface-system-default), var(--color-surface-system-emphasis));
   box-shadow: 0 0 0 4px var(--color-border-default);
-  color: #fff;
+  color: var(--color-text-on-color);
   font-weight: 700;
 }
 
 .c-rk-face.is-crown {
-  box-shadow: 0 0 0 4px var(--color-yellow-500);
+  box-shadow: 0 0 0 3px var(--color-surface-system-accent), 0 0 0 7px var(--color-border-level);
 }
 
 .c-rk-slot__name {
@@ -346,9 +319,9 @@
   height: 128px;
 }
 
-.c-rk-slot__base--silver { --base: var(--color-gray-200); --tone: var(--color-gray-500); }
-.c-rk-slot__base--gold { --base: var(--color-yellow-100); --tone: var(--color-yellow-700); }
-.c-rk-slot__base--bronze { --base: var(--color-red-100); --tone: var(--color-red-700); }
+.c-rk-slot__base--silver { --base: var(--color-background-muted); --tone: var(--color-text-secondary); }
+.c-rk-slot__base--gold { --base: var(--color-background-warning); --tone: var(--color-text-warning); }
+.c-rk-slot__base--bronze { --base: var(--color-background-error); --tone: var(--color-text-error); }
 
 .c-rk-slot__place {
   display: flex;
@@ -394,8 +367,17 @@
   .c-rk-slot__mine { font-size: 12px; }
 }
 
-.c-rk-podium--desktop .c-rk-slot__base { height: 160px; }
-.c-rk-podium--desktop .c-rk-slot__base.is-first { height: 208px; }
+/* Figma "rankingTop3" (desktop): 306 por pódio com 16 entre eles; base em gradiente de 184 (216 no 1º, que sobe 32);
+   avatar de 90, nome 20/32, posição com o LP-Icon stepper de 32 e pontos 30/40. */
+.c-rk-podium--desktop { padding: 24px; }
+.c-rk-podium--desktop .c-rk-slot { max-width: 306px; }
+.c-rk-podium--desktop .c-rk-slot__name { font-size: 20px; line-height: 32px; }
+.c-rk-podium--desktop .c-rk-slot__label { margin-bottom: 12px; }
+.c-rk-podium--desktop .c-rk-slot__base { height: 184px; gap: 0; padding-top: 0; }
+.c-rk-podium--desktop .c-rk-slot__base.is-first { height: 216px; }
+.c-rk-podium--desktop .c-rk-slot__place { width: 32px; height: 32px; border: 0; }
+.c-rk-podium--desktop .c-rk-slot__points { font-size: 30px; line-height: 40px; }
+.c-rk-podium--desktop .c-rk-slot__mine { margin-top: 4px; padding: 4px 8px 4px 4px; background-color: var(--color-background-subtle); }
 
 /* ---------- Posições a partir do 4º ---------- */
 .c-rk-list {
@@ -477,3 +459,114 @@
   font-weight: 700;
   text-align: center;
 }
+
+/* ---------- Alinhamento com o Figma (01/12/2026) ---------- */
+.c-rk-dot { width: 2px; height: 2px; border-radius: 50%; background-color: var(--color-icon-tertiary); }
+.c-rk-card__info { align-items: center; }
+.c-rk-card__info > span { display: inline-flex; align-items: center; gap: 4px; }
+.c-rk-card__status { align-items: center; }
+
+@media (min-width: 1024px) {
+  /* Cabeçalho "Rankings (n)" com as setas de 36 (button icon) */
+  .c-rk-section--list { gap: 8px; padding: 15px; }
+  .c-rk-section--list .c-rk-track { margin-top: 0; }
+  .c-rk-arrows { display: flex; gap: 4px; }
+  .c-rk-section__head { min-height: 36px; }
+  .c-rk-section__head h2 { font-size: 14px; line-height: 20px; }
+  /* Card de ranking (Figma "cardRanking"): 136px, padding 16, raio 12; 8 entre título e informações, 16 até o rodapé */
+  .c-rk-card { gap: 8px; border-radius: 12px; }
+  .c-rk-card__foot { margin-top: 8px; }
+  .c-rk-card__faces .c-avatar + .c-avatar { margin-left: -4px; }
+  .c-rk-section--board { padding: 15px; gap: 16px; }
+}
+
+/* Paginação do carrossel (Figma "swiperPagination"): 12 do ativo e 6 dos demais, 2px de altura */
+.c-rk-dots { display: flex; justify-content: flex-end; gap: 2px; }
+.c-rk-dots i { width: 6px; height: 2px; border-radius: 999px; background-color: var(--color-surface-system-soft); }
+.c-rk-dots i.is-on { width: 12px; background-color: var(--color-surface-system-default); }
+
+/* Período e Regras (Figma "button badge icon"): 40px, padding 10, raio 12, contorno por dentro */
+.c-rk-round { position: relative; display: inline-flex; }
+.c-rk-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--color-surface-system-soft);
+  background-color: var(--color-background-default);
+  color: var(--color-surface-system-emphasis);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+.c-rk-tool:hover, .c-rk-tool[aria-expanded='true'] { background-color: var(--color-surface-system-subtle); }
+.c-rk-state { margin-left: auto; padding: 0; background: none; }
+
+/* Contagem regressiva (Figma "countdownDisplay"): 36px, padding 8/16, números 14/20 bold, unidades 12/16, separador de 1x4 */
+.c-rk-countdown { font-size: 14px; line-height: 20px; }
+.c-rk-countdown > span { display: inline-flex; align-items: center; gap: 4px; padding: 8px 16px; font-size: 14px; line-height: 20px; }
+.c-rk-countdown small { font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-rk-countdown__sep { width: 1px; height: 4px; margin: 0 4px; border-radius: 4px; background-color: var(--color-surface-system-soft); }
+
+/* Linhas a partir do 4º (Figma "rankingItem"): 64px, padding 16, posição numa coluna de 77, avatar de 32, divisor recuado 141 */
+.c-rk-row { position: relative; gap: 8px; padding: 16px; border-top: 0; }
+.c-rk-row + .c-rk-row::before { content: ''; position: absolute; top: -2px; right: 0; left: 141px; height: 1px; background-color: var(--color-background-muted); }
+.c-rk-list { gap: 4px; }
+.c-rk-row__pos { width: 77px; text-align: center; }
+.c-rk-row__avatar .c-avatar,
+.c-rk-row__avatar .c-avatar__inner { width: 32px; height: 32px; }
+.c-rk-row__main > span { color: var(--color-text-default); font-size: 12px; line-height: 16px; }
+.c-rk-row__main > span b { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
+
+@media (max-width: 1023px) {
+  .c-rk-row { padding: 12px 8px; }
+  .c-rk-row__pos { width: 24px; }
+  .c-rk-row + .c-rk-row::before { left: 72px; }
+}
+.c-rk-row__avatar { display: flex; flex: none; }
+
+@media (min-width: 1024px) {
+  .c-rk-card { padding: 15px; } /* 136px com a borda, como o contorno interno do Figma */
+}
+
+/* Mobile/tablet (Figma 4.Ranking 360): período e Regras compactos de 30 (12/18 bold, ícones de 16) na mesma linha da situação;
+   contagem em 12/16; o quadro da rodada é um cartão de raio 8 nas margens de 8. */
+@media (max-width: 1023px) {
+  .c-rk-toolbar { flex-wrap: wrap; gap: 4px; }
+  .c-rk-tool { gap: 4px; padding: 6px; border-radius: 8px; font-size: 12px; line-height: 18px; white-space: nowrap; }
+  .c-rk-tool .c-icon { width: 16px; height: 16px; }
+  .c-rk-countdown { font-size: 12px; line-height: 16px; }
+  .c-rk-countdown > span { padding: 4px 12px; font-size: 12px; line-height: 16px; }
+  .c-rk-section--board { margin: 0 8px 8px; padding: 7px; border: 1px solid var(--color-border-default); border-radius: 8px; }
+  .c-rk-slot__mine { white-space: nowrap; }
+}
+
+/* ---------- Histórico e Regras (Figma 4.1 Ranking [Interna]) ---------- */
+.c-rk-panel .c-panel__body { gap: 16px; padding: 16px; }
+.c-rk-panel__title { display: flex; align-items: center; gap: 8px; padding: 0 16px 8px; color: var(--color-text-default); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-rk-panel__hint { display: flex; gap: 4px; padding-bottom: 16px; border-bottom: 1px solid var(--color-background-muted); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-rk-panel__hint .c-icon { flex: none; }
+.c-rk-panel__rule { display: block; height: 1px; background-color: var(--color-background-muted); }
+
+.c-rk-hist { display: flex; flex-direction: column; gap: 8px; }
+.c-rk-hist__item { display: flex; flex-direction: column; gap: 16px; padding: 15px; border: 1px solid var(--color-border-default); border-radius: 16px; }
+.c-rk-hist__head { display: flex; align-items: center; gap: 8px; color: var(--color-text-default); font-size: 14px; line-height: 20px; }
+.c-rk-hist__head b { flex: 1; min-width: 0; }
+.c-rk-hist__icon { display: flex; flex: none; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 8px; background-color: var(--color-background-subtle); color: var(--color-icon-default); }
+.c-rk-hist__pos { display: flex; align-items: center; gap: 4px; padding-left: 40px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-rk-hist__pos b { color: var(--color-text-default); }
+.c-rk-hist__item .c-button { width: calc(100% - 40px); margin-left: 40px; }
+
+.c-rk-rules { display: flex; flex-direction: column; gap: 16px; }
+.c-rk-rules h3 { color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-rk-rules > p { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
+.c-rk-rules > .c-rk-rules__sub { margin-top: -12px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.c-rk-rules__box { display: flex; flex-direction: column; gap: 4px; margin-top: -8px; padding: 8px; border: 1px solid var(--color-border-default); border-radius: 8px; }
+.c-rk-rules__box b { display: flex; align-items: center; gap: 8px; color: var(--color-text-default); font-size: 14px; line-height: 20px; }
+.c-rk-rules__box span { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.c-rk-rules__tie { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 8px; background-color: var(--color-background-subtle); }
+.c-rk-rules__tie b { display: flex; align-items: center; gap: 4px; color: var(--color-text-default); font-size: 12px; line-height: 16px; }
+.c-rk-rules__tie p { padding-left: 20px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.c-rk-rules__tabs { display: flex; gap: 4px; }
+.c-rk-rules__list { display: flex; flex-direction: column; gap: 8px; }

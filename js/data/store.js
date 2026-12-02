@@ -9,6 +9,7 @@ export const items = Array.from({ length: 12 }, (_, i) => ({
   id: i,
   title: titles[i % titles.length],
   category: cats[i % cats.length],
+  variants: i % 2 === 1, // com variações o preço aparece "a partir de" (Figma: "1.000 · (a partir)")
   price: [1000, 500, 3000, 250, 800, 1500][i % 6],
   soldOut: i % 4 === 3,
   novo: i % 2 === 0,

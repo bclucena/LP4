@@ -1,4 +1,6 @@
-/* Botão (js/components/button.js). Variantes: primary, stroked, basic. */
+/* Botão (js/components/button.js). Variantes: primary, stroked, basic e expand.
+   Contorno interno, como no Figma (stroke inside): a linha é um box-shadow inset na cor de --c-button-line e não soma na
+   altura. Desktop 40px (10 + 20 + 10), mobile 30px, botão de ícone 36 e 28. */
 
 .c-button {
   display: inline-flex;
@@ -6,16 +8,17 @@
   justify-content: center;
   gap: 8px;
   padding: 10px 12px;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--c-button-line, transparent);
   font-size: 14px;
   line-height: 20px;
   font-weight: 700;
-  transition: background-color 0.15s, border-color 0.15s;
+  transition: background-color 0.15s, box-shadow 0.15s;
 }
 
 .c-button--mobile {
-  padding: 6px 8px;
+  padding: 7px 8px;
   font-size: 12px;
   line-height: 16px;
 }
@@ -37,19 +40,22 @@
   background-color: var(--color-action-active);
 }
 
-.c-button--stroked {
-  border-color: var(--color-surface-system-soft);
+.c-button--stroked,
+.c-button--expand {
+  --c-button-line: var(--color-surface-system-soft);
   background-color: var(--color-background-default);
   color: var(--color-surface-system-emphasis);
 }
 
-.c-button--stroked:not(:disabled):is(:hover, [data-state='hover']) {
-  border-color: var(--color-surface-system-emphasis);
+.c-button--stroked:not(:disabled):is(:hover, [data-state='hover']),
+.c-button--expand:not(:disabled):is(:hover, [data-state='hover']) {
+  --c-button-line: var(--color-surface-system-emphasis);
   background-color: var(--color-surface-system-subtle);
 }
 
-.c-button--stroked:not(:disabled):is(:active, [data-state='pressed']) {
-  border-color: var(--color-surface-system-emphasis);
+.c-button--stroked:not(:disabled):is(:active, [data-state='pressed']),
+.c-button--expand:not(:disabled):is(:active, [data-state='pressed']) {
+  --c-button-line: var(--color-surface-system-emphasis);
   background-color: var(--color-surface-system-light);
 }
 
@@ -68,15 +74,26 @@
 
 .c-button:disabled,
 .c-button[data-state='disabled'] {
-  border-color: var(--color-border-default);
+  --c-button-line: var(--color-border-default);
   background-color: var(--color-background-muted);
   color: var(--color-text-tertiary);
 }
 
 .c-button--stroked:is(:disabled, [data-state='disabled']),
-.c-button--basic:is(:disabled, [data-state='disabled']) {
+.c-button--basic:is(:disabled, [data-state='disabled']),
+.c-button--expand:is(:disabled, [data-state='disabled']) {
   background-color: var(--color-background-subtle);
 }
+
+/* Expand (Figma "button", use=expand): visual do stroked, ícone à esquerda, texto e ícone à direita (abre/expande),
+   distribuídos nas pontas. Largura mínima de 128px, como no Figma; mobile com gap 8. */
+.c-button--expand {
+  justify-content: space-between;
+  min-width: 128px;
+}
+
+.c-button--expand > span { flex: 1; text-align: left; }
+.c-button--expand.c-button--mobile { gap: 8px; }
 
 /* Botão só com ícone */
 .c-icon-button {
@@ -84,8 +101,9 @@
   align-items: center;
   justify-content: center;
   padding: 10px;
-  border: 1px solid var(--color-border-default);
+  border: 0;
   border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
   background-color: var(--color-background-default);
   color: var(--color-icon-default);
 }
@@ -150,9 +168,9 @@
 .c-button-icon--large:is(:disabled, [data-state='disabled']),
 .c-button-icon--small:is(:disabled, [data-state='disabled']) { background-color: var(--color-background-subtle); color: var(--color-text-tertiary); }
 
-.c-button-icon--outlined { border: 1px solid var(--color-surface-system-soft); }
-.c-button-icon--outlined:not(:disabled):is(:hover, [data-state='hover'], :active, [data-state='pressed']) { border-color: var(--color-surface-system-emphasis); }
-.c-button-icon--outlined:is(:disabled, [data-state='disabled']) { border-color: var(--color-border-default); }
+.c-button-icon--outlined { box-shadow: inset 0 0 0 1px var(--color-surface-system-soft); }
+.c-button-icon--outlined:not(:disabled):is(:hover, [data-state='hover'], :active, [data-state='pressed']) { box-shadow: inset 0 0 0 1px var(--color-surface-system-emphasis); }
+.c-button-icon--outlined:is(:disabled, [data-state='disabled']) { box-shadow: inset 0 0 0 1px var(--color-border-default); }
 
 .c-button-icon--filled { padding: 6px; border-radius: 8px; background-color: var(--color-action); color: var(--color-on-action); }
 .c-button-icon--filled:not(:disabled):is(:hover, [data-state='hover']) { background-color: var(--color-action-hover); }

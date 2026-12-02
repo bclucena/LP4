@@ -1449,3 +1449,164 @@ Catálogo (páginas de documentação, em `index.html`):
   quadrado cinza, valor em negrito 14/20 e rótulo 12/16 embaixo ("encerramento", "performance mínima", "máximo de moedas",
   "pontuação máxima"; moedas com o LP-Icon coin). Encerramento na largura toda e os outros três lado a lado (no mobile, 2 e
   1). Vale na tela de Atividades e no diálogo da avaliação do Curso e do Tabuleiro (`js/components/exam-dialog.js`).
+
+### Botões alinhados ao LP-DesignSystem 4.0 (01/12/2026)
+
+- Contorno interno, como no Figma (stroke inside): a linha virou `box-shadow: inset 0 0 0 1px` e não soma mais na altura.
+  Botão 40px no desktop (era 42) e 30px no mobile; botão de ícone com contorno 36 e 28 (eram 38 e 30); `c-icon-button`
+  36px. No `.c-button` a cor da linha vem de `--c-button-line` (stroked, expand e disabled definem; quem precisa tirar a
+  linha zera a variável, como os botões de sucesso e erro da atividade).
+- Variante nova `expand` (Figma "button", use=expand): visual do stroked, ícone à esquerda e chevron-down à direita (padrão
+  de `iconEnd`), nas pontas, com 128px de largura mínima; no mobile, gap 8. Uso: `button({ label, variant: 'expand', iconStart })`.
+- Mantidos de propósito: tag e pill mobile como estão (regra de 12px no mínimo), pill "outline" só no código, tokens sem
+  `--space-*`/`--fs-*` (px direto, sempre em múltiplos de 4). Chip de categoria conferido no Figma: 24px e raio 8, já igual.
+
+### Handoff × código: auditoria por área (01/12/2026)
+
+Cada área do Figma "Ludos Pro 4.0 - handoff" comparada com o código por medidas (posições e tamanhos no Figma × DOM em 360, 768,
+1180 e 1440); as diferenças foram corrigidas sem mexer em filtros, paginação, skeleton e tweaks. Áreas só do código (Home, Curso,
+Rota, Tabuleiro, Atividades, Instalar PWA) ficam de fora.
+
+**Shell e componentes compartilhados** (valem para todas as áreas):
+- Contorno interno como no Figma (a borda não soma na altura): menu header desktop 121px (era 125), pílulas de filtro 32 (eram
+  34), busca mobile 44 com campo de 28 (eram 49 e 32), menu top mobile 84 (era 87) com o botão Filtro de 30, pílula do perfil
+  mobile 28. Entre as pílulas de filtro do desktop o espaço é 4 (era 8); do rótulo "FILTROS" às pílulas, 8.
+- Layout em 1180: padding 16 à esquerda e 24 à direita (era 16 e 16), como no Figma; o conteúdo fica com 876px.
+- Paginação: `paginationBar({ shown, total, page, pages, size })` em `js/components/pagination.js`, o "sectionPagination" do
+  Figma: cartão separado abaixo da lista com "Mostrando X de Y", páginas no centro e "Exibir N" (botão expand de 128px). Setas
+  chevron e 4px entre os botões. As áreas trocam o rodapé próprio por ele conforme são auditadas.
+
+**A. Extrato**:
+- Linha desktop como no Figma: 72px, padding 16, gap 8, fundo default com raio 12; entre linhas 8 + divisor + 8. Ícone em
+  quadrado de 32 com raio 8 e glifo de 18 (compra com o LP-Icon shopping-bag2); título em bold e separador em ponto de 2px;
+  data em medium; valores com 8px entre si.
+- Moedas com o LP-Icon coin. Valores positivos em `--color-border-success` e negativos em `--color-text-negative`, como no
+  Figma (antes eram as rampas green-600 e red-500).
+- Mobile e tablet: cartão com padding 16/8 e raio 8; linhas de 74px com 4 + divisor (recuado 40px) + 4. Botão Período com 30px
+  no mobile e 40 no desktop (contorno interno, texto em bold). Mês: divisor em background-muted, 16px até a lista no desktop e 8
+  no mobile.
+
+**B. Gestores (Meu time)**:
+- Lista: filtro por **turma** (as 7 turmas do Figma, "Todas as turmas"; o sheet do mobile chama "Turma") e ordenação na ordem
+  do Figma (performance, progresso, nome, acessos). Tabela: seta só na coluna que ordena; Progressão com 128px (as colunas
+  caem nas posições do Figma); cartão com padding 16 por dentro da borda. Paginação = `paginationBar`, só a partir de 1180.
+- Lista no mobile/tablet: cartão com padding 8, raio 8 e gap 8; busca em botão de 28; "Ordenar por" como link de 16px; card
+  de usuário com padding 8, raio 8, 16 entre os blocos, barra de 8 e números em 12/16 bold; certificados com o LP-Icon
+  badge-3 e último acesso com calendar. Tablet em 2 colunas com 8 entre elas.
+- Página do usuário = **página de foco** (Figma B.Gestores [Interna]): sem menu lateral e sem a busca do mobile, com a
+  navigation bar. A tela liga `data-layout="focus"` e `data-focus-nav` no `#shell` enquanto o perfil está aberto.
+- Desktop (1024+): "Voltar" encostado à esquerda (24px) e o conteúdo com 24 de margem até 1365, 64 em 1366, 96 em 1440 e no
+  máximo 1440 de largura. Indicadores de 86; Conteúdo com as abas a 8 do título; tabela de rota e curso com Progressão,
+  Performance, Obrigatório (check-circle quando é, minus-circle quando não) e Prazo, nome em 320 e as colunas espalhadas;
+  módulo só com Progressão e Performance. Grade de baixo 1/3 + 2/3 (416 + 24 + 808 em 1440). Ícones do Figma: rota package,
+  módulo corner-down-right; moedas com o LP-Icon coin; selo de nível e borda das moedas com os tokens level.
+- Mobile/tablet: faixa do usuário (Voltar, avatar de 60, divisor, pontos e último acesso) e faixa das abas de 30px, ambas na
+  largura toda; painel com 16/8. Resumo: indicadores de 64/56 (padding 8, raio 8, ícone de 20), 3 colunas com 16 no tablet;
+  cartões com padding 8 e raio 8; conquistas em 4 colunas (8 selos). Conteúdo: busca atrás da lupa do título, abas de tipo
+  de 30px, cards com ícone em quadrado de 24 e números 12/16. Certificados e Missões: título "Certificados"/"Missões" com
+  lupa (filtra pelo título), cabeçalho "Título" com a ordenação ou o Status, linhas compactas de uma linha com divisor
+  recuado 40 e download de 28.
+
+**1. Cursos**:
+- Grade como no Figma: cards grandes a partir de 1000 (o frame de 1179 já usa os cards grandes com a navigation bar), sempre
+  em 3 colunas até 1919 e 4 a partir de 1920. Isso substitui o mínimo de 336/343 (no Figma o card tem 287 em 1180, 333 em
+  1366 e 343 em 1440). Abaixo de 1000, cards compactos em 2 (mobile) e 3 (tablet) colunas com 8 entre eles e 16 abaixo do
+  menu top.
+- Card grande e compacto com o contorno por dentro (`::after`), como no Figma: a imagem encosta na borda (343x193 em 1440;
+  152x86 no compacto). Título do card grande numa caixa de 48 (2 linhas + 8). O mesmo contorno vale para os cards da home do
+  catálogo (`.c-m-card`). Tags e pílulas mobile mantidas como estão.
+- Paginação = `paginationBar`. Estado vazio = novo componente `emptyState({ title, text, action })`
+  (`js/components/empty-state.js`): cartão com título 20/32, texto 14/20, ilustração de 320 (raio 16) e botão primário;
+  com filtros, "Refazer busca" limpa os filtros; sem filtros, leva à Biblioteca.
+
+**2. Biblioteca**:
+- Grade como no Figma: cards grandes a partir de 1000 em 4 colunas (271 em 1179, 207 em 1180, 254 em 1440) e 5 a partir de
+  1920; abaixo, compactos em 2 e 3 colunas, 16 abaixo das seções. Card grande e compacto com o contorno por dentro (a imagem
+  encosta na borda, 254x254 em 1440); tag da categoria clara (era a escura); favorito de 28; separador em ponto; "Novo" com
+  o LP-Icon badge-2.
+- Painel de seções (desktop): padding 16 por dentro da borda, chips de 42 (ícone em círculo de 34, texto 600, contador de
+  20) com 4 entre eles, recolhido em 3 linhas (238px em qualquer largura; "Ver mais" abre o resto), "Ver mais" 14/20
+  extrabold. Mobile: faixa de 60 com chips de 20.
+- Detalhe: cabeçalho do drawer com 56 e ícone de 24, linha em background-muted (vale para todos os drawers, `panel.css`);
+  favorito de 36; data, curtidas e visualizações no fim também para arquivo, imagem e link (antes só áudio e vídeo).
+- Paginação = `paginationBar`; estado vazio = `emptyState`.
+
+**3. Missões**:
+- Grade e cards como em Cursos: 3 colunas (4 a partir de 1920), cards grandes desde 1000, contorno por dentro, "Encerra em"
+  como tag escura no canto da capa e favorito de 28; corpo com 24 entre informações, progresso e recompensas (8 dentro das
+  informações); tags claras; período com os LP-Icons de calendário (calendar-unico ... -anual); moedas com coin; "Novo" com
+  badge-2. Compacto com a capa de 152x86 a 8 da borda e corpo 12/8/8/8. Paginação e estado vazio comuns.
+- **Nova página interna** (`js/screens/mission-detail.js`, `css/screens/mission-detail.css`), aberta ao tocar no card
+  (handoff 3.1 Missões [Interna]); página de foco como a do usuário em Meu time.
+  - Desktop (1024+): banner de 456 com o selo de status e o título 48/44; cartão lateral de 400 entrando 128 por cima do
+    banner (capa 16:9, escopo · período · prazo, progresso, pontos e moedas disponíveis), histórico de rodadas com paginação e
+    categorias; à esquerda, "Sobre a missão" e a rodada atual.
+  - Estados (do status da missão): novo = formulário de evidência (link, texto com contador, arquivo, Enviar); em correção =
+    1ª versão enviada; devolvido = 1ª versão com a resposta e a 2ª aguardando envio (formulário); aprovado e reprovado = 2ª
+    versão com a resposta; meta = só o progresso ("Concluído!" em 100%). "Enviar" passa a missão para "Em correção".
+  - Mobile/tablet: faixa com Voltar, abas "Sobre a missão" e "Rodadas" (histórico); "Ver rodada" abre a rodada num bottom
+    sheet com o Enviar no rodapé.
+
+**4. Ranking**:
+- Filtros como no Figma: rankings (ativos/encerrados), tipos (uma turma, entre turmas, todos contra todos), períodos (sem
+  reset a anual) e ordem (4 opções), no desktop e no sheet do mobile.
+- Carrossel: setas de 36 (button icon), cards de 136 com raio 12, ícones do Figma (users e calendário LP por período,
+  separadores em ponto) e a paginação em pontos (swiper) embaixo.
+- Rodada: período e Regras como botões de 40 (30 no mobile) que abrem **drawers** (bottom sheet abaixo de 1180), como na
+  página interna do Figma: "Histórico" (rodadas com situação Atual/Encerrado/Concluído, posição, pontos e "Ver ranking", que
+  troca a rodada) e "Regras" (descrição, tipo, reinício, critério de desempate e o conteúdo que conta pontos em abas Cursos,
+  Missões e Conquistas). Situação em pílula; contagem regressiva de 36 com separadores.
+- Pódio no desktop com 306 por posição, avatar de 90, nome 20/32, posição com o LP-Icon stepper, pontos 30/40, base em
+  gradiente de 184 (216 no 1º) e "Minha posição" com folder-trophy. Cores do pódio com tokens semânticos (antes eram rampas).
+  Lista a partir do 4º com linhas de 64, posição numa coluna de 77, avatar de 32 e divisor recuado.
+
+**5. Conquistas**:
+- Grade como no Figma (Layout B): cards grandes a partir de 1000 em 4 colunas (5 a partir de 1920); abaixo, compactos em 3
+  colunas também no mobile (109px com 8 entre eles).
+- Card grande ("cardBadges"): selo quadrado na largura do card a 8 da borda, cabeçalho com "Novo" à esquerda e o tipo no
+  centro (Épica com o LP-Icon crown, Mérito com award), título e "Concluído!" ou o percentual centralizados (sem barra),
+  contorno por dentro. Compacto ("card home conquistas mobile"): selo de 93, "Novo" no canto, título de 2 linhas e, embaixo, o
+  tipo e o progresso em donut (check quando concluída).
+- Selos com tokens (antes eram hex e rampas). Estado vazio = `emptyState`.
+
+**6. Certificados**:
+- Filtros como no Figma: "De cursos" e "De eventos" (o híbrido entra nos dois) e 6 ordens. Grade como Cursos (3 colunas,
+  4 a partir de 1920, cards grandes desde 1000).
+- Card grande ("cardCertificate"): capa 16:9 com "Novo"; o que compõe o certificado ("3 Cursos", "3 Eventos", "1 Evento e
+  3 cursos", com o LP-Icon hybrid-certificate no híbrido) e a data com badge-3 quando concluído; título numa caixa de 48;
+  tags; progresso em passos ("0/4", "Concluído! 4/4"). O botão Baixar saiu do card (fica no detalhe). Compacto como o "card
+  home certificados mobile" (selos novo e concluído na base da capa, tipo, tags e a fração).
+- **Novo detalhe** (Figma 6.1 Certificados [Interna]): o card inteiro abre um drawer (bottom sheet abaixo de 1180) com capa,
+  título e favorito, tags, progresso, "Baixar certificado" (só com 100%) e o "Conteúdo do certificado": cursos (progresso,
+  performance com a mínima de 70% e "Ir para o curso") e eventos (data, horário, situação e "Ir para o evento"); no híbrido,
+  em abas Cursos e Eventos.
+
+**7. Loja**:
+- Sem a barra "Seu saldo" (o Figma não tem; o saldo fica no menu lateral e no perfil). Banner na proporção do Figma
+  (1062x299). Grade como Biblioteca (4 colunas, 5 a partir de 1920, cards grandes desde 1000).
+- Card grande ("cardStore"): imagem quadrada com "Novo" (badge-2) e "Esgotado", "Item único", título, tags claras, divisor e
+  o preço com o LP-Icon coin; sem o botão "Trocar": o card inteiro abre a compra. Compacto: título, preço (com "(a partir)"
+  quando o item tem variações) e tags.
+- **Confirmação de compra** como o "modal loja" do Figma: 804px, cabeçalho com shopping-bag2, imagem de 288, título,
+  "Variação" (lista de opções), preço, "Cancelar" e "Finalizar compra" (desabilitado com aviso se esgotado ou sem saldo);
+  bottom sheet abaixo de 1180.
+
+**8. Feed**:
+- Card ("cardNews") com contorno por dentro, imagem 16:9 com o favorito de 28 no canto (no card só texto o favorito fica na
+  linha de publicação e o título é 20/32), tags claras, autor com avatar de 32, divisor e interações; coluna lateral de 343.
+- **Nova página da notícia** (`js/screens/feed-post.js`, `css/screens/feed-post.css`; Figma 8.1 Feed [Interna], "interação"):
+  "Comentar", a imagem e o título abrem a notícia em página de foco: galeria (setas, miniaturas e pontos), título com favorito
+  e texto; "Comentários" (ordem, comentários com respostas, curtir e responder, "Gostei" e o resumo de reações, campo e
+  "Comentar") e "Categorias". O resumo de reações abre o drawer "Reações" (bottom sheet abaixo de 1180) com abas por tipo e a
+  lista de pessoas. Os comentários dentro do card saíram.
+
+**9. Eventos**:
+- Grade como Cursos (3 colunas, 4 a partir de 1920, cards grandes desde 1000). Card ("cardEventos"): contorno por dentro,
+  "Novo" (badge-2) e "Encerrado" (calendar-check-off) ou "Agora", favorito de 28; data · horário, título numa caixa de 48, tag
+  e local, vagas e recompensas (Pontos, Moedas com coin, Certificado). Os botões "Inscrever" e "Adicionar à agenda" saíram do
+  card: o card inteiro abre a página do evento. Ordem com "Título Z-A".
+- **Nova página do evento** (`js/screens/event-detail.js`, Figma 9.1 Eventos [Interna]): página de foco com o desenho da
+  página da Missão (banner com selos, tipo, título e autor; cartão lateral; "Sobre o evento"; Categorias). Estados: inscrições
+  abertas ("Inscrever"), inscrito aguardando início (contagem e "Inscrito", que cancela), inscrições encerradas (aviso e botão
+  desabilitado), agora ("Agora! Participe", "Acessar" e "Copiar link") e finalizado ("Evento finalizado" e "Ir para
+  certificados"). Cartão com data, endereço (presencial e híbrido), modalidade, inscritos e "Adicione à sua agenda".

@@ -15,16 +15,17 @@ const states = ['default', 'hover', 'pressed', 'disabled'];
 const st = s => (s === 'default' ? undefined : s);
 
 export const buttons = () => {
-  const uses = [['filled', 'primary'], ['outlined', 'stroked'], ['ghost', 'basic']];
+  const uses = [['filled', 'primary'], ['outlined', 'stroked'], ['expand', 'expand'], ['ghost', 'basic']];
   return `
-  ${pageTitle('Buttons', 'Cinco famílias: button (filled, outlined, ghost), button badge, button icon, button menu e botões de navegação mobile. Cada uma tem os estados default, hover, pressed e disabled. Os nomes das variantes seguem o produto: filled é <code>primary</code>, outlined é <code>stroked</code> e ghost é <code>basic</code>.', '1927:46267')}
-  ${section('Button', 'Tamanho padrão: px 12 / py 10, radius xl (12px), body-bold 14/20. Ícones de 16px à esquerda e/ou à direita.', `
+  ${pageTitle('Buttons', 'Cinco famílias: button (filled, outlined, expand, ghost), button badge, button icon, button menu e botões de navegação mobile. Cada uma tem os estados default, hover, pressed e disabled. Os nomes das variantes seguem o produto: filled é <code>primary</code>, outlined é <code>stroked</code>, expand é <code>expand</code> e ghost é <code>basic</code>. O contorno é interno, como no Figma: não soma na altura (40px no desktop, 30px no mobile).', '1927:46267')}
+  ${section('Button', 'Tamanho padrão: 40px (px 12 / py 10), radius xl (12px), body-bold 14/20. Ícones de 16px à esquerda e/ou à direita. Expand: contorno, ícone à esquerda e chevron à direita, nas pontas, com 128px de largura mínima.', `
     ${matrix({ cols: uses.map(u => u[0]), rows: states, render: (row, col) => button({ label: 'Button', variant: uses.find(u => u[0] === col)[1], state: st(row), iconStart: 'star' }) })}
     <div style="margin-top:16px">${specimen('Com ícone à direita', `${button({ label: 'Continuar', iconEnd: 'arrow-right' })}${button({ label: 'Continuar', variant: 'stroked', iconEnd: 'arrow-right' })}`)}
-    ${specimen('Mobile (px 8 / py 6, 12/16)', `${button({ label: 'Button', size: 'mobile' })}${button({ label: 'Button', size: 'mobile', variant: 'stroked' })}${button({ label: 'Button', size: 'mobile', variant: 'basic' })}`)}</div>
+    ${specimen('Mobile (30px, 12/16)', `${button({ label: 'Button', size: 'mobile' })}${button({ label: 'Button', size: 'mobile', variant: 'stroked' })}${button({ label: 'Button', size: 'mobile', variant: 'expand', iconStart: 'star' })}${button({ label: 'Button', size: 'mobile', variant: 'basic' })}`)}</div>
     ${code(`button({ label: 'Salvar', iconStart: 'star' })                      // primary (filled)
 button({ label: 'Cancelar', variant: 'stroked', disabled: true })
-button({ label: 'Mais', variant: 'basic', iconEnd: 'arrow-right' })`)}`)}
+button({ label: 'Mais', variant: 'basic', iconEnd: 'arrow-right' })
+button({ label: 'Ordenar', variant: 'expand', iconStart: 'list' })     // chevron-down à direita`)}`)}
   ${section('Button badge', 'Botão de filtro com contador. O badge muda de cor em pressed e disabled.', matrix({ cols: ['com badge', 'sem badge'], rows: states, render: (row, col) => buttonBadge({ state: st(row), count: col === 'com badge' ? 2 : undefined }) }))}
   ${section('Button icon', 'large e small (com ou sem contorno), filled e ghost. Ícone de 16px.', matrix({
     cols: ['large', 'large sem contorno', 'small', 'small sem contorno', 'filled', 'ghost'], rows: states,
@@ -36,7 +37,7 @@ button({ label: 'Mais', variant: 'basic', iconEnd: 'arrow-right' })`)}`)}
 const cats = ['Todos', 'Cursos', 'Missões', 'Biblioteca'];
 
 export const chips = state => `
-  ${pageTitle('Chips', 'Chip de categoria (24px de altura, radius lg). Existe também o chips sublevel, com estados default, active, expanded e expanded-active (ainda não implementado).', '1982:47848')}
+  ${pageTitle('Chips', 'Chip de categoria (24px de altura, radius 8px; contorno interno). Existe também o chips sublevel, com estados default, active, expanded e expanded-active (ainda não implementado).', '1982:47848')}
   ${section('Estados', '', matrix({ cols: ['chip'], rows: states, render: row => categoryChip({ state: st(row) }) }))}
   ${section('Exemplo interativo', 'Hover e clique reais; o selecionado usa o estilo de pressed.', specimen('', cats.map(c => categoryChip({ label: c, state: c === state.chip ? 'pressed' : undefined, action: 'setChip', id: c })).join('')))}`;
 
