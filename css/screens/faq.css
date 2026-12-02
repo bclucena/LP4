@@ -132,6 +132,7 @@ button.c-fq-icon-button:hover {
 /* Regulamento único: o card ocupa a altura útil da tela e o documento rola dentro dele. */
 .c-fq--doc .c-fq-card--doc {
   display: flex;
+  flex-direction: column;
   height: calc(100dvh - var(--topbar-height) - 42px - 32px - 96px); /* app bar, menu top, respiro e navigation bar */
   min-height: 320px;
 }
@@ -141,54 +142,6 @@ button.c-fq-icon-button:hover {
 @media (min-width: 1180px) {
   .c-fq--doc .c-fq-card--doc { height: calc(100dvh - var(--topbar-height) - 32px); }
 }
-
-/* ---------- Modal "regulamento full" ---------- */
-.c-fq-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-
-.c-fq-modal__scrim {
-  position: absolute;
-  inset: 0;
-  background-color: color-mix(in srgb, var(--color-surface-dark) 40%, transparent);
-}
-
-.c-fq-modal__box {
-  position: relative;
-  display: flex;
-  width: 100%;
-  max-width: 804px;
-  max-height: min(720px, calc(100dvh - 32px));
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  border-radius: var(--radius-2xl);
-  background-color: var(--color-background-default);
-  box-shadow: var(--shadow-xl);
-}
-
-.c-fq-modal__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.c-fq-modal__title {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 700;
-}
-
-.c-fq-doc--modal { flex: 1; min-height: 0; padding-right: 8px; }
 
 /* ---------- Skeleton ---------- */
 .c-fq-card--skeleton {
@@ -221,7 +174,7 @@ button.c-fq-icon-button:hover {
 }
 
 /* Regulamento aberto no próprio card (Figma 10.1 [Interna], "regulamento múltiplo"): Voltar e o título acima do documento */
-.c-fq-dochead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
+.c-fq-dochead { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
 .c-fq-dochead h2 { color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 700; }
 .c-fq-back { display: inline-flex; align-items: center; gap: 4px; color: var(--color-surface-system-emphasis); font-size: 14px; line-height: 20px; font-weight: 800; }
 .c-fq-back:hover { text-decoration: underline; }

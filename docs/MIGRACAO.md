@@ -1610,3 +1610,14 @@ Rota, Tabuleiro, Atividades, Instalar PWA) ficam de fora.
   abertas ("Inscrever"), inscrito aguardando início (contagem e "Inscrito", que cancela), inscrições encerradas (aviso e botão
   desabilitado), agora ("Agora! Participe", "Acessar" e "Copiar link") e finalizado ("Evento finalizado" e "Ir para
   certificados"). Cartão com data, endereço (presencial e híbrido), modalidade, inscritos e "Adicione à sua agenda".
+
+**10. Perguntas frequentes e Regulamento**:
+- Cartão com padding 16 por dentro da borda; divisor entre as perguntas recuado 16 no desktop (perguntas de 68 com 8 entre
+  elas, como no Figma).
+- Regulamentos (vários): o documento abre dentro do próprio cartão, com "Voltar" e o título acima (Figma 10.1 [Interna],
+  "regulamento múltiplo"), no lugar do modal. Regulamento único segue abrindo direto no cartão.
+- Notícia do Feed no mobile e no tablet como no Figma ("360 x 800 - interação"): Voltar na faixa (como as outras internas),
+  galeria que desliza dentro do card (sem setas e miniaturas) e o rodapé "Gostei · N comentários" com as reações.
+- Banner das páginas internas (Missão e Evento) com o brilho no roxo da marca (`--color-action`), escuro também no tema escuro.
+- Conferência final: as 13 áreas, nas listas e nas páginas internas, em 360, 768, 1180 e 1440 sem rolagem lateral nem erros
+  de JavaScript; telas novas vistas no tema escuro.

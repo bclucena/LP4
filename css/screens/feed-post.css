@@ -123,3 +123,17 @@
 .c-fp-people li { display: flex; align-items: center; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--color-background-muted); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .c-fp-people b { margin-left: 4px; color: var(--color-text-default); font-size: 14px; line-height: 20px; }
 .c-fp-people__avatar { position: relative; display: flex; }
+
+/* Mobile e tablet (Figma "360 x 800 - interação"): galeria que desliza dentro do card (padding 8, raio 8, a próxima imagem
+   aparece na borda) e o rodapé "Gostei · N comentários" com as reações. */
+@media (max-width: 1023px) {
+  .c-fp { padding-top: 8px; }
+  .c-fp-main { padding-top: 8px; }
+  .c-fp-gallery--swipe { gap: 8px; }
+  .c-fp-gallery__track { display: flex; gap: 8px; padding: 0 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .c-fp-gallery__slide { flex: none; width: calc(100% - 16px); aspect-ratio: 16 / 9; border-radius: 8px; scroll-snap-align: center; }
+  .c-fp-gallery--swipe .c-fp-gallery__dots { justify-content: flex-end; padding-right: 8px; }
+  .c-fp-foot { display: flex; align-items: center; gap: 8px; padding-top: 16px; border-top: 1px solid var(--color-background-muted); }
+  .c-fp-count { display: inline-flex; align-items: center; gap: 4px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+  .c-fp-foot .c-fp-reactions { margin-left: auto; }
+}

@@ -34,6 +34,13 @@ const fill = (svg, on) => svg.replace('fill="none"', on ? 'fill="currentColor"' 
 
 function gallery(state) {
   const i = state.slide;
+  // Mobile/tablet (Figma "360 x 800 - interação"): imagens que deslizam lado a lado, com os pontos embaixo.
+  if (!minWidth(WIDE)) {
+    return `<div class="c-fp-gallery c-fp-gallery--swipe">
+      <div class="c-fp-gallery__track u-hide-scroll">${Array.from({ length: THUMBS }, (_, n) => `<div class="c-fp-gallery__slide c-cover" aria-label="Imagem ${n + 1}"></div>`).join('')}</div>
+      <div class="c-fp-gallery__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
+    </div>`;
+  }
   return `<div class="c-fp-gallery">
       <div class="c-fp-gallery__main c-cover">
         <span class="c-cover__title">Brasil se consolida como polo de inovação</span>
@@ -72,12 +79,24 @@ const categoriesCard = () => `<section class="c-fp-card"><header class="c-fp-car
 
 export function postPage(post, state) {
   const fav = state.favs.includes(post.id);
-  return `<button type="button" class="c-fp-back" data-action="closePost">${icon('arrow-left', minWidth(WIDE) ? 18 : 16)}Voltar</button>
+  const wide = minWidth(WIDE);
+  const liked = state.liked.includes(post.id);
+  const back = wide
+    ? `<button type="button" class="c-fp-back" data-action="closePost">${icon('arrow-left', 18)}Voltar</button>`
+    : `<div class="c-md-mhead"><button type="button" class="c-md-mback" data-action="closePost">${icon('arrow-left', 16)}Voltar</button></div>`;
+  // Mobile: o card termina com "Gostei · N comentários" e o resumo de reações (Figma).
+  const foot = wide ? '' : `<div class="c-fp-foot">
+      <button type="button" class="${cx('c-fp-like', liked && 'is-on')}" aria-pressed="${liked}" data-action="toggleLike" data-id="${post.id}">${fill(icon('thumbs-up', 16), liked)}Gostei</button>
+      <span class="c-fp-dot" aria-hidden="true"></span><span class="c-fp-count">${icon('message-square', 16)}${post.comments.length} comentários</span>
+      <button type="button" class="c-fp-reactions" aria-haspopup="dialog" aria-label="Ver reações" data-action="openReactions">${REACTIONS.slice(0, 3).map(r => `<span class="c-fp-reaction c-fp-reaction--${r.id}">${icon(r.icon, 12)}</span>`).join('')}</button>
+    </div>`;
+  return `${back}
     <div class="c-fp">
       <article class="c-fp-main c-fp-card">
         ${gallery(state)}
         <div class="c-fp-title"><h1>${esc(post.title)}</h1><button type="button" class="c-fp-fav" aria-pressed="${fav}" aria-label="${fav ? 'Remover dos favoritos' : 'Favoritar'}" data-action="toggleFav" data-id="${post.id}">${fill(icon('bookmark', 16), fav)}</button></div>
         ${[post.body, ...PARAGRAPHS].map(p => `<p class="c-fp-text">${esc(p)}</p>`).join('')}
+        ${foot}
       </article>
       <aside class="c-fp-side">${commentsCard(post, state)}${categoriesCard()}</aside>
     </div>
