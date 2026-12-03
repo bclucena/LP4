@@ -1,7 +1,7 @@
 import { createView, closeOnOutside, onEscape } from '../../core/view.js';
 import { minWidth, reducedMotion } from '../../core/media.js';
 import { norm } from '../../core/dom.js';
-import { listMembers, memberById, toSort } from './data.js';
+import { listMembers, memberById, toSort, defaultDir } from './data.js';
 import { listMenus, listContent } from './list.js';
 import { profileWide, profileNarrow } from './profile.js';
 import { newContent, contentInfo, findItem } from './content.js';
@@ -118,6 +118,13 @@ const actions = {
     if (node) ctx.set({ cb: { ...cb, trail: [...cb.trail, node], q: '' }, slide: 'fwd' });
   },
   cbBack: ctx => ctx.set({ cb: { ...ctx.state.cb, trail: ctx.state.cb.trail.slice(0, -1), q: '' }, slide: 'back' }),
+  // Cabeçalho da tabela do conteúdo (03/12/2026): a coluna clicada passa a ordenar; clicar de novo inverte o sentido.
+  cbSort: (ctx, el) => {
+    const { cb } = ctx.state;
+    const key = el.dataset.id;
+    const dir = cb.by === key ? (cb.dir === 'asc' ? 'desc' : 'asc') : defaultDir[key];
+    ctx.set({ cb: { ...cb, by: key, dir }, slide: '' });
+  },
   cbSearch: (ctx, el) => ctx.set({ cb: { ...ctx.state.cb, q: el.value } }),
   cbClearSearch: ctx => ctx.set({ cb: { ...ctx.state.cb, q: '' } }),
   toggleListSearch: ctx => ctx.set({ listSearching: !ctx.state.listSearching, lq: '' }),

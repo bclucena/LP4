@@ -41,10 +41,11 @@ export function createView(root, { state, view, actions = {}, breakpoints = [768
       ctx.state.fresh = false;
       onRender?.(ctx);
     },
-    /** Ouvinte global (document) que sai junto com a tela: ctx.listen('keydown', fn). */
-    listen(type, handler, target = document) {
-      target.addEventListener(type, handler);
-      globals.push(() => target.removeEventListener(type, handler));
+    /** Ouvinte global (document) que sai junto com a tela: ctx.listen('keydown', fn). `options` vai para o addEventListener
+        (ex.: true para ouvir na captura, antes da delegação da raiz). */
+    listen(type, handler, target = document, options) {
+      target.addEventListener(type, handler, options);
+      globals.push(() => target.removeEventListener(type, handler, options));
     },
     destroy() {
       stop?.();

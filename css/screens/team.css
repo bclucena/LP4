@@ -736,7 +736,7 @@
   padding: 16px;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-section { gap: 16px; }
 }
 
@@ -779,6 +779,8 @@
 }
 
 /* Grade de horas, certificados, conquistas e missões */
+/* Horas, Certificados, Conquistas e Missões (02/12/2026): do 1024 em diante com as medidas do desktop (antes só a partir de
+   1180; entre 1024 e 1179 os cards ficavam bem mais altos, com títulos em 2 linhas e listas sem rolagem). */
 .c-tm-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -797,7 +799,7 @@
   gap: 8px;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-hours { gap: 0; }
 }
 
@@ -808,7 +810,7 @@
   justify-content: center;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-hours__donut-wrap { padding: 0 16px; }
 }
 
@@ -846,7 +848,7 @@
   font-weight: 500;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-donut { width: 200px; height: 200px; }
   .c-tm-donut__inner { inset: 24px; }
   .c-tm-donut__inner b { font-size: 30px; line-height: 40px; }
@@ -862,13 +864,13 @@
   gap: 16px;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-hours__side { height: 240px; }
 }
 
 .c-tm-hours__spacer { display: none; height: 16px; }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-hours__spacer { display: block; }
 }
 
@@ -881,8 +883,18 @@
   padding: 6px 8px;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-legend__item { padding-inline: 16px; }
+}
+
+/* 1024 a 1159: a coluna das horas é estreita demais para o donut de 200 com a legenda ao lado (a legenda era cortada); o donut
+   fica com 160 e os respiros laterais com 8. De 1160 em diante, as medidas do desktop. */
+@media (min-width: 1024px) and (max-width: 1159px) {
+  .c-tm-donut { width: 160px; height: 160px; }
+  .c-tm-donut__inner { inset: 20px; }
+  .c-tm-donut__inner b { font-size: 24px; line-height: 32px; }
+  .c-tm-hours__donut-wrap { padding: 0 8px; }
+  .c-tm-legend__item { padding-inline: 8px; }
 }
 
 .c-tm-legend__swatch {
@@ -939,22 +951,18 @@
   padding: 16px 0;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-badges { padding: 24px 0; }
 }
 
+/* Selo: a imagem (Figma "info card gestores": 116 numa coluna de 3; 02/12/2026), quadrada e na largura da coluna. */
 .c-tm-badge {
-  display: flex;
-  width: 64px;
-  height: 64px;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
-}
-
-@media (min-width: 768px) {
-  .c-tm-badge { width: 80px; height: 80px; }
+  display: block;
+  width: 100%;
+  max-width: 116px;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 
 /* Listas roláveis de certificados e missões (a partir de 1024) */
@@ -963,7 +971,7 @@
 .c-tm-scroll__head { display: flex; align-items: center; }
 .c-tm-scroll__body { display: flex; flex-direction: column; }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-scroll__head { padding-left: 50px; }
   .c-tm-scroll__body { height: 211px; overflow-y: auto; }
 }
@@ -987,7 +995,7 @@
   padding: 8px 0;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-lrow { padding-inline: 16px; }
 }
 
@@ -1018,7 +1026,7 @@
   line-height: 20px;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-lrow__text b { display: block; text-overflow: ellipsis; white-space: nowrap; }
 }
 
@@ -1044,7 +1052,7 @@
 
 .c-tm-download:hover { background-color: var(--color-surface-system-subtle); }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-download { width: auto; height: auto; padding: 6px; }
 }
 
@@ -1077,7 +1085,7 @@
 .c-tm-status { position: relative; display: inline-flex; }
 .c-tm-status--corner { margin: -8px -8px 0 0; flex: none; }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-status--head { margin-right: 16px; }
 }
 
@@ -1096,7 +1104,7 @@
 
 .c-tm-status__btn:hover { background-color: var(--color-surface-system-subtle); }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-status__btn { min-height: 0; padding-block: 4px; }
 }
 
@@ -1317,6 +1325,7 @@
 .c-tm-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start; /* Figma: os atalhos (com chevron) têm 56 mesmo na fileira dos indicadores de 64 */
   gap: 8px;
 }
 
@@ -1430,9 +1439,18 @@
 .c-tm-summary :is(.c-tm-hero__label, .c-tm-shortcut__label) { min-height: 20px; }
 
 /* Cartões do Resumo e das abas (Figma "info card gestores mobile"): padding 8 por dentro da borda, raio 8, 8 entre o título e
-   o conteúdo; conquistas em 4 colunas (8 selos, 64px, 16 entre eles). */
+   o conteúdo; conquistas: os 6 selos em 3 colunas, como no card do desktop (03/12/2026; antes 8 selos em 4 colunas). */
 .c-tm-profile--b .c-tm-section { gap: 8px; padding: 7px; border-radius: 8px; }
-.c-tm-profile--b .c-tm-badges { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 0; }
+.c-tm-profile--b .c-tm-badges { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0; }
+/* Figma "info card gestores mobile" (03/12/2026): selos de 64 no mobile e 57 no tablet (3 colunas, 16 entre as fileiras), donut de
+   130 e a legenda com bolinhas de 8. */
+.c-tm-profile--b .c-tm-badge { width: 64px; max-width: none; }
+.c-tm-profile--b .c-tm-donut { width: 130px; height: 130px; }
+.c-tm-profile--b .c-tm-legend__swatch { height: 8px; margin-top: 4px; border-radius: 50%; } /* centrada na 1ª linha */
+
+@media (min-width: 768px) {
+  .c-tm-profile--b .c-tm-badge { width: 57px; }
+}
 
 @media (min-width: 768px) {
   .c-tm-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -1608,6 +1626,7 @@
 }
 
 .c-tm-ctable__first .c-tm-chead { justify-content: flex-start; }
+.c-tm-chead--sort:hover { text-decoration: underline; } /* como o cabeçalho da tabela da home */
 .c-tm-ccol { flex: none; }
 .c-tm-ccol .c-tm-chead { width: 100%; }
 .c-tm-chevron-space { width: 28px; flex: none; }

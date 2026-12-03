@@ -153,8 +153,3 @@ export const missionTitle = 'UX & Design Thinking: A importância da Experiênci
 /** Missões que passam pelo filtro de status (lista vazia = todas). */
 export const filterMissions = sel => missionList.filter(m => sel.length === 0 || sel.includes(m.state.id));
 
-/** Degradês dos selos de conquista (de cima para baixo). */
-export const badgeTones = [
-  ['var(--color-purple-500)', '#4338ca'], ['var(--color-yellow-400)', '#ea580c'], ['var(--color-purple-400)', '#a21caf'],
-  ['var(--color-red-500)', '#be123c'], ['#38bdf8', 'var(--color-blue-600)'],
-];

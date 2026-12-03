@@ -74,11 +74,22 @@ function tableRow(n, i, { cols, compact, kind, memberProgress }) {
   </${open ? 'button' : 'div'}>`;
 }
 
+/** Colunas que ordenam a tabela (critério do sortContent); Jogadas e Obrigatório só informam. */
+const sortKey = { first: 'nome', prog: 'prog', perf: 'perf', prazo: 'prazo' };
+
 function contentTable(cb, info, { compact, memberProgress, slide }) {
-  const { current, kind, ranked, term } = info;
+  const { current, kind, ranked, term, by, dir } = info;
   const cols = tableCols(kind, compact);
   const first = { atividade: 'Atividade', modulo: 'Módulo', curso: 'Curso', rota: 'Rota' }[kind];
-  const head = label => `<span class="c-tm-chead">${label}${icon('arrow-down', 14)}</span>`;
+  // Como na tabela da home (Meu time; 03/12/2026): o cabeçalho que ordena é um botão e a seta só aparece na coluna que está
+  // ordenando (para cima no crescente, para baixo no decrescente).
+  const head = (label, col) => {
+    const key = sortKey[col];
+    if (!key) return `<span class="c-tm-chead">${label}</span>`;
+    const on = by === key;
+    const aria = on ? (dir === 'asc' ? 'ascending' : 'descending') : 'none';
+    return `<button type="button" class="c-tm-chead c-tm-chead--sort" aria-sort="${aria}" data-action="cbSort" data-id="${key}">${label}${on ? icon(dir === 'asc' ? 'arrow-up' : 'arrow-down', 14) : ''}</button>`;
+  };
   const crumbs = [kindLabel[cb.tab], ...cb.trail.slice(1).map(n => kindLabel[n.kind])];
   const back = current
     ? `<div class="c-tm-back">
@@ -93,8 +104,8 @@ function contentTable(cb, info, { compact, memberProgress, slide }) {
       <div class="${cx('c-tm-ctable', cols.length >= 4 && !compact && 'is-spread')}">
         <div class="c-tm-ctable__head">
           <div role="row" class="${cx('c-tm-ctable__cols', compact && 'is-compact')}">
-            <span class="c-tm-ctable__first">${head(first)}</span>
-            ${cols.map(([, label, w]) => `<span class="c-tm-ccol" style="width:${w}px">${head(label)}</span>`).join('')}
+            <span class="c-tm-ctable__first">${head(first, 'first')}</span>
+            ${cols.map(([key, label, w]) => `<span class="c-tm-ccol" style="width:${w}px">${head(label, key)}</span>`).join('')}
             ${kind !== 'atividade' ? '<span class="c-tm-chevron-space"></span>' : ''}
           </div>
         </div>

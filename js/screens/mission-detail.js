@@ -63,10 +63,14 @@ const progressBlock = m => {
   </div>`;
 };
 
-const rewards = () => `<div class="c-md-rewards">
-    <div class="c-md-reward"><span class="c-md-reward__value"><span class="c-md-reward__icon">${icon('star', 18)}</span>3.500</span><span class="c-md-reward__label">pontos disponíveis</span></div>
-    <div class="c-md-reward"><span class="c-md-reward__value"><span class="c-md-reward__icon">${lpIcon('coin', 18)}</span>500</span><span class="c-md-reward__label">moedas disponíveis</span></div>
+// No desktop (02/12/2026, como no Curso e na Rota) o rótulo é só "pontos" e "moedas"; abaixo dele, "… disponíveis".
+const rewards = () => {
+  const end = minWidth(WIDE) ? '' : ' disponíveis';
+  return `<div class="c-md-rewards">
+    <div class="c-md-reward"><span class="c-md-reward__value"><span class="c-md-reward__icon">${icon('star', 18)}</span>3.500</span><span class="c-md-reward__label">pontos${end}</span></div>
+    <div class="c-md-reward"><span class="c-md-reward__value"><span class="c-md-reward__icon">${lpIcon('coin', 18)}</span>500</span><span class="c-md-reward__label">moedas${end}</span></div>
   </div>`;
+};
 
 const history = (state, compact = false) => `<ul class="c-md-history">${ROUNDS.map((r, i) => `<li>${i > 0 ? '<span class="c-md-rule" aria-hidden="true"></span>' : ''}
     <button type="button" class="c-md-round" ${compact ? `data-action="openRound" data-id="${r.n}"` : 'tabindex="-1"'}>
@@ -118,6 +122,40 @@ const roundHead = () => `<header class="c-md-card__head"><h2>Rodada 23</h2><p>23
 const roundHint = m => (isMeta(m) ? '' : `<p class="c-md-hint">${icon('info', 16)}Para concluir sua missão, envie aqui sua evidência.</p>`);
 
 /* ---------- Desktop ---------- */
+/** Tweak "Card de informações" (#missoes?card=small; 02/12/2026; só no tablet, 768 a 1023): default = o card do topo da aba
+    "Sobre a missão" de sempre; small = card de informações no modelo do card do Curso no tablet (classes c-cd-mcard,
+    css/screens/course-detail.css). O desktop não muda. */
+const cardLook = () => (new URLSearchParams(location.hash.split('?')[1] ?? '').get('card') === 'small' ? 'small' : 'default');
+
+/** Card de informações "small": à esquerda, a capa (16:9) com o selo do status e os pontos e moedas numa linha; à direita, o
+    título com o favorito, a linha, os dados (escopo, período e prazo, em duas colunas) e, no pé, o progresso e "Ver rodada",
+    alinhados aos pontos e moedas. */
+function infoCard(m, fav) {
+  const done = metaDone(m);
+  const value = isMeta(m) ? `${m.progress}%` : `${m.status === 'aprovado' ? 20 : 0}/20`;
+  const pct = isMeta(m) ? m.progress : (m.status === 'aprovado' ? 100 : 0);
+  const box = (ic, n, unit) => `<div class="c-cd-mbox c-cd-mbox--inline"><span class="c-cd-mbox__value">${ic}<b>${n}</b><span class="c-cd-mbox__of">${unit}</span></span></div>`;
+  return `<section class="c-cd-mcard c-md-icard" aria-labelledby="md-title">
+    <div class="c-cd-mcard__media"><div class="c-cd-mcard__cover c-cover"><span class="c-cover__title">${esc(m.title)}</span></div></div>
+    <div class="c-cd-mcard__pills">${statusPill(m.status)}</div>
+    <div class="c-cd-mcard__info">
+      <div class="c-cd-mcard__name c-md-icard__name"><h1 class="c-cd-mcard__title" id="md-title">${esc(m.title)}</h1><button type="button" class="c-md-fav" aria-pressed="${fav}" aria-label="${fav ? 'Remover dos favoritos' : 'Favoritar'}" data-action="toggleFav" data-id="${m.id}">${icon('bookmark', 16).replace('fill="none"', fav ? 'fill="currentColor"' : 'fill="none"')}</button></div>
+      <hr class="c-cd-mcard__rule" />
+      <ul class="c-cd-mcard__facts">
+        <li>${icon(m.scope === 'equipe' ? 'users' : 'globe', 12)}<span>${scopeLabel(m)}</span></li>
+        <li>${lpIcon(periodIcon[m.period], 12)}<span>${periodLabel[m.period]}</span></li>
+        <li>${lpIcon('calendar-check-off', 12)}<span>Encerra em <b>30 set 2026</b></span></li>
+      </ul>
+      <div class="c-cd-mcard__progress">
+        <div class="c-cd-mcard__progress-head"><span>${done ? 'Concluído!' : 'Progresso'}</span><span>${value}</span></div>
+        <div class="c-cd-mcard__track"><span class="${cx(done && 'is-done')}" style="width:${pct}%"></span></div>
+      </div>
+      <div class="c-cd-mcard__pad">${button({ label: 'Ver rodada', iconEnd: 'arrow-right-circle', action: 'openRound', data: { id: 23 }, block: true })}</div>
+    </div>
+    <div class="c-cd-mcard__boxes c-cd-mcard__boxes--inline">${box(icon('star', 12), '3.500', 'pontos')}${box(lpIcon('coin', 12), '500', 'moedas')}</div>
+  </section>`;
+}
+
 function wide(state, m) {
   return `<button type="button" class="c-md-back" data-action="closeMission">${icon('arrow-left', 18)}Voltar</button>
   <div class="c-md">
@@ -151,7 +189,11 @@ function wide(state, m) {
 function narrow(state, m, fav) {
   const tab = state.mdTab;
   const tabs = [['sobre', 'Sobre a missão'], ['rodadas', 'Rodadas']];
-  const body = tab === 'sobre'
+  const small = minWidth(768) && cardLook() === 'small';
+  const body = tab === 'sobre' && small
+    ? `${infoCard(m, fav)}
+      <section class="c-md-card c-md-card--m"><h2 class="c-md-card__title">Sobre a missão</h2>${ABOUT.map(p => `<p class="c-md-text">${p}</p>`).join('')}</section>`
+    : tab === 'sobre'
     ? `<section class="c-md-card c-md-card--m">
         <div class="c-md-cover c-cover"><span class="c-cover__title">${esc(m.title)}</span></div>
         <span class="c-md-cover__pill">${statusPill(m.status)}</span>

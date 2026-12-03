@@ -238,6 +238,10 @@ export function mountMissions(root, { loading = true } = {}) {
     onMount: ctx => {
       closeOnOutside(ctx, '[data-popover]', () => closeMenu(ctx), () => ctx.state.menu !== null);
       onEscape(ctx, () => ctx.set({ sheet: false, mdSheet: false }), () => ctx.state.sheet || ctx.state.mdSheet);
+      // Tweak da página da missão (#missoes?card=small) trocado com a tela aberta: a casca não remonta, então a tela se refaz.
+      ctx.listen('hashchange', () => {
+        if (location.hash.slice(1).split('?')[0] === 'missoes') ctx.render();
+      }, window);
     },
   });
 }

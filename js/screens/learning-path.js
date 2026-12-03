@@ -93,7 +93,9 @@ const infoBoxOf = (iconHtml, got, max, label) => `<div class="c-cd-box">
   </div>`;
 const rewards = d => {
   const r = routeRewards(d);
-  return `${infoBoxOf(icon('star', 18), r.got.pts, r.max.pts, d.finished ? 'pontos ganhos' : 'pontos disponíveis')}${infoBoxOf(lpIcon('coin', 18), r.got.coins, r.max.coins, d.finished ? 'moedas ganhas' : 'moedas disponíveis')}`;
+  // No desktop (02/12/2026, como no Curso) o rótulo é só "pontos" e "moedas"; concluída, "ganhos/ganhas".
+  const label = (word, done) => (d.finished ? `${word} ${done}` : minWidth(DESK) ? word : `${word} disponíveis`);
+  return `${infoBoxOf(icon('star', 18), r.got.pts, r.max.pts, label('pontos', 'ganhos'))}${infoBoxOf(lpIcon('coin', 18), r.got.coins, r.max.coins, label('moedas', 'ganhas'))}`;
 };
 const statBoxes = d => `<div class="c-cd-boxes">${infoBox('', d.courseCount, 'Cursos')}${infoBox('', d.total - d.courseCount, 'Conteúdos')}<div class="c-cd-boxes__wide">${infoBox('', fmtMinutes(d.totalMin), 'Tempo dos cursos')}</div></div>`;
 const categoryTags = mobile => `<div class="c-cd-tags">${route.categories.map(c => tag({ label: c, size: mobile ? 'mobile' : 'md' })).join('')}</div>`;
@@ -233,8 +235,8 @@ function stepCard(c, mobile) {
     apoio (.c-cd-material__icon, __name, __meta), dentro do contorno do card, sem imagem nem tags. A linha de dados traz o
     tipo e o dado principal de cada um; a notícia mostra ainda 3 linhas do texto (com reticências) e "Continuar lendo" (o
     estilo do Link small; não é outro link, o card todo já é); a missão, a barra de progresso do card de Missões
-    (progressLabeled: "Progresso x%" e a barra). Bloqueada não fica apagada: só o cadeado indica. À direita, o cadeado (bloqueada), o check (concluída) ou, a partir do tablet, o
-    chevron. */
+    (progressLabeled: "Progresso x%" e a barra). Bloqueada não fica apagada: só o cadeado indica. À direita, o cadeado (bloqueada) ou o check (concluída); sem chevron
+    (só o card de curso tem). */
 function stepItem(c, compact) {
   const kind = stepKinds[c.kind];
   const locked = c.status === 'locked';
@@ -246,8 +248,8 @@ function stepItem(c, compact) {
     evento: c.date,
   }[c.kind];
   const name = esc(`${c.index + 1}. ${kind.label}: ${c.title} (${STATUS[c.status].label})`);
-  // A notícia não tem chevron (o "Continuar lendo" já indica a ação).
-  const go = locked ? icon('lock', 16) : done ? icon('check-circle', 16) : compact || c.kind === 'noticia' ? '' : icon('chevron-right', 16);
+  // Só o curso tem chevron (02/12/2026): nas outras etapas, só o cadeado (bloqueada) ou o check (concluída); o card todo é o link.
+  const go = locked ? icon('lock', 16) : done ? icon('check-circle', 16) : '';
   const cls = cx('c-lp-step', `c-lp-step--${c.kind}`, locked && 'is-locked', done && 'is-done');
   // Linha 1: o ícone do tipo (sem a caixa) junto de "tipo · dado", como o tipo do card de curso; linha 2: o título.
   const inner = `<span class="c-cd-material__text"><span class="c-cd-material__meta c-lp-step__kind">${icon(kind.icon, compact ? 12 : 16)}${metaLine([kind.label, extra].filter(Boolean))}</span><span class="c-cd-material__name" title="${esc(c.title)}">${esc(c.title)}</span>${c.excerpt ? `<span class="c-lp-step__excerpt">${locked ? '' : '<span class="c-text-link c-text-link--small c-lp-step__more">Continuar lendo</span>'}${esc(c.excerpt)}</span>` : ''}${c.kind === 'missao' ? `<span class="c-lp-step__progress">${progressLabeled({ value: c.pct })}</span>` : ''}</span>

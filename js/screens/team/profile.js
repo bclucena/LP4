@@ -8,8 +8,9 @@ import { avatar } from '../../components/avatar.js';
 import { contentBrowser } from './content.js';
 import { filterLines, sortButton, searchField } from './parts.js';
 import {
-  badgeTones, certOrderLabel, certs, fmtDate, sortCerts, missionStates, missionTitle, filterMissions,
+  certOrderLabel, certs, fmtDate, sortCerts, missionStates, missionTitle, filterMissions,
 } from './data.js';
+import { badgeImages } from '../../data/achievements.js';
 
 /* ---------- Cabeçalho do usuário ---------- */
 function profileHeader(m) {
@@ -54,9 +55,10 @@ const hoursBody = () => `<div class="c-tm-hours">
   </span>
 </div>`;
 
+/** Últimas conquistas recebidas: as imagens de exemplo dos selos (Figma "info card gestores"; 02/12/2026). */
 const achievementsBody = (limit = 6) =>
-  `<div class="c-tm-badges">${[...badgeTones, ...badgeTones].slice(0, limit).map(([a, b]) =>
-    `<span class="c-tm-badge" style="background:linear-gradient(to bottom, ${a}, ${b})">${icon('award', 32)}</span>`).join('')}</div>`;
+  `<div class="c-tm-badges">${Array.from({ length: limit }, (_, i) => badgeImages[i % badgeImages.length]).map(b =>
+    `<img class="c-tm-badge" src="${b.src}" alt="${b.label}" title="${b.label}" loading="lazy" />`).join('')}</div>`;
 
 /* ---------- Filtro de status das missões ---------- */
 /** O cabeçalho "Status" abre um menu no desktop (1180+) ou o sheet "Filtrar por status" abaixo. */
@@ -188,7 +190,7 @@ function summaryBlock(m) {
     </button>`).join('')}
   </div>
   <div class="c-tm-pair">
-    ${card({ title: 'Conquistas', subtitle: 'Últimas conquistas recebidas', body: achievementsBody(8) })}
+    ${card({ title: 'Conquistas', subtitle: 'Últimas conquistas recebidas', body: achievementsBody() })}
     ${card({ title: 'Horas de treinamento', subtitle: 'Quantidade de horas treinadas vs. disponíveis', body: hoursBody() })}
   </div>`;
 }

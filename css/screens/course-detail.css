@@ -729,6 +729,9 @@ a.c-cd-material:active .c-cd-material__action { background-color: var(--color-su
   z-index: -1;
   overflow: hidden;
   border-radius: 16px;
+  /* O Safari não recorta pelo border-radius a imagem e o véu com backdrop-filter (os cantos da esquerda ficavam retos);
+     o clip-path recorta os filhos em todos os navegadores. */
+  clip-path: inset(0 round 16px);
   background-color: var(--color-surface-dark);
 }
 
@@ -1747,6 +1750,74 @@ a.c-cd-material:active .c-cd-material__action { background-color: var(--color-su
   .c-cd-mcard .c-cd-mcard__facts li:last-child { grid-column: 1 / -1; }
 }
 
+/* Tweak "Espaço" (02/12/2026; tablet, 768 a 1178): o vão entre a imagem e os infocards de pontos e moedas da coluna da esquerda
+   ganha conteúdo. A grade passa a ter a imagem (linha 1), o espaço (linha 2, que cresce) e os infocards (linha 3); o que vai no
+   espaço fica centralizado na altura dele.
+   - pilulas (padrão): os selos Novo, Sugerido e Obrigatório saem de cima da imagem e vão para o espaço;
+   - proximo: os selos continuam na imagem e o card da próxima atividade fica logo embaixo dela (03/12/2026). O card de
+     informações tem a mesma altura da variação Pílulas; a imagem fica em 16:9 quando sobra espaço e mais baixa (cortada) só o
+     necessário para o card da próxima atividade caber, que aparece sempre. */
+.c-cd-mcard__next { display: none; }
+
+@media (min-width: 768px) {
+  .c-cd-mcard.c-cd-mcard--pilulas { grid-template-rows: auto 1fr auto; }
+  .c-cd-mcard--pilulas .c-cd-mcard__pills { z-index: auto; grid-row: 2; align-self: center; padding: 0; }
+
+  .c-cd-mcard.c-cd-mcard--proximo { grid-template-rows: minmax(0, 1fr) auto; }
+
+  /* A coluna conta na altura do card como a imagem 16:9 sozinha (aspect-ratio, sem o mínimo pelo conteúdo): o card tem a
+     mesma altura da variação Pílulas. Dentro dela, a imagem cede só o que o card da próxima atividade precisa (32 + 12). */
+  .c-cd-mcard.c-cd-mcard--proximo .c-cd-mcard__media {
+    display: flex;
+    grid-row: 1;
+    align-self: stretch;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%; /* sem largura definida, o aspect-ratio tiraria a largura da altura esticada */
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .c-cd-mcard--proximo .c-cd-mcard__cover { flex: 0 1 auto; min-height: 0; height: auto; }
+  .c-cd-mcard--proximo > .c-cd-mcard__boxes { grid-row: 2; }
+
+  .c-cd-mcard__next {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 32px;
+    padding: 3px 11px 3px 3px;
+    border: 1px solid var(--color-border-default);
+    border-radius: 8px;
+    background-color: var(--color-background-default);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+  }
+
+  .c-cd-mcard__next-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    background-color: var(--color-surface-system-subtle);
+    color: var(--color-text-brand);
+  }
+
+  /* "Próxima: 6 · Título": o número em negrito, o ponto de sempre (.c-cd-bullet) e o título com reticências. */
+  .c-cd-mcard__next-text { display: flex; flex: 1; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
+  .c-cd-mcard__next-kicker { flex: none; }
+  .c-cd-mcard__next-kicker b { color: var(--color-text-primary); font-weight: 700; }
+  .c-cd-mcard__next-title { min-width: 0; overflow: hidden; color: var(--color-text-primary); text-overflow: ellipsis; }
+}
+
 /* Card de informações da Rota (30/11/2026): pontos e moedas logo abaixo dos dados, na coluna da direita no tablet, cada um numa
    linha só ("438/3.500 pontos"). As caixas não mudam (mesma borda, raio e respiro). */
 .c-cd-mcard--rota .c-cd-mcard__info > .c-cd-mcard__boxes--inline { margin-top: 0; padding-inline: 8px; }
@@ -1756,4 +1827,10 @@ a.c-cd-material:active .c-cd-material__action { background-color: var(--color-su
   /* Sem progresso nem botão: uma linha só na grade (a imagem à esquerda e as informações à direita), sem sobra embaixo. */
   .c-cd-mcard.c-cd-mcard--rota { grid-template-rows: auto; }
   .c-cd-mcard.c-cd-mcard--rota .c-cd-mcard__info { grid-row: 1; }
+}
+
+/* Card de informações no tablet com o mesmo respiro dos cards de baixo (Descrição, Sobre o curso, Categorias: 8px; 02/12/2026).
+   Vale para o Curso, a Rota e o Tabuleiro (o mesmo card). */
+@media (min-width: 768px) {
+  .c-cd-mcard { padding: 8px; }
 }

@@ -24,6 +24,9 @@ export const tweaks = {
     { id: 'certificado', section: 'Curso', label: 'Certificado', hint: 'Aparece com o curso concluído. Em andamento: o curso faz parte de um conjunto de cursos que libera o certificado', type: 'choice', default: 'recebido',
       options: [{ value: 'recebido', label: 'Recebido' }, { value: 'andamento', label: 'Em andamento' }] },
     { id: 'vazio', section: 'Curso', label: 'Estados vazios', hint: 'Sem atividades e materiais', type: 'switch' },
+    // Espaço embaixo da imagem do card de informações no tablet (768 a 1178; 02/12/2026).
+    { id: 'espaco', section: 'Card de informações', label: 'Espaço', hint: 'Tablet: o que ocupa o espaço entre a imagem e os pontos e moedas. Pílulas: os selos Novo, Sugerido e Obrigatório. Próximo: o card da próxima atividade (os selos ficam na imagem)', type: 'choice', default: 'pilulas',
+      options: [{ value: 'pilulas', label: 'Pílulas' }, { value: 'proximo', label: 'Próximo' }] },
     { id: 'fundo', section: 'Fundo', label: 'Fundo', type: 'choice', default: 'imagem',
       options: [{ value: 'cor', label: 'Cor' }, { value: 'imagem', label: 'Imagem' }] },
     // Imagem do fundo: padrão = a do 1º módulo do Tabuleiro; dá para trocar (fica neste navegador, ver module-images.js).
@@ -32,6 +35,12 @@ export const tweaks = {
     { id: 'escurecer', section: 'Fundo', label: 'Escurecer o fundo', type: 'range', min: 0, max: 80, step: 5, unit: '%', default: '0' },
     { id: 'lista', section: 'Lista', label: 'Lista de atividades', type: 'choice', default: 'linha',
       options: [{ value: 'linha', label: 'Linha do tempo' }, { value: 'cards', label: 'Cards' }] },
+  ],
+  // Página da missão (02/12/2026; tablet, 768 a 1023): o card do topo de sempre (default) ou um card de informações no modelo
+  // do card do Curso no tablet (small).
+  missoes: [
+    { id: 'card', section: 'Página da missão', label: 'Card de informações', hint: 'Tablet (768 a 1023), com uma missão aberta, na aba Sobre a missão. Default: o card de sempre. Small: um card de informações no modelo do card do Curso (imagem com o selo e pontos e moedas à esquerda; título, dados, progresso e Ver rodada à direita)', type: 'choice', default: 'default',
+      options: [{ value: 'default', label: 'Default' }, { value: 'small', label: 'Small' }] },
   ],
   rota: [
     { id: 'estado', section: 'Rota', label: 'Estado da rota', hint: 'Liberada: nada concluído e todas as etapas disponíveis, em qualquer ordem', type: 'choice', options: [...courseStates, { value: 'liberada', label: 'Liberada' }], default: 'andamento' },
@@ -42,6 +51,9 @@ export const tweaks = {
     { id: 'estado', section: 'Curso', label: 'Estado do curso', hint: 'Trilha liberada: nada concluído e todos os pins (atividades, avaliações e missões) disponíveis, em qualquer ordem', type: 'choice', options: [...courseStates, { value: 'liberado', label: 'Trilha liberada' }], default: 'andamento' },
     { id: 'certificado', section: 'Curso', label: 'Certificado', hint: 'Aparece com o curso concluído. Em andamento: o curso faz parte de um conjunto de cursos que libera o certificado', type: 'choice', default: 'recebido',
       options: [{ value: 'recebido', label: 'Recebido' }, { value: 'andamento', label: 'Em andamento' }] },
+    // Espaço embaixo da imagem do card de informações no tablet (02/12/2026; o mesmo tweak do Curso).
+    { id: 'espaco', section: 'Card de informações', label: 'Espaço', hint: 'Tablet: o que ocupa o espaço entre a imagem e os pontos e moedas. Pílulas: os selos Novo, Sugerido e Obrigatório. Próximo: o card da próxima atividade (os selos ficam na imagem)', type: 'choice', default: 'pilulas',
+      options: [{ value: 'pilulas', label: 'Pílulas' }, { value: 'proximo', label: 'Próximo' }] },
     { id: 'layout', section: 'Trilha', label: 'Layout', hint: 'Moderno: trilha larga, nomes nos pins e o cartão da próxima atividade', type: 'choice', default: 'classico',
       options: [{ value: 'classico', label: 'Clássico' }, { value: 'moderno', label: 'Moderno' }] },
     { id: 'painel', section: 'Painel', label: 'Menu lateral', hint: 'Float: ícones que abrem um cartão flutuante. Barra integrada: as informações numa barra em cima da trilha. Dock: um cartão compacto no canto, com a próxima atividade, que recolhe numa pílula', type: 'choice', default: 'dock',

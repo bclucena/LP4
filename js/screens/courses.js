@@ -35,9 +35,9 @@ function courseCard(c) {
   return `<a class="c-course-card" href="${courseHref(c)}">
     <div class="c-course-card__top">
       <div class="c-course-card__flags">
-        <div>${c.novo ? pill({ label: 'Novo', color: 'blue', iconName: 'award' }) : ''}</div>
+        <div>${c.novo ? pill({ label: 'Novo', color: 'blue', iconHtml: lpIcon('badge-2', 16) }) : ''}</div>
         <div class="c-course-card__flags-right">
-          ${c.sugerido ? pill({ label: 'Sugerido', color: 'yellow', iconName: 'zap' }) : ''}
+          ${c.sugerido ? pill({ label: 'Sugerido', color: 'yellow', iconHtml: lpIcon('bulb', 16) }) : ''}
           ${c.obrigatorio ? pill({ label: 'Obrigatório', color: 'red', iconName: 'alert-circle' }) : ''}
         </div>
       </div>
@@ -58,7 +58,7 @@ function courseCard(c) {
       </div>
       ${progressLabeled({ value: c.progress, done: c.done })}
       <div class="c-course-card__rewards">
-        ${pill({ label: 'Pontos', color: 'grey', iconName: 'star' })}${pill({ label: 'Moedas', color: 'grey', iconName: 'dollar-sign' })}${pill({ label: 'Certificado', color: 'grey', iconName: 'award' })}
+        ${pill({ label: 'Pontos', color: 'grey', iconName: 'star' })}${pill({ label: 'Moedas', color: 'grey', iconHtml: lpIcon('coin', 16) })}${pill({ label: 'Certificado', color: 'grey', iconName: 'award' })}
       </div>
     </div>
   </a>`;

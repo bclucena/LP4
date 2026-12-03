@@ -60,6 +60,8 @@ export const materials = [
 /** Tweaks de layout (#curso?lista=cards): valores aceitos e o padrão de cada um. "Sobre o curso" fica sempre nos cards da coluna. */
 export const layoutTweaks = {
   lista: { values: ['cards', 'linha'], default: 'linha' },
+  // Espaço embaixo da imagem do card de informações no tablet (02/12/2026): os selos ou o card da próxima atividade.
+  espaco: { values: ['pilulas', 'proximo'], default: 'pilulas' },
 };
 
 /** Estado do curso pelo hash (#curso?estado=andamento): quantas atividades já foram concluídas. */

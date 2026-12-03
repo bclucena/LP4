@@ -31,32 +31,15 @@
   }
 }
 
-/* ---------- Selo hexagonal ---------- */
+/* ---------- Selo (imagem; 02/12/2026) ----------
+   Não concluída: a imagem em tons de cinza e mais clara. */
 .c-ac-badge {
-  display: flex;
+  display: block;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  background-image: linear-gradient(to bottom, var(--color-background-skeleton), var(--color-border-strong));
-  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
-  color: var(--color-text-on-color);
-  font-weight: 900;
+  object-fit: contain;
 }
 
-.c-ac-badge.is-done {
-  background-image: linear-gradient(to bottom, var(--color-border-level), var(--color-text-warning));
-}
-
-.c-ac-badge__text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-}
-
-.c-ac-badge__text span + span {
-  margin-top: 4px;
-}
+.c-ac-badge:not(.is-done) { filter: grayscale(1); opacity: 0.5; }
 
 /* ---------- Card ---------- */
 .c-ac-card {
@@ -190,7 +173,9 @@
   text-align: center;
 }
 
-/* ---------- Detalhe (drawer e bottom sheet) ---------- */
+/* ---------- Detalhe (drawer e bottom sheet; Figma "navdrawer conquistas desk", 02/12/2026) ----------
+   Selo grande (colorido quando concluído, em cinza antes disso), o progresso (só no mérito) ou o carrossel dos méritos (na épica), o título e o texto à
+   esquerda; as recompensas no rodapé, separadas por uma linha. */
 .c-ac-detail {
   display: flex;
   flex-direction: column;
@@ -198,43 +183,63 @@
   padding: 0 8px;
 }
 
-.c-panel__box--drawer .c-ac-detail {
-  padding: 0;
-}
+.c-panel__box--drawer .c-ac-detail { padding: 0; }
 
 .c-ac-detail__kind {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
+  color: var(--color-text-default);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
 }
 
-.c-ac-detail__badge {
+.c-ac-detail__back {
   display: flex;
-  justify-content: center;
+  width: fit-content;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-brand);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 800;
 }
+
+.c-ac-detail__back:hover { text-decoration: underline; }
+
+.c-ac-detail__img {
+  display: block;
+  width: 100%;
+  max-width: 368px;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+/* Conquista ainda não concluída (em andamento ou não iniciada): em tons de cinza, como no card (02/12/2026). */
+.c-ac-detail__img:not(.is-done) { filter: grayscale(1); opacity: 0.5; }
+
+.c-panel__box--sheet .c-ac-detail__img { max-width: 200px; }
+.c-panel__box--drawer .c-ac-detail__img { max-width: 240px; } /* desktop: o tamanho do selo dos cards (o JS acerta pelo card; 240 até medir) */
 
 .c-ac-detail__text {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  text-align: center;
+  gap: 16px;
 }
 
 .c-ac-detail__text h2 {
   color: var(--color-text-primary);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 700;
 }
 
 .c-ac-detail__text p {
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  color: var(--color-text-default);
+  font-size: 14px;
   line-height: 20px;
 }
 
@@ -250,7 +255,7 @@
   color: var(--color-text-default);
   font-size: 12px;
   line-height: 16px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .c-ac-detail__track {
@@ -266,30 +271,49 @@
   background-color: var(--color-surface-system-strong);
 }
 
-.c-ac-detail__track div.is-done {
-  background-color: var(--color-green-600);
-}
+.c-ac-detail__track div.is-done { background-color: var(--color-icon-success); }
 
-.c-ac-detail__rewards {
+/* Carrossel dos méritos da épica: caixas de 70 com contorno; o mérito não conquistado em cinza. Pontos de página embaixo. */
+.c-ac-parts { display: flex; flex-direction: column; gap: 8px; }
+.c-ac-parts__row { display: flex; gap: 8px; overflow-x: auto; }
+
+.c-ac-part {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex: none;
+  width: 70px;
+  height: 70px;
+  align-items: center;
+  justify-content: center;
+  padding: 11px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 8px;
+  background-color: var(--color-background-default);
 }
 
-.c-ac-detail__rewards b {
+.c-ac-part:hover { border-color: var(--color-surface-system-default); }
+.c-ac-part img { width: 100%; height: 100%; object-fit: contain; }
+.c-ac-part:not(.is-done) img { filter: grayscale(1); }
+
+.c-ac-parts__dots { display: flex; justify-content: center; gap: 2px; }
+.c-ac-parts__dots i { width: 6px; height: 2px; border-radius: 999px; background-color: var(--color-surface-system-soft); }
+.c-ac-parts__dots i.is-on { width: 12px; background-color: var(--color-surface-system-default); }
+
+/* Rodapé: "Recompensas" e as pílulas de pontos e moedas. */
+.c-ac-detail__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--color-border-default);
   color: var(--color-text-primary);
   font-size: 12px;
   line-height: 16px;
 }
 
-.c-ac-detail__pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
 /* ---------- Card como no Figma (01/12/2026) ---------- */
-.c-ac-badge--fluid { width: 100%; aspect-ratio: 1; font-size: clamp(12px, 3.2cqw, 34px); }
+.c-ac-badge--fluid { width: 100%; height: auto; aspect-ratio: 1; }
 .c-ac-card { position: relative; gap: 16px; padding: 0; overflow: hidden; border: 0; container-type: inline-size; }
 .c-ac-card::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--color-border-default); border-radius: inherit; pointer-events: none; }
 .c-ac-card__media { position: relative; display: flex; width: 100%; flex-direction: column; padding: 8px 8px 0; }
@@ -314,3 +338,29 @@
 .c-ac-card__check { color: var(--color-text-success); }
 .c-ac-card__top { height: 24px; }
 .c-ac-card__top > span { display: flex; align-items: center; }
+
+/* ---------- Troca entre a épica e um mérito dela (02/12/2026; drawer e bottom sheet) ----------
+   O conteúdo atual sai deslizando (200ms) e o novo entra pelo outro lado (240ms): ao abrir um mérito, sai para a esquerda e
+   entra pela direita; ao voltar, o contrário. O "Voltar" só aparece depois que o mérito terminou de entrar. O painel corta o
+   que passa da largura. */
+.c-ac-panel .c-panel__body { overflow-x: hidden; }
+
+.c-ac-detail.is-in-fwd { animation: c-ac-in-fwd 240ms ease-out both; }
+.c-ac-detail.is-in-back { animation: c-ac-in-back 240ms ease-out both; }
+.c-ac-detail.is-out-fwd { animation: c-ac-out-fwd 200ms ease-in forwards; } /* depois das de entrada: a saída sempre vence */
+.c-ac-detail.is-out-back { animation: c-ac-out-back 200ms ease-in forwards; }
+.c-ac-detail.is-in-fwd .c-ac-detail__back { animation: c-ac-back-in 200ms ease-out 240ms both; }
+
+@keyframes c-ac-out-fwd { to { opacity: 0; transform: translateX(-100%); } }
+@keyframes c-ac-out-back { to { opacity: 0; transform: translateX(100%); } }
+@keyframes c-ac-in-fwd { from { opacity: 0; transform: translateX(100%); } }
+@keyframes c-ac-in-back { from { opacity: 0; transform: translateX(-100%); } }
+@keyframes c-ac-back-in { from { opacity: 0; transform: translateX(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-ac-detail.is-out-fwd,
+  .c-ac-detail.is-out-back,
+  .c-ac-detail.is-in-fwd,
+  .c-ac-detail.is-in-back,
+  .c-ac-detail.is-in-fwd .c-ac-detail__back { animation: none; }
+}

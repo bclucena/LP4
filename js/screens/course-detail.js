@@ -33,6 +33,8 @@ import { course, modules as allModules, materials as allMaterials, courseStates,
      liberado: todas as atividades abertas e nenhuma concluída)
    - #curso?vazio=1  mostra os estados vazios (curso sem atividades e sem materiais).
    - #curso?lista=linha | cards  lista de atividades em linha do tempo (padrão; trilho com a situação de cada uma) ou em cards.
+   - #curso?espaco=pilulas | proximo  o que fica embaixo da imagem do card de informações no tablet: os selos (padrão) ou o
+     card da próxima atividade (os selos ficam na imagem).
    - #curso?fundo=imagem | cor  imagem atrás da página (padrão: a do 1º módulo do Tabuleiro, trocável no painel) ou cor.
    No desktop, "Sobre o curso" e "Categorias" ficam sempre como cards na coluna lateral. */
 
@@ -49,7 +51,7 @@ function hashParams() {
   const fundo = params.get('fundo') === 'cor' ? 'cor' : 'imagem'; // padrão: imagem
   const shade = Math.max(0, Math.min(80, Math.round((Number(params.get('escurecer')) || 0) / 5) * 5));
   const certificado = params.get('certificado') === 'andamento' ? 'andamento' : 'recebido'; // padrão: recebido
-  return { estado, vazio: params.get('vazio') === '1', lista: pick('lista'), fundo, shade, certificado };
+  return { estado, vazio: params.get('vazio') === '1', lista: pick('lista'), espaco: pick('espaco'), fundo, shade, certificado };
 }
 
 /** Imagem do fundo: a enviada pelo painel Tweaks (neste navegador) ou a do 1º módulo do Tabuleiro. */
@@ -194,9 +196,15 @@ export const courseProgress = (d, cls = '') => `<div class="${cx('c-cd-side__pro
       <span class="c-cd-side__progress-sub">${d.finished ? `Todas as ${d.total} atividades concluídas` : `${d.done} de ${d.total} atividades concluídas`}</span>
     </div>`;
 
-/** Infocards de pontos e moedas do card do curso (ícone na caixa, recebido/possível e o rótulo). Também no Dock do Tabuleiro. */
-export const rewardBoxes = d => `${infoBox(icon('star', 18), fmtInt(d.rewards.got.pts), d.finished ? 'pontos ganhos' : 'pontos disponíveis', fmtInt(d.rewards.max.pts))}
-      ${infoBox(lpIcon('coin', 18), fmtInt(d.rewards.got.coins), d.finished ? 'moedas ganhas' : 'moedas disponíveis', fmtInt(d.rewards.max.coins))}`;
+/** Infocards de pontos e moedas do card do curso (ícone na caixa, recebido/possível e o rótulo). Também no Dock do Tabuleiro.
+    No desktop (02/12/2026) o rótulo é só "pontos" e "moedas"; abaixo dele, "pontos disponíveis" e "moedas disponíveis". Concluído:
+    "pontos ganhos" e "moedas ganhas" em todas as larguras. */
+export const rewardBoxes = d => {
+  const short = minWidth(DESK);
+  const label = (word, done) => (d.finished ? `${word} ${done}` : short ? word : `${word} disponíveis`);
+  return `${infoBox(icon('star', 18), fmtInt(d.rewards.got.pts), label('pontos', 'ganhos'), fmtInt(d.rewards.max.pts))}
+      ${infoBox(lpIcon('coin', 18), fmtInt(d.rewards.got.coins), label('moedas', 'ganhas'), fmtInt(d.rewards.max.coins))}`;
+};
 
 /** Card do curso. `cover`, `progress`, `cta` e `rewards` desligam a capa, o progresso, o botão e os infocards de pontos e moedas (o Dock do Tabuleiro mostra a capa e o
     progresso no topo e não tem o botão). */
@@ -210,10 +218,7 @@ export const summary = (d, { cover = true, ...opts } = {}) => `<aside class="c-c
 const summaryBody = (d, { progress = true, cta = true, rewards = true, certificate = false } = {}) => `<ul class="c-cd-side__facts">${facts().map(([ic, text]) => `<li>${ic}<span>${text}</span></li>`).join('')}</ul>
     ${progress && d.started ? courseProgress(d, 'c-cd-side__pad') : ''}
     ${cta ? `<div class="c-cd-side__pad">${ctaLink(d)}</div>` : ''}
-    ${rewards ? `<div class="c-cd-side__pad c-cd-side__rewards">
-      ${infoBox(icon('star', 18), fmtInt(d.rewards.got.pts), d.finished ? 'pontos ganhos' : 'pontos disponíveis', fmtInt(d.rewards.max.pts))}
-      ${infoBox(lpIcon('coin', 18), fmtInt(d.rewards.got.coins), d.finished ? 'moedas ganhas' : 'moedas disponíveis', fmtInt(d.rewards.max.coins))}
-    </div>` : ''}
+    ${rewards ? `<div class="c-cd-side__pad c-cd-side__rewards">${rewardBoxes(d)}</div>` : ''}
     ${certificate ? certificateCard(d, { inline: true }) : ''}`;
 
 /* ---------- Sobre o curso ---------- */
@@ -460,9 +465,11 @@ export const mobileTabs = (state, d) => {
     linha, as 4 informações (ícones de 8, 10/12), o progresso com "x de N atividades concluídas", o botão do estado (Iniciar,
     Continuar ou Ver certificado; "button mobile" de 30) e os dois infocards de pontos e moedas. */
 export function mobileSummary(d) {
-  return `<section class="c-cd-mcard" aria-labelledby="cd-title">
+  const espaco = d.espaco ?? layoutTweaks.espaco.default;
+  return `<section class="${cx('c-cd-mcard', `c-cd-mcard--${espaco}`)}" aria-labelledby="cd-title">
     <div class="c-cd-mcard__media">
       <img class="c-cd-mcard__cover" src="${esc(course.cover)}" alt="" />
+      ${espaco === 'proximo' ? nextCard(d) : ''}
     </div>
     <div class="c-cd-mcard__pills">${flags(true)}</div>
     <div class="c-cd-mcard__info">
@@ -497,6 +504,21 @@ export function mobileSummary(d) {
     </div>
   </section>`;
 }
+
+/** Card da próxima atividade (tweak espaco=proximo; tablet, logo embaixo da imagem do card de informações; 02/12/2026): uma
+    linha só de 32: o play numa caixa da marca, "Próxima: N" (o número em negrito), o ponto de sempre e o título com
+    reticências. Vai dentro da coluna da imagem: quando falta espaço, a imagem fica mais baixa (cortada) para ele caber, e o
+    card de informações não cresce (03/12/2026; antes o card sumia sem espaço). Só informa (não é clicável; a ação é o botão
+    principal).
+    Com o curso concluído não aparece (não há próxima). */
+const nextCard = d => {
+  if (!d.next || d.finished) return '';
+  const label = d.started ? 'Próxima' : 'Primeira';
+  return `<div class="c-cd-mcard__next" title="${esc(d.next.title)}">
+      <span class="c-cd-mcard__next-icon" aria-hidden="true">${icon('play', 12)}</span>
+      <span class="c-cd-mcard__next-text"><span class="c-cd-mcard__next-kicker">${label}: <b>${d.next.index + 1}</b></span>${bullet}<span class="c-cd-mcard__next-title">${esc(d.next.title)}</span></span>
+    </div>`;
+};
 
 /** Infocard de pontos ou moedas numa linha (30/11/2026; cards de informações do Curso e da Rota): ícone, ganho em negrito,
     "/total" e "pontos" ou "moedas" ("620/3.500 pontos"). */
@@ -559,7 +581,7 @@ const skeleton = desk => (desk
 function view(state) {
   const desk = minWidth(DESK);
   if (state.loading) return skeleton(desk);
-  const d = { ...derive(state), lista: state.lista };
+  const d = { ...derive(state), lista: state.lista, espaco: state.espaco };
   const toast = `<div class="${cx('c-cd-toast', state.toast && 'is-visible')}" role="status" aria-live="polite">${state.toast ? `${icon('check', 16)}${esc(state.toast)}` : ''}</div>`;
   const modal = examDialog(state.examDialog); // avaliação: apresentação → confirmação
   if (!desk) {

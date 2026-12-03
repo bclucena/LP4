@@ -492,6 +492,27 @@ const actions = {
 };
 
 /* ---------- Teclado ---------- */
+/** Saída do resultado do rodapé (03/12/2026): no "Continuar" com o resultado à mostra ("Correto!", "Incorreto!"…), o texto
+    volta para dentro do ícone e o ícone some (CSS .c-act-foot__status.is-leaving, 0,45s); só então o clique segue para a ação
+    do botão. Ouve na captura, antes da delegação da raiz. Com movimento reduzido, segue na hora. */
+const STATUS_EXIT = 450;
+function holdForStatusExit(ctx, e) {
+  if (ctx.statusExitDone) return; // o clique reenviado depois da animação
+  const btn = e.target.closest?.('.c-act-foot [data-key="act-continue"]');
+  const status = btn && ctx.root.querySelector('.c-act-foot__status');
+  if (!status || btn.disabled || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  e.stopPropagation();
+  e.preventDefault();
+  if (status.classList.contains('is-leaving')) return; // clique duplo durante a saída
+  status.classList.add('is-leaving');
+  setTimeout(() => {
+    if (ctx.destroyed || !btn.isConnected) return;
+    ctx.statusExitDone = true;
+    btn.click();
+    ctx.statusExitDone = false;
+  }, STATUS_EXIT);
+}
+
 function onKey(ctx, e) {
   const s = ctx.state;
   if (s.loading) return;
@@ -545,6 +566,7 @@ export function mountActivity(root, { loading = true } = {}) {
     },
     onMount: c => {
       MECHS.forEach(m => m.mount?.(c));
+      c.listen('click', e => holdForStatusExit(c, e), c.root, true);
       c.listen('keydown', e => onKey(c, e));
       c.listen('scroll', () => trackScroll(c), window);
       // Menu "mais" do desktop: fecha com um clique fora dele (e fora do botão).

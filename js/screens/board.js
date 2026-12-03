@@ -601,6 +601,13 @@ function trailVCurvedLayout(p, bw, cardHs) {
       pts = last ? [[cx, y0], [cx, y0 + E_IN + L / 2]] : [[cx, y0], [cx, y0 + L + E_IN]];
       path = roundedSegs(pts, R);
       slots = [last ? path.total : E_IN + L / 2];
+    } else if (last && n === 2) {
+      // Último módulo com 2 atividades (03/12/2026): também em linha reta, sem vai e vem. O 1º pin fica onde ficaria o único
+      // (180 depois da saída do cartão), o 2º a 168 dele (a distância de sempre entre os pins) e a trilha termina nele.
+      const first = E_IN + 180;
+      pts = [[cx, y0], [cx, y0 + first + 168]];
+      path = roundedSegs(pts, R);
+      slots = [first, first + 168];
     } else {
       // Distância fixa entre os pins (30/11/2026): STEP ao longo do caminho, com o grupo centrado entre os cartões; a trilha
       // ganha fileiras (vai e vem) até o grupo caber. Substitui os pins por tipo de trecho.
@@ -621,7 +628,7 @@ function trailVCurvedLayout(p, bw, cardHs) {
       let rows = 1;
       pts = build(rows);
       // Sem cobrir as curvas: passo fixo pulando as curvas (fixedSlots); fileiras até caber. Último módulo: o último pin no fim.
-      const place = q => { const pa = roundedSegs(q, R); return fixedSlots(pa, n, STEP, gapA, pa.total - (last ? 0 : gapB), { alignEnd: last }); };
+      const place = q => { const pa = roundedSegs(q, R); return fixedSlots(pa, n, STEP, gapA, pa.total - (last ? 0 : gapB), { alignEnd: last, spread: true }); };
       while (!place(pts) && rows < 40) pts = build(++rows);
       path = roundedSegs(pts, R);
       slots = place(pts) ?? Array.from({ length: n }, (_, j) => gapA + j * STEP);
@@ -1122,7 +1129,7 @@ function roundedSegs(raw, R) {
     dele (um pin só, como nas faixas verticais curtas, fica exatamente no centro). Os trechos são preenchidos na ordem do
     caminho; `from`/`to` limitam o começo (folga até o cartão) e o fim. `alignEnd` (último módulo): preenche do fim para o
     começo e o último pin fica em `to`, na ponta da trilha. Devolve as posições ou null se não couberem. */
-function fixedSlots(path, n, step, from, to, { margin = 48, alignEnd = false, fillStart = false } = {}) {
+function fixedSlots(path, n, step, from, to, { margin = 48, alignEnd = false, fillStart = false, spread = false } = {}) {
   const lines = path.segs.filter(sg => sg.t === 'L' && sg.len > 1);
   // Nunca há pins nas retas que saem do cartão do módulo e que entram no cartão seguinte (30/11/2026): o primeiro trecho e o
   // último ficam vazios. No último módulo (alignEnd) a ponta não entra em cartão nenhum, e o último pin fica nela.
@@ -1140,7 +1147,16 @@ function fixedSlots(path, n, step, from, to, { margin = 48, alignEnd = false, fi
   const take = new Array(rows.length).fill(0);
   let left = n;
   const order = alignEnd && !fillStart ? [...rows.keys()].reverse() : [...rows.keys()];
-  for (const k of order) { const c = Math.min(rows[k].cap, left); take[k] = c; left -= c; if (!left) break; }
+  // spread (tablet, 02/12/2026): quando há pins para todos os trechos que comportam pin, cada um recebe 1 antes de algum
+  // receber o 2º; o que sobra enche as fileiras na ordem do caminho. Assim o penúltimo trecho (antes da descida para o cartão
+  // seguinte, que fica vazia) nunca fica sem pin: a fileira cede pins para os trechos seguintes (5 pins: 1 na fileira; 6: 2).
+  const open = rows.map((r, k) => k).filter(k => rows[k].cap > 0);
+  // Vale também para o último módulo (03/12/2026): o grupo do último trecho continua encostado na ponta (alignEnd, abaixo).
+  if (spread && n >= open.length) {
+    open.forEach(k => { take[k] = 1; });
+    left -= open.length;
+    for (const k of open) { const c = Math.min(rows[k].cap - 1, left); take[k] += c; left -= c; if (!left) break; }
+  } else for (const k of order) { const c = Math.min(rows[k].cap, left); take[k] = c; left -= c; if (!left) break; }
   const out = [];
   rows.forEach((r, k) => {
     const c = take[k];
@@ -1758,7 +1774,9 @@ function deskPanel(state, p) {
 }
 
 function mobileBody(state, p) {
-  const d = info(p);
+  // Tweak "Espaço" (02/12/2026, como no Curso): o que fica embaixo da imagem do card de informações no tablet.
+  const espaco = hashParams().get('espaco') === 'proximo' ? 'proximo' : 'pilulas';
+  const d = { ...info(p), espaco };
   if (state.tab === 'materiais') return `<div class="c-cd-mbody" id="cd-panel" role="tabpanel" aria-labelledby="cd-tab-materiais">${materialsSection(d)}</div>`;
   return `<div class="c-cd-mbody" id="cd-panel" role="tabpanel" aria-labelledby="cd-tab-sobre">${mobileSummary(d)}${certificateCard(d, { mobile: true })}${description(d, false)}${mobileAbout(d)}${mobileCategories()}</div>`;
 }
