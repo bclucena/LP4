@@ -466,10 +466,14 @@ export const mobileTabs = (state, d) => {
     Continuar ou Ver certificado; "button mobile" de 30) e os dois infocards de pontos e moedas. */
 export function mobileSummary(d) {
   const espaco = d.espaco ?? layoutTweaks.espaco.default;
+  const proximo = espaco === 'proximo';
+  /* Variação Próximo (04/12/2026, posições invertidas): no tablet o progresso fica embaixo da imagem e o card da próxima
+     atividade vai para o lugar do progresso, na coluna da direita, logo acima do botão. No celular nada muda: o progresso
+     continua depois dos dados (a cópia da coluna da imagem só aparece do tablet em diante, e a outra some ali). */
   return `<section class="${cx('c-cd-mcard', `c-cd-mcard--${espaco}`)}" aria-labelledby="cd-title">
     <div class="c-cd-mcard__media">
       <img class="c-cd-mcard__cover" src="${esc(course.cover)}" alt="" />
-      ${espaco === 'proximo' ? nextCard(d) : ''}
+      ${proximo ? mcardProgress(d, 'c-cd-mcard__progress--tablet') : ''}
     </div>
     <div class="c-cd-mcard__pills">${flags(true)}</div>
     <div class="c-cd-mcard__info">
@@ -486,11 +490,8 @@ export function mobileSummary(d) {
         <li>${lpIcon('badge-3', 12)}<span>Certificado</span></li>
         <li>${lpIcon('calendar-check-off', 12)}<span>Atualizado em ${esc(course.updated)}</span></li>
       </ul>
-      <div class="c-cd-mcard__progress">
-        <div class="c-cd-mcard__progress-head"><span>${d.finished ? 'Concluído!' : 'Progresso'}</span><span>${d.pct}%</span></div>
-        <div class="c-cd-mcard__track"><span class="${cx(d.finished && 'is-done')}" style="width:${d.pct}%"></span></div>
-        <span class="c-cd-mcard__progress-sub">${d.finished ? `Todas as ${d.total} atividades concluídas` : `${d.done} de ${d.total} atividades concluídas`}</span>
-      </div>
+      ${mcardProgress(d, proximo && 'c-cd-mcard__progress--phone')}
+      ${proximo ? nextCard(d) : ''}
       <div class="c-cd-mcard__pad">
         ${d.next
           ? `<a class="c-button c-button--primary c-button--block c-cd-mcard__cta" href="${d.cta.href}" title="${esc(d.cta.hint)}"><span>${d.cta.label}</span>${icon(d.cta.icon, 16)}</a>`
@@ -505,7 +506,15 @@ export function mobileSummary(d) {
   </section>`;
 }
 
-/** Card da próxima atividade (tweak espaco=proximo; tablet, logo embaixo da imagem do card de informações; 02/12/2026): uma
+/** Progresso do card de informações: "Progresso" e o percentual, a barra e "x de N atividades concluídas". */
+const mcardProgress = (d, cls = '') => `<div class="${cx('c-cd-mcard__progress', cls)}">
+        <div class="c-cd-mcard__progress-head"><span>${d.finished ? 'Concluído!' : 'Progresso'}</span><span>${d.pct}%</span></div>
+        <div class="c-cd-mcard__track"><span class="${cx(d.finished && 'is-done')}" style="width:${d.pct}%"></span></div>
+        <span class="c-cd-mcard__progress-sub">${d.finished ? `Todas as ${d.total} atividades concluídas` : `${d.done} de ${d.total} atividades concluídas`}</span>
+      </div>`;
+
+/** Card da próxima atividade (tweak espaco=proximo; tablet; 02/12/2026; desde 04/12/2026 no pé da coluna da direita, acima
+    do botão, no lugar do progresso, que foi para baixo da imagem): uma
     linha só de 32: o play numa caixa da marca, "Próxima: N" (o número em negrito), o ponto de sempre e o título com
     reticências. Vai dentro da coluna da imagem: quando falta espaço, a imagem fica mais baixa (cortada) para ele caber, e o
     card de informações não cresce (03/12/2026; antes o card sumia sem espaço). Só informa (não é clicável; a ação é o botão

@@ -1757,29 +1757,33 @@ a.c-cd-material:active .c-cd-material__action { background-color: var(--color-su
    - proximo: os selos continuam na imagem e o card da próxima atividade fica logo embaixo dela (03/12/2026). O card de
      informações tem a mesma altura da variação Pílulas; a imagem fica em 16:9 quando sobra espaço e mais baixa (cortada) só o
      necessário para o card da próxima atividade caber, que aparece sempre. */
-.c-cd-mcard__next { display: none; }
+.c-cd-mcard__next,
+.c-cd-mcard__progress--tablet { display: none; }
 
 @media (min-width: 768px) {
   .c-cd-mcard.c-cd-mcard--pilulas { grid-template-rows: auto 1fr auto; }
   .c-cd-mcard--pilulas .c-cd-mcard__pills { z-index: auto; grid-row: 2; align-self: center; padding: 0; }
 
-  .c-cd-mcard.c-cd-mcard--proximo { grid-template-rows: minmax(0, 1fr) auto; }
+  .c-cd-mcard.c-cd-mcard--proximo { grid-template-rows: 1fr auto; }
 
-  /* A coluna conta na altura do card como a imagem 16:9 sozinha (aspect-ratio, sem o mínimo pelo conteúdo): o card tem a
-     mesma altura da variação Pílulas. Dentro dela, a imagem cede só o que o card da próxima atividade precisa (32 + 12). */
+  /* A imagem fica SEMPRE em 16:9 (04/12/2026; não cortar nem achatar para caber outra coisa). Embaixo dela, o progresso; a
+     coluna cresce o que precisar, e o card acompanha a maior das duas colunas. */
   .c-cd-mcard.c-cd-mcard--proximo .c-cd-mcard__media {
     display: flex;
     grid-row: 1;
-    align-self: stretch;
+    align-self: start;
     flex-direction: column;
     gap: 12px;
-    width: 100%; /* sem largura definida, o aspect-ratio tiraria a largura da altura esticada */
     min-width: 0;
-    min-height: 0;
-    aspect-ratio: 16 / 9;
   }
 
-  .c-cd-mcard--proximo .c-cd-mcard__cover { flex: 0 1 auto; min-height: 0; height: auto; }
+  .c-cd-mcard--proximo .c-cd-mcard__cover { flex: none; aspect-ratio: 16 / 9; height: auto; }
+
+  /* Posições invertidas (04/12/2026): o progresso embaixo da imagem e o card da próxima atividade no pé da coluna da direita,
+     logo acima do botão (no lugar do progresso). */
+  .c-cd-mcard--proximo .c-cd-mcard__progress--tablet { display: flex; flex: none; padding: 0; }
+  .c-cd-mcard--proximo .c-cd-mcard__info > .c-cd-mcard__progress--phone { display: none; }
+  .c-cd-mcard--proximo .c-cd-mcard__info > .c-cd-mcard__next { margin-top: auto; }
   .c-cd-mcard--proximo > .c-cd-mcard__boxes { grid-row: 2; }
 
   .c-cd-mcard__next {
