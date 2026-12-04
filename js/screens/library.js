@@ -1,10 +1,12 @@
 import { cx, esc, range } from '../core/dom.js';
 import { icon } from '../core/icons.js';
+import { lpIcon } from '../core/lp-icons.js';
 import { createView, closeOnOutside, onEscape } from '../core/view.js';
 import { minWidth } from '../core/media.js';
 import { tag, pill, mobilePill } from '../components/badges.js';
 import { panel, leavePanel, sheetFooter } from '../components/panel.js';
-import { pagination } from '../components/pagination.js';
+import { paginationBar } from '../components/pagination.js';
+import { emptyState } from '../components/empty-state.js';
 import { pillMenu, radioMenu, categoryMenu, filterDivider, filterGroup, singleGroup, chip, layoutSubStrip } from '../components/filters.js';
 import { categoryMenuActions } from '../components/category-actions.js';
 import { menuTop, menuHeader } from '../shell/shell.js';
@@ -17,7 +19,8 @@ import {
 /* Biblioteca (handoff 2.Biblioteca, Layout B): materiais de apoio com abas Todos/Favoritos, filtros, seções (pastas com
    subnível) e cards de material. Clicar em um card abre o detalhe: navdrawer de 400 a partir de 1179 e bottom sheet abaixo. */
 
-const DESKTOP = 1180; // cards grandes, filtros em pílulas e painel de seções
+const DESKTOP = 1180; // filtros em pílulas, painel de seções e paginação
+const BIG_CARDS = 1000; // Figma 1179: cards grandes já com a navigation bar, em 4 colunas
 const DRAWER = 1179; // detalhe em navdrawer
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -34,7 +37,7 @@ function libraryCard(item, fav) {
   return `<article class="c-lib-card">
     ${openCard(item)}
     <div class="c-lib-card__cover c-cover">
-      <div class="c-lib-card__badge">${item.novo ? pill({ label: 'Novo', color: 'blue', iconName: 'award' }) : ''}</div>
+      <div class="c-lib-card__badge">${item.novo ? pill({ label: 'Novo', color: 'blue', iconHtml: lpIcon('badge-2', 16) }) : ''}</div>
       <span class="c-cover__title">${esc(item.title)}</span>
       <div class="c-lib-card__fav">${bookmark(item, fav)}</div>
     </div>
@@ -45,8 +48,8 @@ function libraryCard(item, fav) {
       </div>
       <h3 class="c-lib-card__title">${esc(item.title)}</h3>
       <div class="c-lib-card__foot">
-        ${tag({ label: item.category, solid: false })}${tag({ label: '+3', outlined: true })}
-        <span class="c-lib-card__stats">${icon('thumbs-up', 16)}${item.likes}<span aria-hidden="true">·</span>${icon('eye', 16)}${item.views}</span>
+        ${tag({ label: item.category })}${tag({ label: '+3', outlined: true })}
+        <span class="c-lib-card__stats">${icon('thumbs-up', 16)}${item.likes}<span class="c-lib-card__dot" aria-hidden="true"></span>${icon('eye', 16)}${item.views}</span>
       </div>
     </div>
   </article>`;
@@ -81,7 +84,7 @@ function sectionsPanel(state) {
   const shown = state.allSections ? sections : sections.slice(0, 11);
   return `<div class="c-sections c-sections--panel" data-reveal="menu">
     ${sectionBreadcrumb(state.filters.section)}
-    <div class="c-sections__chips">${shown.map(s => `<button type="button" class="${cx('c-section-chip', s.name === state.filters.section && 'is-on')}" aria-pressed="${s.name === state.filters.section}" data-action="setSection" data-value="${s.name === state.filters.section ? '' : esc(s.name)}">
+    <div class="${cx('c-sections__chips', state.allSections && 'is-all')}">${shown.map(s => `<button type="button" class="${cx('c-section-chip', s.name === state.filters.section && 'is-on')}" aria-pressed="${s.name === state.filters.section}" data-action="setSection" data-value="${s.name === state.filters.section ? '' : esc(s.name)}">
       <span class="c-section-chip__icon">${icon('star', 16)}</span>${esc(s.name)}<span class="c-section-chip__count">${s.count}</span></button>`).join('')}</div>
     <button type="button" class="c-sections__more" aria-expanded="${state.allSections}" data-action="toggleSections">${state.allSections ? 'Ver menos' : 'Ver mais'} ${icon('chevron-down', 16, cx(state.allSections && 'is-open'))}</button>
   </div>`;
@@ -135,7 +138,7 @@ function detailBody(item, fav, drawer) {
     ${drawer && action ? `<button type="button" class="c-button c-button--primary c-button--block"><span>${action.drawer}</span>${icon(action.icon, 16)}</button>` : ''}
     ${media ? '<hr class="c-detail__divider" />' : ''}
     <div class="c-detail__about"><h3>${aboutTitle[item.kind][drawer ? 0 : 1]}</h3><p>${esc(about)}</p></div>
-    ${media ? `<div class="c-detail__meta"><span class="c-detail__date">${icon('calendar', 16)}${item.date}</span><span>${icon('thumbs-up', 16)}${item.likes}</span><span aria-hidden="true">·</span><span>${icon('thumbs-down', 16)}15</span><span class="c-detail__sep" aria-hidden="true"></span><span>${icon('eye', 16)}${item.views}</span></div>` : ''}
+    ${media || drawer ? `<div class="c-detail__meta"><span class="c-detail__date">${icon('calendar', 16)}${item.date}</span><span>${icon('thumbs-up', 16)}${item.likes}</span><span class="c-lib-card__dot" aria-hidden="true"></span><span>${icon('thumbs-down', 16)}15</span><span class="c-detail__sep" aria-hidden="true"></span><span>${icon('eye', 16)}${item.views}</span></div>` : ''}
   </div>`;
 }
 
@@ -159,6 +162,7 @@ function detailPanel(state) {
 /* ---------- Tela ---------- */
 function view(state) {
   const desktop = minWidth(DESKTOP);
+  const big = minWidth(BIG_CARDS);
   const list = filterItems(state.filters, state.tab, state.favs);
   const tabs = [
     { id: 'todos', label: 'Todos', count: filterItems(state.filters, 'todos', state.favs).length },
@@ -168,14 +172,14 @@ function view(state) {
 
   let content;
   if (!state.loading && list.length === 0) {
-    content = `<div class="c-lib-empty"><b>${state.tab === 'favoritos' ? 'Nenhum favorito ainda' : 'Nenhum material encontrado'}</b>
-      <span>${state.tab === 'favoritos' ? 'Toque no marcador de um material para favoritar.' : 'Tente mudar ou limpar os filtros.'}</span>
-      ${dirty ? '<button type="button" data-action="clearFilters">Limpar filtros</button>' : ''}</div>`;
+    content = emptyState(state.tab === 'favoritos' && !dirty
+      ? { title: 'Nenhum favorito ainda', text: 'Toque no marcador de um material para guardar aqui.' }
+      : { title: 'Nenhum conteúdo disponível', text: 'Nenhum material com esses filtros. Refaça a busca para ver todos.', action: dirty ? { label: 'Refazer busca', action: 'clearFilters', icon: 'rotate-ccw' } : null });
   } else {
     const cards = state.loading
-      ? range(desktop ? 8 : 6, () => skeleton(!desktop))
-      : list.map(it => (desktop ? libraryCard(it, state.favs.includes(it.id)) : libraryCardCompact(it, state.favs.includes(it.id)))).join('');
-    content = `<div class="${cx('c-lib-grid', desktop ? 'c-lib-grid--desktop' : 'c-lib-grid--compact')}">${cards}</div>`;
+      ? range(big ? 8 : 6, () => skeleton(!big))
+      : list.map(it => (big ? libraryCard(it, state.favs.includes(it.id)) : libraryCardCompact(it, state.favs.includes(it.id)))).join('');
+    content = `<div class="${cx('c-lib-grid', big ? 'c-lib-grid--desktop' : 'c-lib-grid--compact')}">${cards}</div>`;
   }
 
   return `
@@ -185,7 +189,7 @@ function view(state) {
     ${sectionsPanel(state)}
     <div data-reveal="content">
       ${content}
-      ${desktop && !state.loading && list.length > 0 ? `<div class="c-lib-footer"><span>Mostrando <b>${list.length}</b> de 120</span>${pagination({ page: state.page, pages: 5 })}<span class="c-lib-footer__size">Exibir 24</span></div>` : ''}
+      ${desktop && !state.loading && list.length > 0 ? paginationBar({ shown: list.length, total: 120, page: state.page, pages: 5, size: 24 }) : ''}
     </div>
     ${state.sheet ? filtersSheet(state) : ''}
     ${state.open !== null ? detailPanel(state) : ''}`;

@@ -144,7 +144,7 @@ export default {
       upd(ctx, 'mix', { hint: x.hint + 1, msg: null }, { coins: ctx.state.coins - M.hintCost });
     },
   },
-  footer: s => (s.mix.msg ? { ...defaultFooter(s), ...verdict(s.mix.msg.ok, { why: s.mix.msg.t }) } : null),
+  footer: s => (s.mix.msg ? { ...defaultFooter(s), ...verdict(s.mix.msg.ok, { why: M.explain, topic: M.explainTitle }) } : null),
   mount,
   pct: s => {
     const x = s.mix;

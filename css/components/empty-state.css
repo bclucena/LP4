@@ -1,0 +1,58 @@
+/* Estado vazio de lista (js/components/empty-state.js). Figma "Variação 1 — Empty state" (1.Cursos): cartão de raio 16 que
+   ocupa a área da lista, conteúdo centralizado; texto com padding 16 e 8 entre título e texto; ilustração de 320 (raio 16);
+   botão primário com padding 16 em volta. */
+
+.c-empty-state {
+  display: flex;
+  min-height: 480px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+  padding: 16px 0;
+  border: 1px solid var(--color-border-default);
+  border-radius: 16px;
+  background-color: var(--color-background-default);
+  text-align: center;
+}
+
+.c-empty-state__text {
+  display: flex;
+  max-width: 560px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.c-empty-state__text h2 {
+  color: var(--color-text-primary);
+  font-size: 20px;
+  line-height: 32px;
+  font-weight: 700;
+}
+
+.c-empty-state__text p {
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.c-empty-state__art {
+  width: min(320px, 100% - 32px);
+  aspect-ratio: 1;
+  border-radius: 16px;
+  background-image: linear-gradient(to bottom right, var(--color-surface-system-emphasis), var(--color-surface-system-default), var(--color-surface-system-muted));
+}
+
+.c-empty-state__actions { padding: 16px; }
+
+/* Mobile e tablet: cartão de raio 8 nas margens da lista, ilustração menor e título 16/24. */
+@media (max-width: 1179px) {
+  .c-empty-state { min-height: 0; margin: 16px 8px; border-radius: 8px; }
+  .c-empty-state__art { width: min(200px, 100% - 32px); }
+  .c-empty-state__text h2 { font-size: 16px; line-height: 24px; }
+}
+
+@media (min-width: 768px) and (max-width: 1179px) {
+  .c-empty-state { margin-inline: 24px; }
+}

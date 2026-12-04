@@ -64,7 +64,7 @@
 @media (min-width: 1180px) {
   .c-fd-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 336px;
+    grid-template-columns: minmax(0, 1fr) 343px; /* Figma: lista e coluna de 343 (Canais, Em alta) */
     align-items: start;
     gap: 16px;
     margin-top: 16px;
@@ -407,3 +407,20 @@
   font-weight: 700;
   text-align: center;
 }
+
+/* ---------- Alinhamento com o Figma (01/12/2026) ---------- */
+/* Card (Figma "cardNews"): contorno por dentro, favorito de 28 no canto da imagem, corpo com 8 entre as informações e 16 até o
+   autor (avatar de 32), divisor e interações; sem imagem, o título é 20/32 ("cardNews/text/desk"). */
+.c-fd-card { position: relative; }
+@media (min-width: 768px) {
+  .c-fd-card { border: 0; }
+  .c-fd-card::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--color-border-default); border-radius: inherit; pointer-events: none; }
+}
+.c-fd-card__image { position: relative; aspect-ratio: 16 / 9; height: auto; }
+.c-fd-card__imgfav { position: absolute; right: 8px; bottom: 8px; z-index: 2; }
+.c-fd-card__imgfav .c-fd-card__fav { display: flex; width: 28px; height: 28px; padding: 6px; border-radius: 8px; background-color: var(--color-background-default); }
+.c-fd-card__author { margin-top: 8px; padding: 0; }
+.c-fd-card__title--big { font-size: 20px; line-height: 32px; }
+.c-fd-card__actions { margin-top: 8px; padding-top: 16px; border-top-color: var(--color-background-muted); }
+.c-fd-card__link { color: inherit; font: inherit; text-align: left; }
+.c-fd-card__link:hover { text-decoration: underline; }

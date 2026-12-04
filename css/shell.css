@@ -63,7 +63,7 @@
   }
 
   .c-layout__main {
-    padding: 16px 16px 32px;
+    padding: 16px 24px 32px 16px; /* Figma 1180: 16 à esquerda (junto do menu) e 24 à direita */
   }
 }
 
@@ -166,7 +166,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px 6px 6px;
+  padding: 6px 10px 6px 6px; /* 38px no desktop, como no Figma (o avatar de 24 + 1 de borda faz o papel do anel de 26) */
   border: 1px solid var(--color-border-default);
   border-radius: 999px;
   background-color: var(--color-background-default);
@@ -176,7 +176,7 @@
 
 .c-user-pill--small {
   gap: 2px;
-  padding: 2px 6px 2px 2px;
+  padding: 1px 5px 1px 1px; /* mobile: 28px com a borda, como no Figma */
 }
 
 /* Busca da app bar = searchField do design system (css/components/search.css); aqui só a largura. */
@@ -197,7 +197,7 @@
   position: relative;
   z-index: 20;
   padding: 8px;
-  border-bottom: 1px solid var(--color-border-default);
+  box-shadow: inset 0 -1px 0 var(--color-border-default); /* linha por dentro: a faixa tem 44px, como no Figma */
   background-color: var(--color-background-default);
 }
 
@@ -205,7 +205,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 6px;
+  padding: 4px 6px; /* 28px com a borda (Figma) */
   border: 1px solid var(--color-border-default);
   border-radius: 999px;
   background-color: var(--color-background-default);
@@ -492,19 +492,24 @@
   pointer-events: none;
 }
 
+/* Botões (Figma "navigationbar mobile", 03/12/2026): barra de 50 (4 de respiro + borda). Mobile: 5 colunas iguais, ícone de 16
+   (caixa 12/4) em cima do rótulo; tablet: 5 botões de 92, 16 entre eles, ícone ao lado do rótulo (respiro 12, 4 entre os
+   dois). Ativo: fundo background/subtle e rótulo extrabold na cor da marca. O Figma usa 10/12 no rótulo; aqui 12 com altura de
+   linha 12 (nenhum texto abaixo de 12px), para a barra continuar com 50. */
 .c-nav__item {
   display: flex;
-  flex: 1;
+  flex: 1 1 auto; /* a largura parte do rótulo: com 12px, "Biblioteca" em extrabold não cabe numa coluna fixa de 57 */
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2px 8px;
+  padding: 2px 0; /* a caixa do ícone já tem 12 de cada lado */
   border-radius: 999px;
   color: var(--color-border-strong);
   font-size: 12px;
-  line-height: 16px;
+  line-height: 12px;
   font-weight: 400;
   text-align: center;
+  white-space: nowrap;
 }
 
 .c-nav__item.is-active {
@@ -515,17 +520,26 @@
 
 .c-nav__icon {
   position: relative;
+  display: flex;
   padding: 4px 12px;
 }
 
+/* Notificação no ícone (Mais): ponto de 4 no canto de cima à direita do ícone. */
 .c-nav__dot {
   position: absolute;
   top: 4px;
-  right: 10px;
+  right: 12px;
   width: 4px;
   height: 4px;
   border-radius: 50%;
   background-color: var(--color-icon-error);
+}
+
+@media (min-width: 768px) {
+  .c-nav__bar { justify-content: center; gap: 16px; }
+  .c-nav__item { flex: 0 0 92px; flex-direction: row; gap: 4px; padding: 12px; }
+  .c-nav__icon { padding: 0; }
+  .c-nav__dot { top: 0; right: 0; }
 }
 
 /* ---------- Menu top (mobile e tablet) ---------- */
@@ -537,7 +551,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--color-border-default);
+  box-shadow: inset 0 -1px 0 var(--color-border-default); /* linha por dentro: 84px, como no Figma */
   background-color: var(--color-background-default);
 }
 
@@ -579,7 +593,7 @@
   flex: none;
   align-items: center;
   gap: 4px;
-  padding: 6px;
+  padding: 5px; /* Figma: 30px com contorno interno */
   border: 1px solid var(--color-surface-system-soft);
   border-radius: 8px;
   background-color: var(--color-background-default);
@@ -665,7 +679,7 @@
   display: none;
   flex-direction: column;
   gap: 8px;
-  padding: 16px;
+  padding: 15px; /* Figma: padding 16 com contorno interno (121px); a borda de 1px entra no lugar do 16 */
   border: 1px solid var(--color-border-default);
   border-radius: 16px;
   background-color: var(--color-background-default);
@@ -693,6 +707,9 @@
   align-items: center;
   gap: 8px;
 }
+
+/* Figma filterOptions: 8 entre o rótulo e as pílulas, 4 entre as pílulas */
+.c-menu-header__filters > :is(.c-pill-menu, .c-clear) + :is(.c-pill-menu, .c-clear) { margin-left: -4px; }
 
 .c-menu-header__label {
   color: var(--color-text-default);

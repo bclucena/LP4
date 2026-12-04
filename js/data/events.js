@@ -19,12 +19,13 @@ export const events = Array.from({ length: 12 }, (_, i) => ({
   slots: i % 3 === 1 ? null : 100, // null = vagas ilimitadas
   taken: i % 3 === 2 ? 100 : i % 4,
   ended: i % 4 === 0,
+  live: i % 4 === 1, // acontecendo agora (estado "Agora!" da página interna)
   novo: i % 2 === 0,
 }));
 
 export const categoryOptions = [{ id: 'todos', label: 'Todas as categorias' }, ...cats.map(c => ({ id: c, label: c }))];
 export const modeOptions = [{ id: 'todos', label: 'Todos os tipos' }, ...modes.map(m => ({ id: m, label: modeInfo[m].label }))];
-export const orderOptions = [{ id: 'recentes', label: 'Mais recentes' }, { id: 'antigos', label: 'Mais antigos' }, { id: 'az', label: 'Título A-Z' }];
+export const orderOptions = [{ id: 'recentes', label: 'Mais recentes' }, { id: 'antigos', label: 'Mais antigos' }, { id: 'az', label: 'Título A-Z' }, { id: 'za', label: 'Título Z-A' }];
 
 export const defaultEventFilters = () => ({ category: 'todos', mode: 'todos', order: 'recentes' });
 
@@ -39,6 +40,7 @@ export function filterEvents(tab, f, favs) {
   const sorters = {
     antigos: (a, b) => b.id - a.id,
     az: (a, b) => a.title.localeCompare(b.title, 'pt-BR'),
+    za: (a, b) => b.title.localeCompare(a.title, 'pt-BR'),
     recentes: (a, b) => a.id - b.id,
   };
   return [...out].sort(sorters[f.order]);

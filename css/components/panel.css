@@ -66,10 +66,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
+  height: 56px; /* Figma "navdrawer ... desk": cabeçalho de 56 (padding 14 + 28), linha background-muted */
   padding: 0 16px;
-  border-bottom: 1px solid var(--color-border-default);
+  border-bottom: 1px solid var(--color-background-muted);
 }
+
+.c-panel__title > .c-icon:first-child { width: 24px; height: 24px; }
 
 .c-panel__title {
   display: flex;
@@ -84,7 +86,7 @@
 
 .c-panel__close {
   display: flex;
-  padding: 4px;
+  padding: 4px; /* 28px com o ícone de 20 */
   border-radius: 8px;
   color: var(--color-icon-default);
 }

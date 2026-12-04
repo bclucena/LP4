@@ -1,0 +1,193 @@
+/* Assistente de Criação (js/components/creation-assistant.js; 03/12/2026). Modal centralizado com scrim; fonte Nunito (pedido
+   do design para este modal). Só tokens semânticos; o gradiente do anel vai da cor da marca ao rosa do erro (decorativo). */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+.c-ca {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  font-family: 'Nunito', var(--font-sans);
+}
+
+.c-ca__scrim {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--color-surface-dark) 55%, transparent);
+  animation: c-ca-fade 200ms ease-out;
+}
+
+.c-ca__box {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 344px;
+  max-height: calc(100vh - 32px);
+  flex-direction: column;
+  overflow: auto;
+  border-radius: var(--radius-2xl);
+  background-color: var(--color-surface-elevated);
+  box-shadow: var(--shadow-2xl);
+  animation: c-ca-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.c-ca__box:focus { outline: none; }
+
+.c-ca.is-leaving .c-ca__scrim { animation: c-ca-fade-out 200ms ease-in forwards; }
+.c-ca.is-leaving .c-ca__box { animation: c-ca-out 200ms ease-in forwards; }
+
+/* Cabeçalho: ícone (LP-Icon ai) e o título, com a linha embaixo. */
+.c-ca__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border-default);
+  color: var(--color-text-primary);
+}
+
+.c-ca__head h2 { font-size: 15px; line-height: 20px; font-weight: 700; }
+
+.c-ca__body { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 20px 16px; }
+
+/* Anel de progresso: trilho, arco com gradiente e o ponto na ponta; no meio, o disco com o ícone da etapa; embaixo, o
+   percentual numa pílula escura. */
+.c-ca__ring { position: relative; width: 160px; height: 160px; }
+.c-ca__ring svg { display: block; }
+.c-ca__track { fill: none; stroke: var(--color-border-default); stroke-width: 10; }
+.c-ca__arc { fill: none; stroke: url(#ca-grad); stroke-width: 10; stroke-linecap: round; }
+.c-ca__stop-a { stop-color: var(--color-surface-system-default); transition: stop-color 400ms ease; }
+.c-ca__stop-b { stop-color: var(--color-icon-error); transition: stop-color 400ms ease; }
+/* Concluído: o anel inteiro fica verde junto com o check (03/12/2026). */
+.c-ca.is-finished :is(.c-ca__stop-a, .c-ca__stop-b) { stop-color: var(--color-icon-success); }
+
+.c-ca__core {
+  position: absolute;
+  inset: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--color-surface-elevated);
+  overflow: hidden; /* a borda do disco corta os ícones que entram e saem da roleta */
+  color: var(--color-icon-default);
+  perspective: 320px;
+}
+
+/* Ícone da etapa (60px) numa roleta (03/12/2026): os ícones ficam empilhados no centro do disco; na troca, o atual sobe e sai
+   pela borda de cima, inclinando para trás como na face de um tambor, enquanto o seguinte sobe de baixo, endireita e para no
+   centro. Os dois andam juntos, na mesma curva (460ms). */
+.c-ca__icon { display: flex; grid-area: 1 / 1; }
+.c-ca__icon.is-out { animation: c-ca-reel-out 460ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.c-ca__icon.is-in { animation: c-ca-reel-in 460ms cubic-bezier(0.4, 0, 0.2, 1); } /* mesma curva: a distância entre os dois fica constante, como numa roleta */
+/* No fim: só o check (o ícone que entra na roleta) fica verde; o que sai mantém a cor (03/12/2026). */
+.c-ca__icon.is-check { color: var(--color-icon-success); }
+
+/* Percentual numa pílula escura, logo abaixo do anel (no lugar de "ETAPA N DE 8", que saiu em 03/12/2026). */
+.c-ca__pct {
+  margin-top: 12px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background-color: var(--color-surface-dark);
+  color: var(--color-text-on-color);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-ca__title { max-width: 100%; overflow: hidden; color: var(--color-text-primary); font-size: 18px; line-height: 26px; font-weight: 800; text-align: center; text-overflow: ellipsis; white-space: nowrap; } /* uma linha só (os textos das etapas são curtos) */
+
+/* Reticências animadas enquanto a etapa está em andamento. */
+.c-ca__title:not(.is-done)::after {
+  content: '';
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  animation: c-ca-dots 1.2s steps(4, end) infinite;
+}
+
+/* Lista das etapas: concluída (check verde), atual (girando, na cor da marca) e pendente (círculo vazio). */
+.c-ca__steps { display: flex; width: 100%; flex-direction: column; gap: 6px; margin: 16px 0 12px; }
+
+.c-ca__step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  transition: color 0.3s;
+}
+
+.c-ca__step.is-done { color: var(--color-text-primary); font-weight: 700; }
+.c-ca__step.is-current { color: var(--color-text-brand); font-weight: 700; }
+
+/* Marca da etapa (03/12/2026): os ícones Feather check-circle (concluída, verde) e circle (pendente); a atual é um círculo
+   girando na cor da marca. */
+.c-ca__mark { display: flex; flex: none; width: 18px; height: 18px; color: var(--color-border-strong); }
+.c-ca__step.is-done .c-ca__mark { color: var(--color-icon-success); animation: c-ca-pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+.c-ca__step.is-current .c-ca__mark {
+  border: 2px solid var(--color-surface-system-soft);
+  border-top-color: var(--color-surface-system-default);
+  border-radius: 50%;
+  animation: c-ca-spin 0.8s linear infinite;
+}
+
+/* "Você sabia?": a dica troca a cada duas etapas. */
+.c-ca__tip {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface-system-subtle);
+}
+
+.c-ca__tip b { color: var(--color-text-brand); font-size: 12px; line-height: 16px; font-weight: 800; }
+/* Sempre duas linhas de texto (as dicas foram resumidas para isso); a altura fica fixa para o card não pular na troca. */
+.c-ca__tip p {
+  display: -webkit-box;
+  min-height: 40px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--color-text-default);
+  font-size: 14px;
+  line-height: 20px;
+}
+.c-ca__tip p.is-in { animation: c-ca-tip-in 400ms ease-out; }
+
+@keyframes c-ca-fade { from { opacity: 0; } }
+@keyframes c-ca-fade-out { to { opacity: 0; } }
+@keyframes c-ca-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+@keyframes c-ca-out { to { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes c-ca-reel-out { to { opacity: 0; transform: translateY(-105%) rotateX(60deg) scale(0.8); } }
+@keyframes c-ca-reel-in { from { opacity: 0; transform: translateY(105%) rotateX(-60deg) scale(0.8); } }
+@keyframes c-ca-spin { to { transform: rotate(360deg); } }
+@keyframes c-ca-pop { from { transform: scale(0.6); } }
+@keyframes c-ca-tip-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes c-ca-dots {
+  0% { content: ''; }
+  25% { content: '.'; }
+  50% { content: '..'; }
+  75% { content: '...'; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-ca__scrim,
+  .c-ca__box,
+  .c-ca__icon.is-in,
+  .c-ca__icon.is-out,
+  .c-ca__tip p.is-in,
+  .c-ca__step.is-done .c-ca__mark,
+  .c-ca__title::after,
+  .c-ca.is-leaving .c-ca__scrim,
+  .c-ca.is-leaving .c-ca__box { animation: none; }
+  .c-ca__step.is-current .c-ca__mark { animation-duration: 2.4s; }
+}

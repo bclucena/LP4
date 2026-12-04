@@ -3,7 +3,8 @@ import { icon } from '../core/icons.js';
 
 /**
  * Botão do design system.
- * variant: 'primary' (preenchido), 'stroked' (contorno) ou 'basic' (sem contorno). No protótipo antigo: filled, outlined e ghost.
+ * variant: 'primary' (preenchido), 'stroked' (contorno), 'basic' (sem contorno) ou 'expand' (contorno, ícone à esquerda e
+ * chevron à direita, nas pontas; abre uma lista ou seção). No protótipo antigo: filled, outlined e ghost.
  * size: 'md' ou 'mobile'. `action` liga o clique ao handler da tela (data-action); `data` vira data-* (ex.: { id: 3 }).
  */
 export function button({ label, variant = 'primary', size = 'md', iconStart, iconEnd, disabled = false, state, action, data = {}, block = false, ariaLabel, title, href, className = '' }) {
@@ -16,6 +17,7 @@ export function button({ label, variant = 'primary', size = 'md', iconStart, ico
     title,
     ...dataAttrs,
   };
+  if (variant === 'expand') iconEnd ??= 'chevron-down';
   const inner = `${iconStart ? icon(iconStart, 16) : ''}<span>${esc(label)}</span>${iconEnd ? icon(iconEnd, 16) : ''}`;
   // `href`: mesmo visual, mas é navegação (link), não ação.
   if (href) return `<a ${attrs({ href, ...common })}>${inner}</a>`;

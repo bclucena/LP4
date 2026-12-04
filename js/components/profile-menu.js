@@ -88,7 +88,8 @@ export function profileMenu({ open = false, enter = false, small = false, lang =
     ${open ? `<div class="${cx('c-profile-menu', enter && 'is-entering')}" id="${panelId}" aria-label="Menu do perfil">
       ${row({ iconHtml: icon('user', 18), label: 'Minha conta' })}
       ${divider()}
-      ${row({ iconHtml: icon('clock', 18), label: 'Histórico de atividades' })}
+      ${/* Provisório (03/12/2026): abre o Assistente de Criação (js/components/creation-assistant.js). */ ''}
+      ${row({ iconHtml: icon('clock', 18), label: 'Histórico de atividades', action: 'openAssistant' })}
       ${divider()}
       ${row({ iconHtml: lpIcon('check-square', 18), label: 'Regulamento', id: 'regulamento' })}
       ${divider()}

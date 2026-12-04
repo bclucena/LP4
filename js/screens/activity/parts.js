@@ -15,6 +15,7 @@ import { activities, activityCourse, activityGroups, activityModules, searchText
 import { ORDER, actById, fx, clock2, statusOf } from './flow.js';
 import { examConfirm } from '../../components/exam-dialog.js';
 import { panel } from '../../components/panel.js';
+import { rail } from '../../components/rail.js';
 import { soundOn } from '../../core/sound.js';
 import { fmtMinutes } from '../../data/course-detail.js';
 
@@ -58,10 +59,19 @@ function cover(state, side) {
   </div>`;
 }
 
-function itemButton(state, a, { meta, statusHtml, className = '' }) {
-  const st = statusOf(state, a.id);
+function itemButton(state, a, { meta, statusHtml, className = '', group, open = false, disabled = false }) {
+  // open: a mecânica fica acessível mesmo bloqueada no mockup (mecânicas de atividade já realizada ou começada).
+  // disabled: bloqueada e sem ação (as mecânicas que faltam na atividade começada do tweak "Atividades: Feitas").
+  if (disabled) {
+    return `<div class="c-act-item is-locked" aria-disabled="true" title="Conclua as mecânicas anteriores para desbloquear">
+    ${glyph(a.icon, 20, 'c-act-item__icon')}
+    <span class="c-act-item__text"><span class="c-act-item__title" title="${esc(a.title)}">${esc(a.title)}</span><span class="c-act-item__meta">${meta}</span></span>
+    <span class="c-act-item__status" title="Bloqueada">${icon('lock', 16)}</span><span class="u-sr-only">Bloqueada</span>
+  </div>`;
+  }
+  const st = open ? 'available' : statusOf(state, a.id);
   const cur = state.view === a.id;
-  return `<button type="button" class="${cx('c-act-item', className, cur && 'is-current', st === 'locked' && 'is-locked')}" data-action="openAct" data-id="${a.id}" ${cur ? 'aria-current="step"' : ''} ${st === 'locked' ? 'aria-disabled="true"' : ''}>
+  return `<button type="button" class="${cx('c-act-item', className, cur && 'is-current', st === 'locked' && 'is-locked')}" data-action="openAct" data-id="${a.id}"${group ? ` data-group="${group}"` : ''}${open ? ' data-force="1"' : ''} ${cur ? 'aria-current="step"' : ''} ${st === 'locked' ? 'aria-disabled="true"' : ''}>
     ${glyph(a.icon, 20, 'c-act-item__icon')}
     <span class="c-act-item__text"><span class="c-act-item__title" title="${esc(a.title)}">${esc(a.title)}</span><span class="c-act-item__meta">${meta}</span></span>
     ${statusHtml}
@@ -103,41 +113,190 @@ function groups(state, pctOf) {
       ${open ? `<div class="c-act-group__items">${items}</div>` : ''}
     </div>`;
   };
-  // Módulo em card recolhível (rascunho de 25/11/2026; desktop e mobile): o cabeçalho é o botão, com "MÓDULO 1 • 1h 25min" em
-  // cima, o título do módulo (até 2 linhas) embaixo e o chevron à direita. Aberto, mostra as atividades (cada mecânica num card)
-  // e a missão do módulo; fechado, só o cabeçalho. Usa o mesmo mapa `closed` e a mesma animação dos grupos (chave "m<n>").
-  // Grupos sem módulo (não listados em activityModules) vão no fim, fora dos cards.
+  // Módulos no formato do Curso (27/11/2026; desktop e mobile): cada módulo é um card recolhível com o título, "N atividades ·
+  // tempo" e o progresso (barra e %), como o acordeão de Conteúdo da tela Curso. Aberto, as atividades seguem numa linha do
+  // tempo (o trilho da Rota e do Curso: concluída, atual, liberada ou bloqueada); a atividade aberta mostra as suas mecânicas
+  // embaixo do título, e a missão do módulo fecha o trilho. Grupos sem módulo (não listados em activityModules) vão no fim.
   const used = new Set(activityModules.flatMap(m => m.groups));
   const byKey = key => activityGroups.find(g => g.key === key);
+  const cur = currentGroupKey(state);
+  // Destaque (contorno roxo): a atividade em que a pessoa está — a escolhida no menu ou a do link —; sem nenhuma das duas, a
+  // atual do trilho. O marcador do trilho (bolinha roxa) continua seguindo o estado da trilha.
+  const active = activeGroupKey(state);
   return activityModules.map((m, mi) => {
     const key = `m${mi}`;
     const open = !state.closed[key];
-    return `<div class="${cx('c-act-module', open && 'is-open')}" role="group" aria-label="${esc(`${m.label}: ${m.name}`)}">
+    const gs = m.groups.map(byKey).filter(Boolean);
+    const sts = gs.map((g, i) => groupStatus(state, g, mi, i, cur));
+    const done = sts.filter(st => st === 'done').length;
+    const pct = gs.length ? Math.round((done / gs.length) * 100) : 0;
+    // "Todas liberadas": só os marcadores com check ficam verdes; o traço só fica verde com todas as atividades do módulo feitas.
+    const free = state.tw?.estado === 'liberado';
+    const allDone = sts.length > 0 && sts.every(st => st === 'done');
+    // Contorno roxo: só a atividade em que a pessoa está (escolhida no menu ou a do link). Sem nenhuma escolhida, a atual do
+    // trilho ou, no tweak "Atividades: Feitas", a 3ª (começada). Ao iniciar outra, o contorno passa para ela.
+    const isActive = (g, i) => (active ? g.key === active : sts[i] === 'current' || (free && state.tw?.feitas && mi === 0 && i === 2));
+    const rows = gs.map((g, i) => timelineGroup(state, g, i, mi, sts[i], { first: i === 0, prev: sts[i - 1], active: isActive(g, i), line: free ? allDone : null })).join('');
+    return `<div class="${cx('c-act-module c-act-module--tl', open && 'is-open')}" role="group" aria-label="${esc(`${m.label}: ${m.name}`)}">
       <button type="button" class="c-act-module__head" data-action="toggleGroup" data-id="${key}" aria-expanded="${open}">
-        <span class="c-act-module__names">
-          <span class="c-act-module__top"><span class="c-act-module__label">${esc(m.label)}</span><span class="c-cd-bullet c-act-module__bullet" aria-hidden="true"></span><span class="c-act-module__time">${esc(fmtMinutes(m.min))}</span></span>
-          <span class="c-act-module__title" title="${esc(m.name)}">${esc(m.name)}</span>
-        </span>
+        <span class="c-act-module__title" title="${esc(m.name)}">${esc(m.name)}</span>
         ${icon('chevron-down', 16, cx('c-act-group__caret c-act-module__caret', open && 'is-open'))}
+        <span class="c-act-module__meta"><span>${gs.length} atividades</span><span class="c-cd-bullet" aria-hidden="true"></span><span>${esc(fmtMinutes(m.min))}</span></span>
+        <span class="c-act-module__progress" role="img" aria-label="${done} de ${gs.length} atividades concluídas"><span class="c-act-module__track"><span class="${cx(done === gs.length && 'is-done')}" style="width:${pct}%"></span></span><span class="c-act-module__pct">${pct}%</span></span>
       </button>
-      ${open ? `<div class="c-act-module__body">${m.groups.map(byKey).filter(Boolean).map((g, i) => group(g, i + 1, mi)).join('')}${missionCard(state, m, mi)}</div>` : ''}
+      ${open ? `<ol class="c-act-tl">${rows}${missionRow(state, m, mi, sts)}</ol>` : ''}
     </div>`;
   }).join('') + activityGroups.filter(g => !used.has(g.key)).map(g => group(g)).join('');
 }
 
-/** Card da missão no fim de cada módulo (a mesma "Missão do módulo N" do Tabuleiro, com o ícone target). Libera quando todas
-    as atividades do módulo terminam e então abre a tela Missões; antes disso fica bloqueado. */
-function missionCard(state, m, mi) {
-  const ids = m.groups.flatMap(key => activityGroups.find(g => g.key === key)?.ids ?? []);
-  const open = ids.length > 0 && ids.every(id => state.status[id] === 'done');
+/** Atividade atual do menu: a do link (?atv=n, vindo do Curso ou do Tabuleiro) ou a primeira que tem a mecânica aberta. */
+function currentGroupKey(state) {
+  const chosen = activityGroups.find(x => x.key === state.group && groupIds(state, x).includes(state.view));
+  if (chosen) return chosen.key;
+  const atv = new URLSearchParams(location.hash.split('?')[1] ?? '').get('atv');
+  const g = (atv !== null && activityGroups[Number(atv)]) || activityGroups.find(x => groupIds(state, x).includes(state.view));
+  return g?.key;
+}
+
+/** Situação da atividade `key` no trilho (concluída, atual, liberada ou bloqueada), fora da montagem do menu. */
+export function groupState(state, key) {
+  const mi = activityModules.findIndex(m => m.groups.includes(key));
+  if (mi < 0) return 'open';
+  const i = activityModules[mi].groups.indexOf(key);
+  const g = activityGroups.find(x => x.key === key);
+  return groupStatus(state, g, mi, i, currentGroupKey(state));
+}
+
+/** Atividade em que a pessoa está, quando foi escolhida (no menu, state.group) ou veio no link (?atv=n) e tem a mecânica aberta. */
+function activeGroupKey(state) {
+  const has = g => !!g && groupIds(state, g).includes(state.view);
+  const chosen = activityGroups.find(x => x.key === state.group);
+  if (has(chosen)) return chosen.key;
+  const atv = new URLSearchParams(location.hash.split('?')[1] ?? '').get('atv');
+  const linked = atv !== null ? activityGroups[Number(atv)] : null;
+  return has(linked) ? linked.key : null;
+}
+
+/** Situação da atividade no trilho, pelo estado da trilha (tweak "Estado da trilha"), como no Curso:
+    - não iniciado: a 1ª atividade do módulo 1 é a atual; as demais bloqueadas;
+    - em andamento: as 4 primeiras do módulo 1 concluídas e a 5ª atual (bolinha roxa); as demais bloqueadas;
+    - concluído: todas concluídas;
+    - todas liberadas: nada concluído; a atividade da mecânica aberta é a atual e as demais ficam liberadas. */
+function groupStatus(state, g, mi, i, cur) {
+  const e = state.tw?.estado;
+  if (e === 'concluido') return 'done';
+  // Concluída durante a navegação (todas as mecânicas feitas): concluída, em qualquer estado, se não estiver bloqueada.
+  if (groupAccess(state, mi, i) !== 'locked' && g.ids.every(id => state.status[id] === 'done')) return 'done';
+  // Tweak "Atividades: Feitas": as duas primeiras do módulo 1 concluídas e a terceira começada (a atual, onde parou).
+  // "Todas liberadas": as atividades podem ser feitas em qualquer ordem, então não há "próxima". A bolinha roxa só aparece na
+  // atividade que a pessoa iniciou (clicou e passou da apresentação) e em que está agora.
+  if (e === 'liberado' && state.tw?.feitas && mi === 0 && i < 2) return 'done';
+  if (e === 'liberado') return g.key === activeGroupKey(state) && state.started?.[g.key] ? 'current' : 'open';
+  if (e === 'andamento') return mi === 0 && i < 4 ? 'done' : mi === 0 && i === 4 ? 'current' : 'locked';
+  return mi === 0 && i === 0 ? 'current' : 'locked';
+}
+
+/** Rótulo e ícone da atividade, como no Curso: "Atividade N" (edit), "Avaliação" (LP-Icon challenge) ou "Missão" (target). */
+function groupLook(g, n) {
+  if (g.kind === 'avaliacao' || g.kind === 'prova') return { label: 'Avaliação', icon: lpIcon('challenge', 14) };
+  if (g.kind === 'missao') return { label: 'Missão', icon: icon('target', 14) };
+  return { label: `Atividade ${n}`, icon: icon('edit', 14) };
+}
+
+/** Atividade na linha do tempo: marcador no trilho e, ao lado, o título (com o ícone do tipo), "Atividade N · 8 min" e a
+    contagem de mecânicas concluídas; liberada abre e fecha a lista de mecânicas (chevron), bloqueada mostra o cadeado. */
+/** Tweak "Atividades: Feitas": a 3ª atividade do módulo 1 começada e abandonada, com 5 mecânicas (as 3 primeiras liberadas,
+    2 já concluídas e a 3ª onde parou; as 2 últimas bloqueadas). */
+const STARTED_IDS = activities.filter(a => a.id !== EXAM_ID).slice(2, 7).map(a => a.id);
+
+/** Mecânicas da atividade como aparecem no menu: as dos dados ou, na 3ª atividade do tweak "Atividades: Feitas", as 5 da
+    demonstração. Usada para saber em que atividade a pessoa está (destaque, bolinha e apresentação). */
+export const groupIds = (state, g) => (state.tw?.estado === 'liberado' && state.tw?.feitas && g.key === activityGroups[2]?.key ? STARTED_IDS : g.ids);
+const STARTED_OPEN = 3;
+const STARTED_DONE = 2;
+
+/** Progresso da atividade no menu: mecânicas (groupIds), quantas concluídas e de onde continuar (a 1ª ainda não feita). A
+    começada do tweak "Atividades: Feitas" tem 2 de 5 concluídas, até ser reiniciada (state.restarted). */
+export function groupProgress(state, g) {
+  const ids = groupIds(state, g);
+  const flags = doneFlags(state, g, ids);
+  const done = flags.filter(Boolean).length;
+  const resumeId = ids[flags.indexOf(false)] ?? ids[0];
+  return { ids, done, total: ids.length, resumeId, flags };
+}
+
+/** Mecânicas concluídas, na ordem: as feitas na navegação e, na começada do tweak "Atividades: Feitas" (até ser reiniciada),
+    as 2 primeiras. */
+function doneFlags(state, g, ids = groupIds(state, g)) {
+  const demo = ids === STARTED_IDS && !state.restarted?.[g.key];
+  return ids.map((id, k) => (demo && k < STARTED_DONE) || state.status[id] === 'done');
+}
+
+/** Mecânica k liberada na começada do tweak: as 3 primeiras e, depois, cada uma assim que a anterior é concluída. */
+const mechOpen = (flags, k) => k < STARTED_OPEN || flags[k] || flags[k - 1];
+
+/** Atividade abandonada: começada (alguma mecânica concluída, iniciada nesta visita ou a começada do tweak) e não concluída. */
+export function isAbandoned(state, g) {
+  const p = groupProgress(state, g);
+  if (p.done >= p.total) return false;
+  return p.done > 0 || !!state.started?.[g.key];
+}
+
+function timelineGroup(state, g, i, mi, st, { first, prev, active = false, line = null }) {
+  const look = groupLook(g, i + 1);
+  const locked = st === 'locked';
+  const demo = state.tw?.estado === 'liberado' && state.tw?.feitas && mi === 0 && i === 2;
+  if (demo) g = { ...g, ids: STARTED_IDS };
+  // Mecânicas concluídas: todas na atividade concluída; nenhuma na bloqueada; nas demais, o andamento real.
+  const prog = demo ? groupProgress(state, g) : null;
+  const done = demo ? prog.done : st === 'done' ? g.ids.length : locked ? 0 : g.ids.filter(id => state.status[id] === 'done').length;
+  // Só abre a lista de mecânicas (chevron) a atividade realizada: concluída ou começada e abandonada no meio (alguma mecânica
+  // concluída, ou iniciada nesta visita: state.started), em todos os estados da trilha. A não começada fica sem chevron.
+  const canOpen = !locked && (demo || st === 'done' || done > 0 || !!state.started?.[g.key]);
+  const open = canOpen && !state.closed[g.key];
+  const text = `<span class="c-act-tl__body">
+      <span class="c-act-tl__head">${look.icon}<span class="c-act-tl__title" title="${esc(g.name)}">${esc(g.name)}</span></span>
+      <span class="c-act-tl__kicker"><span>${esc(look.label)}</span><span class="u-sr-only"> · ${done} de ${g.ids.length} mecânicas concluídas</span></span>
+    </span>`;
+  const head = locked
+    ? `<div class="c-act-tl__row" aria-disabled="true" title="Conclua as atividades anteriores para desbloquear">${text}<span class="c-act-tl__end">${icon('lock', 16)}</span><span class="u-sr-only">Bloqueada</span></div>`
+    : !canOpen
+    // Liberada e ainda não realizada (inclusive a atual): o card todo inicia a atividade (vai para a 1ª mecânica, pela
+    // apresentação dela), sem chevron.
+    ? `<button type="button" class="c-act-tl__row" data-action="startGroup" data-id="${g.key}" title="Iniciar a atividade">${text}</button>`
+    : `<button type="button" class="c-act-tl__row" data-action="toggleGroup" data-id="${g.key}" aria-expanded="${open}">${text}<span class="c-act-tl__end">${icon('chevron-down', 16, cx('c-act-group__caret', open && 'is-open'))}</span></button>`;
+  const items = g.ids.map((id, k) => {
+    const a = actById(id);
+    // Mecânica (rascunho de 27/11/2026): ícone do tipo, nome e, embaixo, os pontos ganhos do total ("250/500 pts").
+    const got = st === 'done' || (demo ? prog.flags[k] : state.status[id] === 'done');
+    // Na começada do tweak, as bloqueadas ficam ativas conforme a anterior é concluída.
+    return itemButton(state, a, { meta: `<b>${got ? a.xp : 0}</b>/${a.xp} pts`, statusHtml: '', group: g.key, open: true, disabled: demo && !mechOpen(prog.flags, k) });
+  }).join('');
+  // line (true/false): traço todo verde ou todo cinza ("Todas liberadas"); null: verde no caminho já feito.
+  const node = line === null
+    ? rail({ status: st, first, last: false, before: first ? false : prev === 'done', after: st === 'done' })
+    : rail({ status: st, first, last: false, before: line, after: line });
+  return `<li class="${cx('c-act-tl__item', `c-act-tl__item--${st}`, open && 'is-open', active && 'is-active')}">
+    ${node}
+    <div class="c-act-tl__box">${head}${open ? `<div class="c-act-tl__mechs">${items}</div>` : ''}</div>
+  </li>`;
+}
+
+/** Missão do módulo no fim do trilho (a mesma "Missão do módulo N" do Tabuleiro): libera quando todas as atividades do módulo
+    terminam e então abre a tela Missões; antes disso fica bloqueada. */
+function missionRow(state, m, mi, sts) {
+  // Libera com todas as atividades do módulo concluídas no trilho (ou em "Todas liberadas").
+  const open = sts.length > 0 && (state.tw?.estado === 'liberado' || sts.every(st => st === 'done'));
   const title = `Missão do módulo ${mi + 1}`;
-  const inner = `${icon('target', 20, 'c-act-item__icon')}
-    <span class="c-act-item__text"><span class="c-act-item__title" title="${esc(title)}">${esc(title)}</span><span class="c-act-item__meta">${open ? 'Disponível' : 'Conclua o módulo'}</span></span>
-    <span class="c-act-item__status" title="${open ? 'Disponível' : 'Bloqueada'}">${icon(open ? 'chevron-right' : 'lock', 16)}</span>`;
-  const cls = cx('c-act-item c-act-item--exam c-act-item--mission', !open && 'is-locked');
-  return `<div class="c-act-module__mission">${open
-    ? `<a class="${cls}" href="#missoes">${inner}</a>`
-    : `<div class="${cls}" aria-disabled="true">${inner}<span class="u-sr-only">Bloqueada</span></div>`}</div>`;
+  const text = `<span class="c-act-tl__body">
+      <span class="c-act-tl__head">${icon('target', 14)}<span class="c-act-tl__title" title="${esc(title)}">${esc(title)}</span></span>
+      <span class="c-act-tl__kicker"><span>Missão</span><span class="c-cd-bullet" aria-hidden="true"></span><span>${open ? 'Disponível' : 'Conclua o módulo'}</span></span>
+    </span>`;
+  const node = rail({ status: open ? 'open' : 'locked', last: true, before: sts.length > 0 && sts.every(st => st === 'done') });
+  const row = open
+    ? `<a class="c-act-tl__row" href="#missoes">${text}<span class="c-act-tl__end">${icon('chevron-right', 16)}</span></a>`
+    : `<div class="c-act-tl__row" aria-disabled="true">${text}<span class="c-act-tl__end">${icon('lock', 16)}</span><span class="u-sr-only">Bloqueada</span></div>`;
+  return `<li class="${cx('c-act-tl__item c-act-tl__item--mission', `c-act-tl__item--${open ? 'open' : 'locked'}`)}">${node}<div class="c-act-tl__box">${row}</div></li>`;
 }
 
 function examCard(state) {
@@ -190,6 +349,18 @@ export function trailSheet(state, { pctOf }) {
 /* Botão "mais" (25/11/2026; no lugar do X): abre as opções da atividade. Desktop: menu suspenso embaixo do botão, com
    Preferências → Efeitos sonoros (chave) e Sair da atividade. Mobile e tablet: as mesmas opções num bottom sheet, mais
    "Ver atividades do curso" (o botão de menu da barra saiu). Sair abre a confirmação de sempre (openExit). */
+/* Botões do topo (27/11/2026): sem contorno (só o ícone; a forma aparece no hover). O "mais" saiu: no lugar dele, o botão de som
+   (volume-2 ligado, volume-x desligado) e o X, que abre a confirmação de sair. No mobile e no tablet, à esquerda, o botão de
+   lista abre as atividades do curso no bottom sheet (antes ficava dentro do "mais"). */
+const topButtons = className => {
+  const on = soundOn();
+  return `<div class="${cx('c-act-hud__tools', className)}">
+    ${buttonIcon({ name: on ? 'volume-2' : 'volume-x', label: on ? 'Desligar efeitos sonoros' : 'Ligar efeitos sonoros', action: 'toggleSound', outlined: false, className: 'c-act-topbtn', attrs: { 'aria-pressed': String(on) } })}
+    ${buttonIcon({ name: 'x', label: 'Sair da atividade', action: 'openExit', outlined: false, className: 'c-act-topbtn' })}
+  </div>`;
+};
+const listButton = () => buttonIcon({ name: 'list', label: 'Ver atividades do curso', action: 'openTrail', outlined: false, className: 'c-act-topbtn c-act-hud__menu' });
+
 const moreButton = (state, side, className) => buttonIcon({ name: 'more-vertical', label: 'Mais opções', action: 'toggleMore', className: cx('c-act-hud__close', 'c-act-hud__more', className), attrs: { 'aria-haspopup': side ? 'true' : 'dialog', 'aria-expanded': String(!!state.moreOpen), 'aria-controls': side ? 'act-more' : undefined } });
 
 function moreItems(side) {
@@ -214,10 +385,33 @@ export const moreSheet = state => (state.moreOpen
 
 /* Os sons de feedback ligam e desligam no menu do perfil, em "Sons da plataforma" (js/components/profile-menu.js). */
 
-export function hud(state, { side, elapsed, timer }) {
-  const pct = trailPct(state);
+/** Última sequência mostrada: o selo só "pula" quando ela muda (a tela é refeita a cada resposta). */
+let lastStreak = 0;
+let streakAt = 0;
+/** Tempo que o selo da sequência fica na tela (expande, mostra e retrai). */
+const STREAK_MS = 2000;
+/** Barra: cresce do valor anterior ao novo em BAR_MS (ease-in-out). A tela pode ser refeita no meio; a animação continua. */
+const BAR_MS = 700;
+let lastBar = 0;
+let barFrom = 0;
+let barAt = 0;
+
+export function hud(state, { side, elapsed, timer, progress = 0 }) {
+  // Barra (27/11/2026): o progresso da atividade (todas as mecânicas dela, sem recomeçar a cada uma); o do curso fica na capa.
+  const pct = Math.max(0, Math.min(100, Math.round(progress)));
+  if (pct !== lastBar) { barFrom = lastBar; lastBar = pct; barAt = pct > barFrom ? Date.now() : 0; }
+  const barSince = barAt ? Date.now() - barAt : Infinity;
+  const grow = barSince < BAR_MS;
+  // Selo da sequência, em sequência com a barra (27/11/2026): a barra cresce e termina; só então o selo nasce na ponta, expande,
+  // fica um tempo e encolhe até sumir (2 s). Aparece a cada novo acerto da sequência (a partir de 2). A tela pode ser refeita
+  // nesse tempo; o selo continua de onde estava (animation-delay negativo).
+  if (state.streak !== lastStreak) {
+    lastStreak = state.streak;
+    streakAt = state.streak > 1 ? Date.now() + (grow ? BAR_MS - barSince : 0) : 0;
+  }
+  const since = streakAt ? Date.now() - streakAt : Infinity; // negativo: ainda esperando a barra terminar
+  const showStreak = state.streak > 1 && since < STREAK_MS;
   const done = ORDER.filter(id => state.status[id] === 'done').length;
-  const hearts = range(3, i => `<span class="${cx('c-act-heart', i < state.lives && 'is-on')}">${icon('heart', 16)}</span>`);
   const low = timer != null && timer <= 5;
   const timerPill = timer == null ? '' : pill({ color: low ? 'red' : 'grey', outline: true, iconName: 'clock', className: 'c-act-hud__timer',
     html: `<span data-tick="quiz">${clock2(Math.max(0, timer))}</span>`, attrs: { title: 'Tempo restante', 'data-tick-box': 'quiz' } });
@@ -229,19 +423,21 @@ export function hud(state, { side, elapsed, timer }) {
   // mesmo modelo do « e do X do desktop.
   return `<div class="${cx('c-act-hudrow', !side && 'c-act-hudrow--row')}">
     <section class="c-act-hud" aria-label="Seu desempenho">
-      ${progressBar({ value: pct, label: 'Progresso na trilha', valueText: `${done} de ${ORDER.length} atividades concluídas`, className: 'c-act-hud__track' })}
+      ${/* Sequência de acertos (27/11/2026): selo na ponta do preenchimento da barra ("3 seguidos"), a partir de 2 acertos
+          seguidos, por 2 s (expande e retrai); no lugar da pílula com a chama. */ ''}
+      <div class="${cx('c-act-hud__track', grow && 'is-grow')}" style="--pct:${pct}%;--from:${barFrom}%${grow ? `;--bar-delay:-${barSince}ms` : ''}">
+        ${progressBar({ value: pct, label: 'Progresso da atividade', valueText: `${pct}% da atividade`, className: 'c-act-hud__bar' })}
+        ${showStreak ? `<span class="c-act-hud__streakbadge" role="status" title="Sequência de acertos" style="animation-delay:${-since}ms">${lpIcon('flame', 12)}<span class="c-act-hud__streaktext">${state.streak} seguidos</span></span>` : ''}
+      </div>
       <div class="c-act-hud__chips">
         ${elapsedPill}${timerPill}
-        ${pill({ color: state.streak > 1 ? 'yellow' : 'grey', outline: true, iconHtml: lpIcon('flame', 16), className: 'c-act-hud__streak', label: String(state.streak), attrs: { title: 'Sequência de acertos' } })}
-        ${side
-          ? pill({ color: 'grey', outline: true, iconOnly: false, className: 'c-act-hud__lives', html: hearts, attrs: { title: 'Vidas', role: 'img', 'aria-label': `${state.lives} de 3 vidas` } })
-          // Mobile e tablet (25/11/2026): uma pílula só, com o coração e o número de vidas ("♥ 3").
-          : pill({ color: 'grey', outline: true, className: cx('c-act-hud__lives-count', state.lives <= 1 && 'is-low'), html: `${icon('heart', 16)}<span>${state.lives}</span>`, attrs: { title: 'Vidas', role: 'img', 'aria-label': `${state.lives} de 3 vidas` } })}
+        ${/* Vidas (27/11/2026: em todas as larguras, como no mobile): uma pílula só, com o coração e o número ("♥ 3"). */ ''}
+        ${pill({ color: 'grey', outline: true, className: cx('c-act-hud__lives-count', state.lives <= 1 && 'is-low'), html: `${icon('heart', 16)}<span>${state.lives}</span>`, attrs: { title: 'Vidas', role: 'img', 'aria-label': `${state.lives} de 3 vidas` } })}
         ${pill({ color: 'system', outline: true, iconName: 'star', html: `<span data-pts>${state.gainFrom ?? state.xp}</span> pts`, attrs: { title: 'Pontos' } })}
         ${gain}
       </div>
     </section>
-    ${side ? `${moreButton(state, true, 'c-act-hud__close--side')}${moreMenu(state)}` : moreButton(state, false, 'c-act-hud__close--row')}
+    ${side ? topButtons('c-act-hud__close--side') : `${listButton()}${topButtons('c-act-hud__close--row')}`}
   </div>`;
 }
 
@@ -253,18 +449,26 @@ export function hud(state, { side, elapsed, timer }) {
     na cor do tom) e o título ("Correto!", "Incorreto!", "Emparedado!", "Concluído!"…). O texto complementar
     (feedback.text) abre no modal "Explicação" (explainDialog), pelo botão outlined "Explicação", sem ícone. "Continuar"
     é sempre o botão cheio, na cor do tom. */
+/** Último resultado mostrado no rodapé: o selo só entra animado quando o resultado muda (abrir e fechar a explicação refaz a
+    tela, e o selo não deve piscar). */
+let lastFootStatus = '';
+
 export function footer(f, { explain = false } = {}) {
   const tone = f.tone ?? 'default';
   const fbk = f.feedback;
   const why = fbk?.text ?? '';
+  const statusKey = fbk ? `${fbk.tone}|${fbk.title}|${why}` : '';
+  const fresh = statusKey !== lastFootStatus;
+  lastFootStatus = statusKey;
   const status = fbk
-    ? `<span class="${cx('c-act-foot__status', `c-act-foot__status--${fbk.tone}`)}">
+    ? `<span class="${cx('c-act-foot__status', `c-act-foot__status--${fbk.tone}`, !fresh && 'is-still')}">
         <span class="c-act-foot__status-icon" aria-hidden="true">${icon(fbk.icon ?? (fbk.tone === 'success' ? 'check-circle' : 'x-circle'), 24)}</span>
         <span class="c-act-foot__status-title">${esc(fbk.title)}</span>
       </span>`
     : '';
   const explainBtn = why
-    ? button({ variant: 'stroked', label: 'Explicação', action: 'toggleExplain', className: 'c-act-foot__explain' })
+    // "Ver explicação" abre o sheet; com ele aberto, o mesmo botão vira "Fechar explicação" (o sheet não tem botão próprio).
+    ? button({ variant: 'stroked', label: explain ? 'Fechar explicação' : 'Ver explicação', action: 'toggleExplain', className: 'c-act-foot__explain', data: explain ? { autofocus: '' } : undefined })
       .replace('<button ', `<button aria-haspopup="dialog" aria-expanded="${explain}" `)
     : '';
   const aux = (f.aux ?? []).map(a => button({ variant: 'stroked', label: a.label, iconStart: a.icon, action: a.action, disabled: a.disabled, title: a.title ?? a.label, ariaLabel: a.label, data: a.data, className: 'c-act-foot__aux' })).join('');
@@ -292,22 +496,18 @@ const dialog = ({ label, close, body, enter = false }) => `<div class="c-act-dia
 
 /** Modal "Explicação": o resultado (ícone e título no tom) e o texto complementar da resposta; fecha no botão, no fundo ou
     com Esc. */
+/* Explicação da resposta em bottom sheet (30/11/2026; antes um modal no meio da tela): o sheet do design system (panel), sempre
+   da largura da coluna do conteúdo (--act-col) e centralizado nela, também com o menu lateral aberto, guardado ou float. Sobe de
+   baixo; fecha no botão, no fundo ou com Esc (desce). */
 export const explainDialog = (f, enter = false) => {
   const fbk = f.feedback;
-  return dialog({
-    enter,
-    label: 'act-explain',
-    close: 'toggleExplain',
-    body: `<span class="c-act-dialog__badge c-act-dialog__badge--${fbk.tone}">${icon(fbk.icon ?? (fbk.tone === 'success' ? 'check-circle' : 'x-circle'), 24)}</span>
+  const body = `<div class="c-act-explain" aria-labelledby="act-explain-title">
       <div class="c-act-dialog__text">
-        <span class="c-act-explain__kicker">Explicação</span>
-        <h2 class="c-act-dialog__title" id="act-explain-title">${esc(fbk.title)}</h2>
+        <h2 class="c-act-dialog__title" id="act-explain-title">${esc(fbk.topic ?? fbk.title)}</h2>
         <p id="act-explain-desc">${esc(fbk.text)}</p>
       </div>
-      <div class="c-act-dialog__actions c-act-explain__actions">
-        ${button({ variant: 'stroked', label: 'Fechar explicação', action: 'toggleExplain', data: { autofocus: '' } })}
-      </div>`,
-  });
+    </div>`;
+  return panel({ mode: 'sheet', label: 'Explicação', body, closeAction: 'toggleExplain', enter, className: 'c-act-explain-sheet' });
 };
 
 export const exitDialog = state => dialog({
@@ -322,6 +522,24 @@ export const exitDialog = state => dialog({
     <div class="c-act-dialog__actions">
       ${button({ variant: 'stroked', label: 'Sair sem pontuar', href: '#curso' })}
       ${button({ label: 'Continuar atividade', action: 'closeExit', data: { autofocus: '' } })}
+    </div>`,
+});
+
+/** Trocar de atividade ou de mecânica no meio de uma em execução (27/11/2026): avisa que o progresso pode ser perdido e que,
+    na primeira vez, as moedas da recompensa também. Confirmar vai para a escolhida (pela apresentação dela); cancelar fecha
+    o modal e a pessoa continua onde estava. */
+export const switchDialog = state => dialog({
+  enter: fx(state, 'dialog'),
+  label: 'act-switch',
+  close: 'closeSwitch',
+  body: `<span class="c-act-dialog__badge c-act-dialog__badge--error">${icon('alert-triangle', 24)}</span>
+    <div class="c-act-dialog__text">
+      <h2 class="c-act-dialog__title" id="act-switch-title">Sair da atividade em andamento?</h2>
+      <p id="act-switch-desc">Você está no meio de uma atividade. Se for para outra agora, o progresso que fez até aqui pode ser perdido. Se for a primeira vez que você faz esta atividade, também perde as moedas oferecidas como recompensa.</p>
+    </div>
+    <div class="c-act-dialog__actions">
+      ${button({ variant: 'stroked', label: 'Ir mesmo assim', action: 'confirmSwitch' })}
+      ${button({ label: 'Continuar atividade', action: 'closeSwitch', data: { autofocus: '' } })}
     </div>`,
 });
 

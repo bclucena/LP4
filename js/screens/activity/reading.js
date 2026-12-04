@@ -18,12 +18,12 @@ export const figure = (img, cls = '') => `<figure class="${cx('c-act-figure', cl
 
 const accent = '<span class="c-act-read__accent" aria-hidden="true"></span>';
 
-/* ---------- Slideshow ---------- */
+/* ---------- Slideshow ----------
+   Cada tópico: imagem 16:9, título e parágrafos (sem o rótulo "Tópico N de T" desde 30/11/2026). */
 function slidesView() {
   const topics = SLIDES.map((sl, i) => `<article class="c-act-slide" aria-labelledby="act-slide-${i + 1}">
       ${figure({ src: sl.img, alt: sl.t }, 'c-act-figure--wide')}
       <div class="c-act-slide__text">
-        <span class="c-act-read__kicker c-act-read__kicker--system">Tópico ${i + 1} de ${SLIDES.length}</span>
         <h3 class="c-act-slide__title" id="act-slide-${i + 1}">${esc(sl.t)}</h3>
         ${sl.ps.map(p => `<p class="c-act-read__p">${code(p)}</p>`).join('')}
       </div>

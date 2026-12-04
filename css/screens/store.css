@@ -9,17 +9,17 @@
   .c-st-banner {
     display: flex;
     align-items: center;
-    aspect-ratio: 1032 / 290;
+    aspect-ratio: 1062 / 299; /* Figma "cardBanner": imagem de 1062x299 em 1440 */
     overflow: hidden;
-    padding: 40px;
+    padding: 0 40px;
     border-radius: 16px;
-    background-image: linear-gradient(to right, var(--color-surface-system-emphasis), var(--color-surface-system-default), var(--color-red-500));
+    background-image: linear-gradient(to right, var(--color-surface-system-emphasis), var(--color-surface-system-default), var(--color-surface-system-muted));
   }
 }
 
 .c-st-banner h2 {
   max-width: 45%;
-  color: #fff;
+  color: var(--color-text-on-color);
   font-size: 36px;
   line-height: 1.25;
   font-weight: 700;
@@ -77,16 +77,24 @@
 /* ---------- Grade ---------- */
 .c-st-grid--desktop {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* Figma (Layout B): 4 colunas de 1179 a 1440, 5 a partir de 1920 */
   gap: 16px;
   margin-top: 16px;
+}
+
+@media (max-width: 1179px) {
+  .c-st-grid--desktop { margin-top: 0; padding: 16px 24px; }
+}
+
+@media (min-width: 1920px) {
+  .c-st-grid--desktop { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 .c-st-grid--compact {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding: 8px;
+  padding: 16px 8px 8px;
 }
 
 @media (min-width: 768px) {
@@ -96,19 +104,13 @@
   }
 }
 
-@media (min-width: 1000px) {
-  .c-st-grid--compact {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 /* ---------- Card ---------- */
 .c-st-card {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--color-border-default);
   border-radius: 16px;
   background-color: var(--color-background-default);
 }
@@ -312,7 +314,7 @@
 .c-st-checkout__box--center {
   top: 50%;
   left: 50%;
-  width: 420px;
+  width: min(804px, calc(100% - 48px)); /* Figma "modal loja": 804 */
   transform: translate(-50%, -50%);
   border-radius: 16px;
 }
@@ -476,3 +478,50 @@
 .c-st-btn--stroked:hover {
   background-color: var(--color-surface-system-subtle);
 }
+
+/* ---------- Alinhamento com o Figma (01/12/2026) ---------- */
+.c-st-card::after { content: ''; position: absolute; inset: 0; z-index: 3; border: 1px solid var(--color-border-default); border-radius: inherit; pointer-events: none; }
+.c-st-card__open { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.c-st-card:has(.c-st-card__open:hover) { box-shadow: var(--shadow-md); }
+.c-st-card__flags, .c-st-card__sold { pointer-events: none; }
+.c-st-card.is-sold .c-st-card__cover { filter: grayscale(0.6); }
+
+/* Grande (Figma "cardStore"): imagem quadrada, corpo 16 com 16 entre as informações, o divisor e o preço; informações com 8 */
+.c-st-card:not(.c-st-card--compact) .c-st-card__cover { aspect-ratio: 1; }
+.c-st-card:not(.c-st-card--compact) .c-st-card__body { gap: 16px; }
+.c-st-card__info { display: flex; flex-direction: column; gap: 8px; }
+.c-st-card__rule { display: block; height: 1px; background-color: var(--color-background-muted); }
+.c-st-card:not(.c-st-card--compact) .c-st-card__foot { margin-top: 0; padding-top: 0; border-top: 0; }
+.c-st-price { color: var(--color-text-default); }
+
+/* Confirmação de compra (Figma "modal loja"): cabeçalho com linha, imagem de 288 à esquerda e as informações à direita */
+.c-st-checkout__box--center { gap: 0; padding: 0; overflow: hidden; }
+.c-st-checkout__box--center .c-st-checkout__head { min-height: 68px; padding: 0 16px; border-bottom: 1px solid var(--color-background-muted); }
+.c-st-checkout__head b { display: flex; align-items: center; gap: 8px; color: var(--color-text-default); font-weight: 700; }
+.c-st-confirm { display: flex; flex-direction: column; gap: 16px; }
+.c-st-confirm__img { width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; }
+.c-st-confirm__info { display: flex; flex: 1; flex-direction: column; gap: 16px; }
+.c-st-confirm__title { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
+.c-st-confirm__variant { display: flex; flex-direction: column; gap: 8px; }
+.c-st-confirm__variant span { color: var(--color-text-primary); font-size: 12px; line-height: 16px; font-weight: 700; }
+.c-st-confirm__variant select { width: 100%; max-width: 382px; padding: 9px 12px; border: 1px solid var(--color-border-default); border-radius: 8px; background-color: var(--color-background-default); color: var(--color-text-default); font: inherit; font-size: 14px; line-height: 20px; }
+.c-st-confirm__warn { display: flex; align-items: center; gap: 4px; color: var(--color-text-error); font-size: 12px; line-height: 16px; font-weight: 600; }
+.c-st-confirm__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--color-background-muted); }
+.c-st-confirm__foot .c-st-price { font-size: 16px; line-height: 24px; }
+.c-st-confirm__actions { display: flex; gap: 8px; }
+
+@media (min-width: 1180px) {
+  .c-st-confirm { flex-direction: row; padding: 16px; }
+  .c-st-confirm__img { width: 288px; flex: none; aspect-ratio: 1; }
+  .c-st-checkout__box--center .c-st-checkout__buttons { padding: 0 16px 16px; }
+}
+
+@media (max-width: 1179px) {
+  .c-st-confirm__actions { width: 100%; }
+  .c-st-confirm__foot .c-st-price { order: -1; }
+}
+
+/* Compacto (Figma "card home loja mobile"): título de 2 linhas, preço (com "a partir" quando há variações) e tags */
+.c-st-card--compact .c-st-card__foot { justify-content: flex-start; gap: 4px; margin-top: 0; }
+.c-st-card__from { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-st-card__mtags { display: flex; gap: 2px; margin-top: auto; }

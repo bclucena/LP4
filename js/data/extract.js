@@ -2,7 +2,7 @@
 
 /** Tipos de lançamento: ícone, texto da ação e rótulo do filtro. */
 export const kinds = {
-  compra: { icon: 'shopping-bag', action: 'Comprou o item', label: 'Compras' },
+  compra: { icon: 'shopping-bag2', lp: true, action: 'Comprou o item', label: 'Compras' },
   missao: { icon: 'target', action: 'Completou a missão', label: 'Missões' },
   conquista: { icon: 'award', action: 'Recebeu a conquista', label: 'Conquistas' },
   pesquisa: { icon: 'smile', action: 'Respondeu à pesquisa', label: 'Pesquisas' },

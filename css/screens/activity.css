@@ -398,6 +398,24 @@
   pointer-events: none;
 }
 
+/* Transição suave na borda de baixo (03/12/2026): uma faixa de 24 logo abaixo da barra, com a cor do palco indo ao
+   transparente e um leve desfoque do que passa por baixo, que também some aos poucos (máscara). O conteúdo que rola por trás
+   não corta seco na borda. */
+.c-act-hudrow::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: calc(var(--act-pad-x) * -1);
+  left: calc(var(--act-pad-x) * -1);
+  height: 24px;
+  background: linear-gradient(var(--color-surface-stage), color-mix(in srgb, var(--color-surface-stage) 0%, transparent));
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+  pointer-events: none;
+}
+
 .c-act-hud {
   display: flex;
   flex-wrap: wrap;
@@ -465,8 +483,8 @@
   transition: background-color 0.2s, border-color 0.2s;
 }
 
-.c-act-foot--success { border-top-color: var(--color-border-success); background-color: var(--color-background-success); }
-.c-act-foot--error { border-top-color: var(--color-border-error); background-color: var(--color-background-error); }
+/* Acerto e erro (03/12/2026): o rodapé fica igual ao normal (sem fundo colorido e sem o traço colorido em cima); o ícone, o
+   texto e o botão nas cores de sucesso ou erro já dizem o resultado. */
 
 .c-act-foot__inner {
   display: flex;
@@ -865,15 +883,24 @@
 .c-act-option.is-pulse { animation: act-ring-pulse 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) 2; }
 
 /* ==================== Slideshow (e as figuras e o código usados também pelo Quiz com apoio) ==================== */
+/* Espaçamentos de no máximo 32px (03/12/2026; antes 48 a 88 entre os blocos e 48 no fim): 24 entre os blocos no mobile, 32 a
+   partir de 600. */
+/* Em cima, o mesmo espaço das outras mecânicas até a barra de desempenho (8px; 03/12/2026, antes 48): sem respiro em cima e
+   subindo o que o corpo tem a mais (12 no mobile, 16 a partir de 768), como o card das mecânicas (.c-act--flat .c-act-card). */
 .c-act-read {
   display: flex;
   flex-direction: column;
-  gap: clamp(48px, 7vw, 88px);
-  padding: 16px 4px 32px;
+  gap: 24px;
+  margin-top: -4px;
+  padding: 0 4px 32px;
 }
 
 @media (min-width: 600px) {
-  .c-act-read { padding: 32px 0 48px; }
+  .c-act-read { gap: 32px; padding: 0 0 32px; }
+}
+
+@media (min-width: 768px) {
+  .c-act-read { margin-top: -8px; }
 }
 
 .c-act-read__intro { display: flex; flex-direction: column; gap: 16px; }
@@ -931,25 +958,34 @@
 .c-act-slide__title { color: var(--color-text-primary); font-size: clamp(20px, 2.4vw, 28px); line-height: 1.25; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
 
 /* ==================== Caça-palavras ==================== */
+/* 03/12/2026: sem as áreas cinza (o fundo e a borda da grade e o fundo da lista). A grade mantém o tamanho de antes (até 440)
+   e começa alinhada ao título; a coluna dela tem a largura da grade, então a linha que a separa da lista de palavras fica
+   logo depois dela (vertical a partir de 760, horizontal abaixo, com os dois um embaixo do outro). */
 .c-act-ws__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 
 @media (min-width: 760px) {
-  .c-act-ws__layout { grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); }
+  .c-act-ws__layout { grid-template-columns: minmax(0, 440px) 1px minmax(180px, 1fr); gap: 24px; }
+}
+
+.c-act-ws__div { height: 1px; background-color: var(--color-border-default); }
+
+@media (min-width: 760px) {
+  .c-act-ws__div { width: 1px; height: auto; align-self: stretch; }
 }
 
 .c-act-ws__grid {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 4px;
-  justify-self: center;
+  justify-self: start;
   width: 100%;
   max-width: 440px;
-  padding: 8px;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-xl);
-  background-color: var(--color-background-subtle);
   touch-action: none;
   user-select: none;
+}
+
+@media (max-width: 759px) {
+  .c-act-ws__grid { justify-self: center; } /* um embaixo do outro: centralizada, como antes */
 }
 
 .c-act-ws__cell {
@@ -971,14 +1007,13 @@
 .c-act-ws__cell.is-path { border-color: var(--color-action); background-color: var(--color-action); color: var(--color-on-action); transform: scale(1.06); }
 .c-act-ws__cell.is-wrong { border-color: var(--color-icon-error); background-color: var(--color-icon-error); color: var(--color-text-on-color); transform: none; animation: act-shake-sm 0.35s ease-in-out; }
 
-.c-act-ws__words { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-xl); background-color: var(--color-background-subtle); }
+.c-act-ws__words { display: flex; flex-direction: column; gap: 8px; }
 .c-act-ws__words ul { display: flex; flex-direction: column; gap: 8px; }
-.c-act-ws__words-title { color: var(--color-text-primary); font-size: 12px; line-height: 16px; font-weight: 700; }
 
 .c-act-ws__word {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px; /* o círculo (ou o check) à esquerda da palavra (03/12/2026) */
   height: 40px;
   padding: 0 12px;
   border: 1px solid var(--color-border-default);
@@ -996,10 +1031,13 @@
 .c-act-ws__word.is-found svg { color: var(--color-icon-success); }
 
 /* ==================== Emparedado ==================== */
-.c-act-hang__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; }
+/* Estrutura do rascunho (03/12/2026): em cima, a imagem do emparedado à esquerda e o segmento de resposta à direita (abaixo de
+   600, um embaixo do outro); embaixo, o teclado na largura toda, centralizado. As tentativas ficam na linha da instrução. */
+.c-act-hang__layout { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.c-act-hang__top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 24px; align-items: center; width: 100%; }
 
-@media (min-width: 900px) {
-  .c-act-hang__layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+@media (min-width: 600px) {
+  .c-act-hang__top { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 }
 
 .c-act-hang__stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -1019,6 +1057,11 @@
 .c-act-hang__frame.is-lost { border-color: var(--color-icon-error); }
 .c-act-hang__frame.is-won { border-color: var(--color-icon-success); }
 .c-act-hang__frame.is-shake { animation: act-shake 0.4s ease-in-out; }
+
+/* Mobile (um embaixo do outro): a imagem fica menor para o teclado aparecer sem rolar tanto. */
+@media (max-width: 599px) {
+  .c-act-hang__frame { max-width: 200px; }
+}
 
 .c-act-hang__scene { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: var(--radius-lg); background-color: var(--color-background-subtle); }
 
@@ -1041,33 +1084,31 @@
 
 .c-act-hang__flash { position: absolute; inset: 0; background-color: var(--color-icon-error); opacity: 0; pointer-events: none; animation: act-flash 0.5s ease-out; }
 
-.c-act-hang__escaped {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background-color: var(--color-text-success);
-  color: var(--color-text-on-color);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 700;
-  white-space: nowrap;
-  box-shadow: var(--shadow-md);
-  transform: translateX(-50%);
+/* Pills da linha de cima (03/12/2026): os erros ("0/5 erros") e, ao lado, o resultado da última letra. O resultado entra crescendo da
+   largura 0 e empurra as tentativas para o lado; fica até a próxima letra. */
+/* A largura cresce de 0 até a da pill (grid 0fr → 1fr), então as tentativas andam para o lado no ritmo da entrada. */
+.c-act-hang__live { display: inline-grid; grid-template-columns: 1fr; }
+.c-act-hang__live:empty { display: none; }
+.c-act-hang__live > .c-act-hang__fb { min-width: 0; overflow: hidden; white-space: nowrap; }
+.c-act-hang__live.is-in { animation: act-hang-fb-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@keyframes act-hang-fb-in {
+  from { grid-template-columns: 0fr; opacity: 0; }
+  to { grid-template-columns: 1fr; opacity: 1; }
 }
 
-.c-act-hang__tries { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.c-act-hang__left { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 700; }
-.c-act-hang__left.is-warn { color: var(--color-text-warning); }
-.c-act-hang__left.is-bad { color: var(--color-text-error); }
+@media (prefers-reduced-motion: reduce) {
+  .c-act-hang__live.is-in { animation: none; }
+}
 
-.c-act-hang__play { display: flex; flex-direction: column; align-items: center; gap: 24px; min-width: 0; }
+.c-act-hang__answer { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; }
 .c-act-hang__words { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 24px; }
+
+/* Lado a lado: as lacunas e a mensagem alinhadas à esquerda, ao lado da imagem (como no rascunho). */
+@media (min-width: 600px) {
+  .c-act-hang__answer { align-items: flex-start; }
+  .c-act-hang__words { justify-content: flex-start; }
+}
 .c-act-hang__word { display: flex; gap: 6px; }
 
 .c-act-hang__slot {
@@ -1098,8 +1139,6 @@
 .c-act-hang__slot.is-fresh { background-color: var(--color-background-success); }
 .c-act-hang__slot.is-fresh > span { animation: act-slot-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
 
-.c-act-hang__toast { display: flex; align-items: center; justify-content: center; min-height: 36px; }
-.c-act-hang__idle { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; text-align: center; }
 
 .c-act-keys { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 520px; }
 
@@ -1151,7 +1190,13 @@
 }
 
 @media (min-width: 600px) {
-  .c-act-mem__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; max-width: 722px; }
+  /* Cartas maiores (03/12/2026): a grade ocupa a largura da coluna, limitada pela altura da tela para as 3 fileiras caberem
+     sem rolar (fora da grade ficam ~264px de altura: barra de desempenho, instrução e pergunta, rodapé). Antes até 520–722. */
+  .c-act-mem__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    max-width: min(100%, calc((100vh - 264px) * 4 / 3));
+  }
 }
 
 .c-act-mem__card { position: relative; width: 100%; aspect-ratio: 1; perspective: 1200px; }
@@ -1876,24 +1921,14 @@
 .c-act-exam__flag { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background-color: var(--color-background-subtle); color: var(--color-text-brand); }
 .c-act-exam__sub { margin-top: -12px; color: var(--color-text-primary); font-size: 16px; line-height: 24px; font-weight: 600; text-align: center; text-wrap: balance; }
 .c-act-exam__text { color: var(--color-text-default); font-size: 16px; line-height: 24px; text-wrap: pretty; }
-.c-act-exam__infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-
-.c-act-exam__info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 16px 20px;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-xl);
-  background-color: var(--color-surface-elevated);
+/* Cards de informação da avaliação (01/12/2026): os de pontos e moedas do Curso (.c-cd-box); encerramento em cima, na
+   largura toda, e os outros três lado a lado (2 colunas no mobile). */
+.c-act-exam__infos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.c-act-exam__infos > :first-child { grid-column: 1 / -1; }
+@media (max-width: 599px) {
+  .c-act-exam__infos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c-act-exam__infos > :last-child { grid-column: 1 / -1; }
 }
-
-.c-act-exam__info svg { flex: none; }
-.c-act-exam__info > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.c-act-exam__info-label { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
-.c-act-exam__info b { color: var(--color-text-primary); font-size: 18px; line-height: 24px; font-weight: 700; }
-.c-act-exam__info small { color: var(--color-text-secondary); font-size: 14px; font-weight: 500; }
 
 .c-act-exam__note {
   display: flex;
@@ -2000,12 +2035,21 @@
 /* ==================== Tweaks ==================== */
 /* Conteúdo sem card (card=0): a mecânica fica direto no fundo da página, sem borda, fundo nem recuo lateral. */
 .c-act--flat .c-act-card {
+  /* 03/12/2026: 8px entre a barra de desempenho e a mecânica, no desktop e no mobile (antes 42). O corpo tem 12 de respiro em
+     cima no mobile e 16 a partir de 768; o card (sem borda em cima nem respiro) sobe o que passa de 8. */
+  margin-top: -4px;
+  padding-top: 0;
+  border-top-width: 0;
   padding-right: 0;
   padding-left: 0;
   border-color: transparent;
   border-radius: 0;
   background-color: transparent;
   box-shadow: none;
+}
+
+@media (min-width: 768px) {
+  .c-act--flat .c-act-card { margin-top: -8px; }
 }
 
 /* Ordenadinho sem imagem de apoio (apoio=0): a resposta ocupa a largura toda. */
@@ -2337,10 +2381,10 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 
 /* Área das mecânicas em branco (--color-surface-stage: #ffffff no claro, o fundo da página no escuro). O menu lateral segue
    em background-default. Pintam o palco: a coluna principal, a faixa que esconde o conteúdo atrás da barra de desempenho
-   e o rodapé (fora dos estados de acerto e erro). */
+   e o rodapé (também no acerto e no erro). */
 .c-act__main,
 .c-act-hudrow::before,
-.c-act-foot:not(.c-act-foot--success):not(.c-act-foot--error) { background-color: var(--color-surface-stage); }
+.c-act-foot { background-color: var(--color-surface-stage); }
 
 /* Rodapé: 24px acima e abaixo do botão (42px) em todas as larguras: altura mínima 24 + 42 + 24 = 90px. Com a mensagem de
    acerto ou erro o rodapé cresce pelo padding. */
@@ -2364,6 +2408,10 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 .c-act-head__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 32px; }
 .c-act-head__top > .c-act-card__kicker { flex: 1 1 240px; min-width: 0; }
 .c-act-head__top > .c-act-card__pills { justify-content: flex-end; }
+/* Sem a linha de informação (ex.: Enquete já votada), as pills continuam à direita no desktop. */
+@media (min-width: 1024px) {
+  .c-act-head__top > .c-act-card__pills { margin-left: auto; }
+}
 .c-act-head .c-act-card__kicker b { color: var(--color-text-primary); font-weight: 700; }
 
 /* ==================== Apresentação da atividade (intro.js; Figma LP-DesignSystem 4.0, node 5213:1953) ==================== */
@@ -2441,14 +2489,26 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
    --color-text-success/error de fundo e a cor do fundo da página no texto (contraste AA nos dois temas). */
 .c-act-foot__fb { flex: 0 1 auto; align-items: center; }
 
+/* Entrada em ordem (03/12/2026): o ícone surge (cresce do centro) e depois o texto sai de trás dele, deslizando para a direita.
+   Saída (.is-leaving, no "Continuar"; js/screens/activity.js): o texto volta para trás do ícone e o ícone some. O ícone fica
+   por cima do texto (z-index) e tem fundo, então o texto aparece e desaparece por ele. */
 .c-act-foot__status {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 12px;
   color: var(--color-text-success);
-  animation: act-foot-status-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
+.c-act-foot__status-icon { position: relative; z-index: 1; animation: act-status-icon-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.c-act-foot__status-title { animation: act-status-text-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) 0.22s both; }
+.c-act-foot .c-act-foot__status.is-leaving .c-act-foot__status-title { animation: act-status-text-out 0.24s cubic-bezier(0.4, 0, 1, 1) both; }
+.c-act-foot .c-act-foot__status.is-leaving .c-act-foot__status-icon { animation: act-status-icon-out 0.2s cubic-bezier(0.4, 0, 1, 1) 0.22s both; }
+
+@keyframes act-status-icon-in { from { opacity: 0; transform: scale(0.4); } }
+@keyframes act-status-text-in { from { opacity: 0; transform: translateX(-48px); } }
+@keyframes act-status-text-out { to { opacity: 0; transform: translateX(-48px); } }
+@keyframes act-status-icon-out { to { opacity: 0; transform: scale(0.4); } }
 
 .c-act-foot__status--error { color: var(--color-text-error); }
 
@@ -2467,11 +2527,10 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 .c-act-foot__status--error .c-act-foot__status-icon { color: var(--color-icon-error); }
 .c-act-foot__status-title { font-size: 16px; line-height: 24px; font-weight: 700; }
 
-@keyframes act-foot-status-in { from { opacity: 0; transform: scale(0.85); } }
 
 .c-act-foot .c-button.c-act-foot__btn--success,
 .c-act-foot .c-button.c-act-foot__btn--error {
-  border-color: transparent;
+  --c-button-line: transparent;
   background-color: var(--color-text-success);
   color: var(--color-background-default);
 }
@@ -2482,16 +2541,8 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 /* Explicação: outlined, com o fundo da página para destacar da faixa colorida. */
 .c-act-foot .c-act-foot__explain { background-color: var(--color-background-default); }
 
-/* Modal da explicação: o diálogo das atividades (.c-act-dialog) com o selo no tom e a etiqueta "Explicação". */
+/* Selo de sucesso dos diálogos das atividades. A explicação (bottom sheet) só tem título do conteúdo e texto (01/12/2026). */
 .c-act-dialog__badge--success { background-color: var(--color-background-success); color: var(--color-text-success); }
-.c-act-explain__kicker {
-  color: var(--color-text-brand);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 .c-act-explain__actions { justify-content: flex-end; }
 
 /* Mobile: resultado numa linha própria (ícone 36, título 14/20), botões dividindo a linha de baixo. */
@@ -2504,7 +2555,8 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .c-act-foot__status { animation: none; }
+  .c-act-foot__status-icon,
+  .c-act-foot__status-title { animation: none; }
 }
 
 /* Caça-palavras com o tempo esgotado: a grade fica travada e apagada (o resultado está na barra inferior). */
@@ -2647,15 +2699,6 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 .c-act-head__icon .c-icon { width: 16px; height: 16px; }
 
 .c-act-head__line { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; min-width: 0; }
-.c-act-head__line b { color: var(--color-text-primary); font-weight: 700; }
-
-.c-act-head__dot {
-  flex: none;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background-color: currentColor;
-}
 
 /* Conteúdo entre a linha de cima e o título (imagem e texto de apoio do Quiz com apoio). */
 .c-act-head > :not(.c-act-head__top, .c-act-card__title) { margin-block: 12px; }
@@ -2816,13 +2859,6 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
   .c-act-more { animation: none; }
 }
 
-/* Linha de informação no mobile (abaixo de 768; 25/11/2026): sem o nome da mecânica ("Quiz") e o ponto depois dele — fica o
-   ícone, o que fazer · como fazer. O nome continua no ícone para leitor de tela (title no aria) pelo texto oculto. */
-@media (max-width: 767px) {
-  .c-act-head__mech,
-  .c-act-head__dot--mech { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
-
 /* Mobile e tablet (abaixo de 1024; 25/11/2026): a linha de informação só divide espaço com as pills quando cabe inteira numa
    linha. A base da informação é a largura do texto todo (max-content): se não couber ao lado das pills, as pills descem para
    a linha de baixo, alinhadas à esquerda, e o texto fica sozinho em cima (quebrando só se nem assim couber). */
@@ -2972,14 +3008,14 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
    - Coluna central padrão: 720px (--act-col) em todas as mecânicas; a barra de desempenho e o rodapé acompanham.
    - Título (pergunta ou desafio): 18/28 700 (era 20/32).
    - Imagens 16:9 (texto de apoio, slideshow): no máximo min(320px, 36vh) de altura, recortadas (object-fit: cover).
-   - Tabuleiros (memória, mosaico, quebra-cabeça): no máximo 520–560px de largura, centralizados na coluna.
+   - Tabuleiros (mosaico, quebra-cabeça): no máximo 520–560px de largura, centralizados na coluna. A memória ocupa a coluna
+     (limitada pela altura da tela; 03/12/2026).
    - Alternativas (quiz e avaliação): 12/16 de respiro e texto 14/20 (body), como os demais textos do design system. */
 .c-act-card__title { font-size: 18px; line-height: 28px; }
 
 .c-act-figure__img { max-height: min(320px, 36vh); }
 
 @media (min-width: 600px) {
-  .c-act-mem__grid,
   .c-act-mos__grid { gap: 12px; max-width: 520px; }
 }
 
@@ -2998,3 +3034,802 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 .c-act-slide__title { font-size: 18px; line-height: 28px; letter-spacing: 0; }
 .c-act-quiz__support .c-act-slide__title { font-size: 16px; line-height: 24px; }
 .c-act-read__p { font-size: 14px; line-height: 22px; }
+
+/* ==================== Menu de atividades no formato do Curso (27/11/2026; desktop e mobile) ====================
+   Mesma divisão de antes (módulo → atividade → mecânica), com as peças do acordeão de Conteúdo da tela Curso:
+   - Módulo: card de borda border/default, radius 8 e fundo background/default. Cabeçalho em grade: título (até 2 linhas) e o
+     chevron na 1ª linha; "N atividades · tempo" e o progresso do módulo (barra de 10 e %) na 2ª.
+   - Atividades: linha do tempo com o trilho da Rota e do Curso (js/components/rail.js): concluída (check verde), atual (bolinha
+     da marca), liberada (círculo vazio) e bloqueada (cadeado); o traço fica verde no caminho já feito. Título 14/20 700 com o
+     ícone do tipo, e "Atividade N · 8 min · 3/12" embaixo (a contagem é de mecânicas concluídas). Atual em destaque (fundo da
+     marca suave, borda surface/system-soft), como no Curso.
+   - Mecânicas: dentro da atividade aberta, embaixo do título, com o ícone alinhado ao da atividade; a atual em fundo
+     background/default com a borda da marca suave.
+   - Missão do módulo: o último item do trilho. */
+.c-act-module--tl {
+  border-radius: 8px;
+  background-color: var(--color-background-default);
+}
+
+.c-act-module--tl.is-open { box-shadow: none; }
+
+.c-act-module--tl .c-act-module__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.c-act-module--tl.is-open .c-act-module__head { border-radius: 8px 8px 0 0; }
+.c-act-module--tl .c-act-module__head:focus-visible { outline-offset: -2px; }
+/* Título e chevron na 1ª linha; "N atividades · tempo" e o progresso na 2ª. Na coluna estreita (menu de 240), quando os dois
+   não cabem lado a lado, o progresso desce para a linha de baixo, encostado à direita. */
+.c-act-module--tl .c-act-module__title { flex: 1 1 calc(100% - 32px); min-width: 0; }
+.c-act-module--tl .c-act-module__caret { order: 0; flex: none; align-self: flex-start; margin-top: 2px; color: var(--color-icon-default); }
+
+.c-act-module__meta {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.c-act-module__meta .c-cd-bullet,
+.c-act-tl__kicker .c-cd-bullet { background-color: currentColor; }
+
+/* Progresso do módulo: o mesmo do Curso (base de 10 em background/muted, preenchimento de 6 recuado 2; verde quando conclui). */
+.c-act-module__progress {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.c-act-module__track {
+  width: 56px;
+  height: 10px;
+  padding: 2px;
+  border-radius: 999px;
+  background-color: var(--color-background-muted);
+}
+
+.c-act-module__track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--color-surface-system-strong);
+}
+
+.c-act-module__track span.is-done { background-color: var(--color-icon-success); }
+.c-act-module__pct { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Linha do tempo das atividades. */
+.c-act-tl {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px 8px 8px;
+  border-top: 1px solid var(--color-background-muted);
+  list-style: none;
+}
+
+.c-act-tl__item { display: flex; gap: 8px; }
+
+/* Marcador na altura do cabeçalho da atividade (não no meio do item, que cresce com as mecânicas abertas). */
+.c-act-tl__item > .c-rail > .c-rail__line:first-child { flex: 0 0 17px; }
+
+.c-act-tl__box {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  margin: 2px 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+
+.c-act-tl__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 11px;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+:is(a, button).c-act-tl__row:is(:hover, :focus-visible) { background-color: var(--color-background-subtle); }
+.c-act-tl__row:focus-visible { outline-offset: -2px; }
+.c-act-tl__item--locked .c-act-tl__row { cursor: not-allowed; }
+
+.c-act-tl__item.is-active .c-act-tl__box {
+  border-color: var(--color-surface-system-soft);
+  background-color: var(--color-surface-system-subtle);
+}
+
+.c-act-tl__item.is-active :is(a, button).c-act-tl__row:is(:hover, :focus-visible) { background-color: var(--color-surface-system-light); }
+
+.c-act-tl__body { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+
+.c-act-tl__head { display: flex; align-items: flex-start; gap: 6px; color: var(--color-text-primary); }
+.c-act-tl__head > :is(.c-icon, svg) { flex: none; width: 14px; height: 14px; margin-top: 3px; }
+
+.c-act-tl__title {
+  display: -webkit-box;
+  overflow: hidden;
+  min-width: 0;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.c-act-tl__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-left: 20px; /* alinhado ao título, depois do ícone (14 + 6) */
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.c-act-tl__count { font-variant-numeric: tabular-nums; }
+
+.c-act-tl__end { display: flex; flex: none; align-items: center; color: var(--color-icon-default); }
+.c-act-tl__end .c-act-group__caret { order: 0; margin: 0; }
+
+.c-act-tl__item.is-active :is(.c-act-tl__head, .c-act-tl__kicker) { color: var(--color-text-brand); }
+.c-act-tl__item--locked :is(.c-act-tl__head, .c-act-tl__title, .c-act-tl__kicker, .c-act-tl__end) { color: var(--color-text-tertiary); }
+:is(a, button).c-act-tl__row:hover .c-act-tl__end { color: var(--color-text-brand); }
+
+/* Mecânicas da atividade aberta: lista simples embaixo do cabeçalho, com o ícone (16) alinhado ao da atividade. */
+.c-act-tl__mechs { display: flex; flex-direction: column; gap: 2px; padding: 0 4px 4px; }
+
+.c-act-tl__mechs > .c-act-item {
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: transparent;
+}
+
+.c-act-tl__mechs > .c-act-item::before { display: none; }
+.c-act-tl__mechs > .c-act-item:hover { background-color: var(--color-background-subtle); }
+.c-act-tl__item.is-active .c-act-tl__mechs > .c-act-item:hover { background-color: var(--color-surface-system-light); }
+.c-act-tl__mechs > .c-act-item.is-current,
+.c-act-tl__mechs > .c-act-item.is-current:hover { border-color: var(--color-surface-system-soft); background-color: var(--color-background-default); }
+.c-act-tl__mechs .c-act-item__icon { width: 16px; height: 16px; color: var(--color-icon-default); }
+.c-act-tl__mechs .c-act-item.is-current .c-act-item__icon { color: var(--color-text-brand); }
+.c-act-tl__mechs .c-act-item__title { font-size: 12px; line-height: 16px; font-weight: 600; }
+.c-act-tl__mechs .c-act-item.is-current .c-act-item__title { color: var(--color-text-brand); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-act-tl__row { transition: none; }
+}
+
+/* Traço entre as mecânicas da atividade aberta (27/11/2026): linha de 1 (border/default) no topo de cada mecânica a partir da
+   2ª, recuada 8 dos lados; some em volta da mecânica atual, que já tem contorno. */
+.c-act-tl__mechs { gap: 0; }
+
+.c-act-tl__mechs > .c-act-item + .c-act-item::before {
+  display: block;
+  inset: -1px 8px auto;
+  width: auto;
+  height: 1px;
+  background-color: var(--color-border-default);
+  transition: none;
+}
+
+.c-act-tl__mechs > .c-act-item.is-current::before,
+.c-act-tl__mechs > .c-act-item.is-current + .c-act-item::before { display: none; }
+
+/* ==================== Apresentação de cada mecânica (27/11/2026) ====================
+   A apresentação aparece no início de cada mecânica (intro.js): ao entrar na atividade, em tela cheia (.c-act--intro); entre
+   uma mecânica e a seguinte, dentro da tela, com o menu e a barra (.c-act--step). Na escala da coluna padrão das mecânicas
+   (25/11/2026): coluna de 720 (--act-col), título 18/28 (o das mecânicas), parágrafos 14/22 (os de leitura) e 8 entre as
+   linhas (kicker, pílulas, título e parágrafos), em todas as larguras e tipografias. */
+.c-act--intro .c-act__content { max-width: var(--act-col); }
+
+.c-act-intro { gap: 8px; }
+
+.c-act-intro__title,
+.c-act--type-c .c-act-intro__title { font-size: 18px; line-height: 28px; font-weight: 800; letter-spacing: 0; }
+
+.c-act-intro__p,
+.c-act--type-c .c-act-intro__p { font-size: 14px; line-height: 22px; }
+
+@media (min-width: 768px) {
+  .c-act-intro__title,
+  .c-act--type-c .c-act-intro__title { font-size: 18px; line-height: 28px; }
+}
+
+/* Pílulas a 8 do kicker e 8 do título (o gap); os parágrafos começam 8 abaixo do título. */
+.c-act-intro__facts { margin-block: 0; }
+
+/* Mecânica entrando depois da apresentação entre mecânicas: só a montagem peça por peça (a mesma de is-enter), sem o menu e a
+   barra, que já estavam na tela. */
+.c-act.is-build .c-act__content > * > * {
+  animation: act-build-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.05s + var(--n, 0) * 0.07s);
+}
+
+.c-act.is-build .c-act__content > * > :nth-child(2) { --n: 1; }
+.c-act.is-build .c-act__content > * > :nth-child(3) { --n: 2; }
+.c-act.is-build .c-act__content > * > :nth-child(4) { --n: 3; }
+.c-act.is-build .c-act__content > * > :nth-child(5) { --n: 4; }
+.c-act.is-build .c-act__content > * > :nth-child(n + 6) { --n: 5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-act.is-build .c-act__content > * > * { animation: none; }
+}
+
+/* Apresentação entre mecânicas centralizada na altura livre (27/11/2026), como a da entrada: a coluna fica no meio do espaço
+   entre a barra de desempenho e o rodapé (as mecânicas continuam no topo). */
+.c-act--step .c-act__content { margin: auto; padding: 24px 0; }
+
+/* Mecânica bloqueada dentro da atividade começada (tweak "Atividades: Feitas"): sem hover, textos e ícone apagados e o
+   cadeado à direita. */
+.c-act-tl__mechs > .c-act-item.is-locked { cursor: not-allowed; }
+.c-act-tl__mechs > .c-act-item.is-locked:hover { background-color: transparent; }
+.c-act-tl__item.is-active .c-act-tl__mechs > .c-act-item.is-locked:hover { background-color: transparent; }
+.c-act-tl__mechs > .c-act-item.is-locked :is(.c-act-item__icon, .c-act-item__title, .c-act-item__meta, .c-act-item__status) { color: var(--color-text-tertiary); }
+
+/* ==================== Mecânicas diferentes das atividades (27/11/2026) ====================
+   As mecânicas ficavam com a mesma cara das atividades (ícone de 20, título e uma 2ª linha). Agora ficam num painel próprio,
+   recuado até o título da atividade (32 = 12 de respiro + 14 do ícone + 6), com fundo background/subtle e radius 8, e cada
+   mecânica é uma linha compacta (36): ícone de 14, nome em 12/16 500 e os pontos à direita em 12/16 text/secondary. A atual vira
+   um "chip" claro (background/default, borda da marca suave, nome na cor da marca); as bloqueadas, apagadas com o cadeado. Os
+   cards de atividade e de módulo não mudam. */
+.c-act-tl__mechs {
+  margin: 0 8px 8px 32px;
+  padding: 4px;
+  border-radius: 8px;
+  background-color: var(--color-background-subtle);
+}
+
+.c-act-tl__item.is-active .c-act-tl__mechs { background-color: color-mix(in srgb, var(--color-background-default) 60%, transparent); }
+
+.c-act-tl__mechs > .c-act-item {
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.c-act-tl__mechs .c-act-item__icon { width: 14px; height: 14px; }
+
+.c-act-tl__mechs .c-act-item__text { flex-direction: row; align-items: center; gap: 8px; }
+
+.c-act-tl__mechs .c-act-item__title {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-default);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.c-act-tl__mechs .c-act-item__meta {
+  flex: none;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.c-act-tl__mechs > .c-act-item:hover { background-color: var(--color-background-default); }
+.c-act-tl__mechs > .c-act-item.is-current .c-act-item__title { color: var(--color-text-brand); font-weight: 700; }
+.c-act-tl__mechs > .c-act-item + .c-act-item::before { inset: -1px 8px auto; background-color: var(--color-border-default); }
+.c-act-tl__mechs > .c-act-item.is-locked .c-act-item__status .c-icon { width: 14px; height: 14px; }
+
+/* Painel de mecânicas no menu estreito (240 em 1180): recuo até o ícone da atividade (12) e o nome com até 2 linhas; os pontos
+   ficam à direita do nome e descem para a linha de baixo quando não cabem. */
+.c-act-tl__mechs { margin: 0 8px 8px 12px; }
+.c-act-tl__mechs .c-act-item__text { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+
+.c-act-tl__mechs .c-act-item__title {
+  display: -webkit-box;
+  flex: 1 1 96px;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.c-act-tl__mechs .c-act-item__meta { margin-left: auto; }
+
+/* ==================== Atividade abandonada: continuar ou reiniciar (27/11/2026) ====================
+   Na apresentação da mecânica de uma atividade começada e não concluída, um aviso (fundo da marca suave, borda
+   surface/system-soft, radius 8) com o progresso e o que acontece em cada escolha; os botões ficam no rodapé ("Reiniciar
+   atividade" com contorno e "Continuar de onde parou" primário). */
+.c-act-resume {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-surface-system-soft);
+  border-radius: 8px;
+  background-color: var(--color-surface-system-subtle);
+}
+
+.c-act-resume__icon { display: flex; flex: none; margin-top: 2px; color: var(--color-text-brand); }
+.c-act-resume__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.c-act-resume__title { color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-act-resume__lead { color: var(--color-text-default); font-size: 14px; line-height: 22px; }
+.c-act-resume__list { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 0; padding-left: 18px; list-style: disc; color: var(--color-text-default); font-size: 14px; line-height: 22px; }
+.c-act-resume__list b { color: var(--color-text-primary); font-weight: 700; }
+
+/* ==================== Card de atividade pelo rascunho (27/11/2026) ====================
+   - Chevron (e cadeado) alinhado ao topo do título, não ao meio do cabeçalho.
+   - Embaixo do título só "Atividade N" (saíram o tempo e a contagem de mecânicas).
+   - Mecânicas ligadas por uma "raiz": um traço que desce do ícone da atividade e entra em cada mecânica com uma curva (L com
+     canto arredondado). Sem o painel cinza; divisor entre as mecânicas só na largura do texto (depois do ícone).
+   - Mecânica: ícone, nome (12/16 600, até 2 linhas) e, embaixo, os pontos ganhos do total ("250/500 pts"). */
+.c-act-tl__end { align-self: flex-start; margin-top: 2px; }
+
+.c-act-tl__row { position: relative; }
+
+/* Raiz: sai de baixo do ícone da atividade (12 de respiro + 7 = meio do ícone de 14) e desce até o fim do cabeçalho. */
+.c-act-tl__item.is-open .c-act-tl__row::after {
+  content: '';
+  position: absolute;
+  top: 26px;
+  bottom: 0;
+  left: 18px;
+  border-left: 1px solid var(--color-border-default);
+  pointer-events: none;
+}
+
+.c-act-tl__mechs,
+.c-act-tl__item.is-active .c-act-tl__mechs {
+  position: relative;
+  gap: 0;
+  margin: 0;
+  padding: 0 8px 8px 37px;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.c-act-tl__mechs > .c-act-item {
+  position: relative;
+  align-items: flex-start;
+  min-height: 0;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-image: none;
+}
+
+/* Ramo de cada mecânica: o traço vem de cima e faz a curva até a altura do ícone. */
+.c-act-tl__mechs > .c-act-item::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -19px;
+  width: 14px;
+  height: 18px;
+  border-bottom: 1px solid var(--color-border-default);
+  border-left: 1px solid var(--color-border-default);
+  border-bottom-left-radius: 6px;
+  pointer-events: none;
+}
+
+/* Traço que segue para as mecânicas de baixo (só até a última). */
+.c-act-tl__mechs.c-act-tl__mechs > .c-act-item:not(:last-child)::before {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  left: -19px;
+  width: 0;
+  height: auto;
+  border-left: 1px solid var(--color-border-default);
+  background: none;
+  transition: none;
+}
+
+.c-act-tl__mechs.c-act-tl__mechs > .c-act-item:last-child::before { display: none; }
+
+/* Divisor entre as mecânicas, na largura do texto (a partir do nome). */
+.c-act-tl__mechs > .c-act-item + .c-act-item {
+  background-image: linear-gradient(var(--color-border-default), var(--color-border-default));
+  background-repeat: no-repeat;
+  background-position: right 8px top 0;
+  background-size: calc(100% - 38px) 1px;
+}
+
+.c-act-tl__mechs > .c-act-item.is-current,
+.c-act-tl__mechs > .c-act-item.is-current + .c-act-item { background-image: none; }
+
+.c-act-tl__mechs .c-act-item__icon { width: 14px; height: 14px; margin-top: 1px; }
+.c-act-tl__mechs .c-act-item__text { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 2px; }
+.c-act-tl__mechs .c-act-item__title { flex: none; font-weight: 600; }
+.c-act-tl__mechs .c-act-item__meta { margin-left: 0; }
+.c-act-tl__mechs .c-act-item__meta b { color: var(--color-text-default); font-weight: 700; }
+.c-act-tl__mechs > .c-act-item.is-locked .c-act-item__meta b { color: inherit; }
+
+.c-act-tl__mechs > .c-act-item:hover { background-color: var(--color-background-subtle); }
+.c-act-tl__item.is-active .c-act-tl__mechs > .c-act-item:hover { background-color: var(--color-surface-system-light); }
+.c-act-tl__mechs > .c-act-item.is-current,
+.c-act-tl__mechs > .c-act-item.is-current:hover { border-color: var(--color-surface-system-soft); background-color: var(--color-background-default); }
+.c-act-tl__mechs > .c-act-item.is-locked:hover,
+.c-act-tl__item.is-active .c-act-tl__mechs > .c-act-item.is-locked:hover { background-color: transparent; }
+
+/* ==================== Sequência de acertos na barra de progresso (27/11/2026) ====================
+   A pílula com a chama saiu; com 2 ou mais acertos seguidos, um selo (fundo surface/system-default, texto on-action, 12/16 800
+   em caixa alta, chama de 12) aparece na ponta do preenchimento da barra, por cima dela. Perto do início, o selo fica encostado
+   à esquerda (não passa da borda da barra). Entra com um pequeno "pulo" a cada novo acerto. */
+.c-act-hud__track { position: relative; display: flex; align-items: center; min-height: 24px; }
+.c-act-hud__bar { flex: 1; }
+
+.c-act-hud__streakbadge {
+  position: absolute;
+  top: 50%;
+  /* A borda direita do selo na ponta do preenchimento; perto do início, encostado à esquerda da barra. */
+  right: clamp(0px, calc(100% - var(--pct)), calc(100% - var(--badge-w, 120px)));
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border: 2px solid var(--color-background-default);
+  border-radius: 999px;
+  background-color: var(--color-surface-system-default);
+  color: var(--color-on-action);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.c-act-hud__streakbadge.is-pop { animation: act-streak-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.4) both; }
+
+.c-act-hud__streakbadge .c-icon { flex: none; width: 12px; height: 12px; }
+
+@keyframes act-streak-pop { from { opacity: 0; transform: translateY(-50%) scale(0.6); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-act-hud__streakbadge { animation: none; }
+}
+
+/* Selo da sequência por 2 s (27/11/2026): nasce como uma bolinha com a chama na ponta do preenchimento, expande mostrando
+   "N SEGUIDOS" (para a esquerda, a borda direita fica na ponta), fica um tempo e retrai até sumir. A barra mostra o progresso
+   da mecânica, então o selo acompanha o preenchimento a cada acerto. */
+.c-act-hud__streakbadge,
+.c-act-hud__streakbadge.is-pop {
+  gap: 0;
+  padding: 2px 6px;
+  animation: act-streak-badge 2000ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.c-act-hud__streaktext {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 0;
+  animation: act-streak-text 2000ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: inherit;
+}
+
+@keyframes act-streak-badge {
+  0% { opacity: 0; transform: translateY(-50%) scale(0.4); }
+  10% { opacity: 1; transform: translateY(-50%) scale(1); }
+  88% { opacity: 1; transform: translateY(-50%) scale(1); }
+  100% { opacity: 0; transform: translateY(-50%) scale(0.4); }
+}
+
+@keyframes act-streak-text {
+  0%, 10% { max-width: 0; margin-left: 0; }
+  24%, 76% { max-width: 120px; margin-left: 4px; }
+  92%, 100% { max-width: 0; margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-act-hud__streakbadge,
+  .c-act-hud__streakbadge.is-pop { animation: act-streak-fade 2000ms linear both; }
+  .c-act-hud__streaktext { max-width: none; margin-left: 4px; animation: none; }
+}
+
+@keyframes act-streak-fade { 0%, 90% { opacity: 1; transform: translateY(-50%); } 100% { opacity: 0; transform: translateY(-50%); } }
+
+/* Barra da atividade crescendo (27/11/2026): a cada avanço, o preenchimento cresce do valor anterior (--from) ao novo, em 700 ms
+   ease-in-out. A transição de largura antiga não roda porque a barra é refeita a cada resposta. */
+.c-act-hud__track .c-progress__fill { transition: none; }
+.c-act-hud__track.is-grow .c-progress__fill { animation: act-bar-grow 700ms ease-in-out both; animation-delay: var(--bar-delay, 0ms); }
+
+@keyframes act-bar-grow { from { width: var(--from); } }
+
+/* Selo da sequência crescendo da esquerda para a direita (27/11/2026): a borda esquerda fica presa na ponta do preenchimento
+   (com a bolinha da chama sobre a ponta); o texto abre para a direita e depois fecha de volta para a esquerda até sumir. Perto
+   do fim da barra, o selo recua para não passar da borda direita. */
+.c-act-hud__streakbadge,
+.c-act-hud__streakbadge.is-pop {
+  right: auto;
+  left: clamp(0px, calc(var(--pct) - 12px), calc(100% - var(--badge-w, 120px)));
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-act-hud__track.is-grow .c-progress__fill { animation: none; }
+}
+
+/* ==================== Mecânica já realizada: refazer ou consultar (27/11/2026) ====================
+   A escolha usa o mesmo aviso da atividade abandonada (.c-act-resume). No modo consulta, um aviso em cima da mecânica e a
+   mecânica com as respostas de antes, sem interação (inert) e levemente apagada; o rodapé mostra "Modo consulta" e "Refazer". */
+.c-act-consultnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-surface-system-soft);
+  border-radius: 8px;
+  background-color: var(--color-surface-system-subtle);
+  color: var(--color-text-default);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.c-act-consultnote .c-icon { flex: none; margin-top: 0; color: var(--color-text-brand); }
+.c-act-consultnote b { color: var(--color-text-primary); font-weight: 700; }
+
+.c-act-consult { display: flex; flex-direction: column; gap: 16px; opacity: 0.85; }
+.c-act--consult .c-act-foot__status-icon { color: var(--color-text-brand); }
+.c-act--consult .c-act-foot__status-title { color: var(--color-text-brand); }
+
+/* ==================== Topo das atividades mais leve (27/11/2026) ====================
+   - Botões do topo (« guardar menu, som, X, e a lista no mobile/tablet) sem contorno, sem fundo e sem sombra: só o ícone; a
+     forma do botão (fundo surface/system-subtle, radius 12) aparece no hover.
+   - O contêiner da barra de progresso e das pílulas (tempo, vidas, pontos) fica invisível: na cor do fundo das atividades
+     (surface/stage), sem borda e sem sombra, e sem recuo lateral (alinha com a coluna do conteúdo). */
+.c-act-topbtn.c-button-icon,
+.c-act-hud__close--side .c-act-topbtn,
+.c-act-hud__close--row .c-act-topbtn {
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.c-act-topbtn.c-button-icon:not(:disabled):is(:hover, :focus-visible) { background-color: var(--color-surface-system-subtle); }
+.c-act-topbtn.c-button-icon:not(:disabled):active { background-color: var(--color-surface-system-light); }
+
+.c-act-sidetoggle,
+.c-act-hud__menu,
+.c-act-hud__close--row,
+.c-act-hud__close--side { box-shadow: none; }
+
+.c-act-hud__tools { display: flex; flex: none; align-items: center; gap: 4px; }
+.c-act-hud__close--side { right: -52px; } /* a borda direita fica onde ficava o "mais"; o grupo cresce para a esquerda */
+
+.c-act-hud,
+.c-act-hudrow--row .c-act-hud {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: var(--color-surface-stage);
+  box-shadow: none;
+}
+
+@media (min-width: 600px) {
+  .c-act-hud { padding-inline: 0; }
+}
+
+/* Mobile e tablet: a lista à esquerda e o som e o X à direita, na primeira linha. */
+.c-act-hudrow.c-act-hudrow--row { justify-content: space-between; }
+
+/* Nome da mecânica no menu: uma linha só, com reticências no fim (27/11/2026); o nome inteiro fica no title (hover). */
+.c-act-tl__mechs .c-act-item__title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: unset;
+}
+
+/* ==================== Sidebar float (tweak "Sidebar: Float", 30/11/2026; desktop) ====================
+   O mesmo menu de atividades, mas solto das bordas: 16 de respiro em cima, embaixo e à esquerda, cantos de 16 (card no
+   desktop), borda border/default em volta e sombra lg, como um painel flutuando sobre o fundo. A coluna do menu cresce o
+   respiro (+ 24) para a sombra não ser cortada; guardado, o menu sai pela esquerda como no padrão. */
+.c-act--float .c-act__side { width: calc(var(--act-side-w) + 24px); }
+.c-act--float.is-collapsed .c-act__side { width: 0; }
+
+.c-act--float .c-act__side-clip { padding: 16px 8px 16px 16px; }
+
+.c-act--float .c-act-trail {
+  height: 100%;
+  border-width: 1px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+}
+
+.c-act--float.is-collapsed .c-act-trail { transform: translateX(calc(-100% - 32px)); }
+
+/* Sidebar float, ajustes (30/11/2026):
+   - fundo da coluna do menu branco como a área da atividade (surface/stage), não o cinza da página;
+   - respiro de 16 em cima, à esquerda e embaixo (o da direita, 8, só guarda espaço para a sombra);
+   - botão de guardar (« ) mais perto do card: 8 depois da borda dele;
+   - guardar e mostrar empurram o card para a esquerda e o trazem de volta, em 400 ms ease-in-out. */
+.c-act--float .c-act__side { background-color: var(--color-surface-stage); }
+.c-act--float .c-act__side-clip { padding: 16px 8px 16px 16px; }
+.c-act--float .c-act-sidetoggle { right: -36px; }
+
+.c-act--float.is-side-out .c-act__side { animation: act-float-side-out 400ms ease-in-out both; }
+.c-act--float.is-side-out .c-act-trail { animation: act-float-trail-out 400ms ease-in-out both; }
+.c-act--float.is-side-in .c-act__side { animation: act-float-side-out 400ms ease-in-out reverse both; }
+.c-act--float.is-side-in .c-act-trail { animation: act-float-trail-out 400ms ease-in-out reverse both; }
+
+@keyframes act-float-side-out {
+  from { width: calc(var(--act-side-w) + 24px); }
+  to { width: 0; }
+}
+
+@keyframes act-float-trail-out {
+  from { visibility: visible; opacity: 1; transform: none; }
+  to { visibility: visible; opacity: 1; transform: translateX(calc(-100% - 32px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-act--float.is-side-out :is(.c-act__side, .c-act-trail),
+  .c-act--float.is-side-in :is(.c-act__side, .c-act-trail) { animation: none; }
+}
+
+/* ==================== Explicação em bottom sheet (30/11/2026) ====================
+   Sempre da largura da coluna do conteúdo (--act-col, ou a tela menos o respiro lateral, se for menor) e centralizada na área
+   da atividade: com o menu lateral, a área começa depois dele (--act-sheet-side), aberto, guardado ou float. */
+.c-act { --act-sheet-side: 0px; }
+.c-act--side { --act-sheet-side: var(--act-side-w); }
+.c-act--side.c-act--float { --act-sheet-side: calc(var(--act-side-w) + 24px); }
+.c-act--side.is-collapsed { --act-sheet-side: 0px; }
+
+.c-panel__box--sheet.c-act-explain-sheet {
+  right: 0;
+  left: var(--act-sheet-side);
+  width: min(var(--act-col), calc(100% - var(--act-sheet-side) - 2 * var(--act-pad-x)));
+  max-width: none;
+  margin: 0 auto;
+}
+
+.c-act-explain-sheet .c-panel__body { padding: 0 24px 8px; }
+
+.c-act-explain {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.c-act-explain .c-act-dialog__text { display: flex; flex-direction: column; gap: 4px; }
+.c-act-explain .c-act-dialog__actions { align-self: stretch; justify-content: flex-end; }
+
+@media (max-width: 767px) {
+  .c-act-explain-sheet .c-panel__body { padding: 0 16px 8px; }
+  .c-act-explain .c-act-dialog__actions .c-button { flex: 1; }
+}
+/* Respiro embaixo do botão "Fechar explicação": 8 + os 16 do fim do sheet + a área segura do aparelho. */
+.c-act-explain-sheet .c-panel__body { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+
+/* Textos do sheet de explicação na escala da tela (30/11/2026): kicker 12/16, título 16/24 800 (o do texto de apoio), texto
+   14/22 (o de leitura) e 4 entre eles; selo do resultado de 40 com ícone de 20, ao lado do texto. Antes: título 20/32 e texto
+   16/24, num selo de 48. */
+.c-act-explain { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 12px 16px; }
+.c-act-explain .c-act-dialog__text { flex: 1 1 0; min-width: 0; gap: 4px; font-size: 14px; line-height: 22px; }
+.c-act-explain .c-act-dialog__title { font-size: 16px; line-height: 24px; }
+.c-act-explain .c-act-dialog__actions { flex: 1 1 100%; }
+
+/* Sheet de explicação sobre a área da atividade (30/11/2026): o sheet para em cima do rodapé (a barra verde/vermelha com os
+   botões e o resultado) e o fundo escurecido cobre só a área da atividade; o menu lateral e o rodapé não mudam. O sheet sobe
+   saindo da borda do rodapé. No desktop (com menu lateral) não há o "tracinho" de puxar. */
+.c-panel:has(> .c-panel__box.c-act-explain-sheet) {
+  left: var(--act-sheet-side);
+  bottom: var(--act-foot-h, 90px);
+  overflow: hidden;
+}
+
+.c-panel__box--sheet.c-act-explain-sheet { left: 0; right: 0; }
+.c-act-explain-sheet .c-panel__body { padding-bottom: 24px; }
+
+.c-act--side .c-act-explain-sheet .c-panel__handle { display: none; }
+.c-act--side .c-act-explain-sheet .c-panel__body { padding-top: 24px; }
+/* O fundo já começa depois do menu: a largura do sheet é a da coluna dentro dele. Respiro de 24 embaixo (8 + os 16 do fim). */
+.c-panel__box--sheet.c-act-explain-sheet { width: min(var(--act-col), calc(100% - 2 * var(--act-pad-x))); }
+.c-act-explain-sheet .c-panel__body { padding-bottom: 8px; }
+.c-act-explain-sheet .c-panel__body::after { display: none; }
+.c-act-explain-sheet .c-panel__body { padding-bottom: 24px; }
+
+/* Entrada e saída do sheet de explicação (30/11/2026): o sheet sobe de baixo para cima (saindo da borda do rodapé) em 320 ms
+   com desaceleração; o fundo escurecido só aparece em fade, rápido (120 ms) e sem movimento. Na saída, o sheet desce e o fundo
+   some em fade. */
+.c-panel:has(> .c-act-explain-sheet) .c-panel__scrim { transform: none; animation: c-panel-fade 120ms linear; }
+.c-panel__box--sheet.c-act-explain-sheet.is-entering { animation: act-explain-up 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.c-panel.is-leaving:has(> .c-act-explain-sheet) .c-panel__scrim { animation: c-panel-fade-out 120ms linear forwards; }
+.c-panel.is-leaving .c-panel__box--sheet.c-act-explain-sheet { animation: c-panel-down 200ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+@keyframes act-explain-up { from { transform: translateY(100%); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-panel__box--sheet.c-act-explain-sheet.is-entering { animation: none; }
+}
+
+/* O painel corta o sheet enquanto ele sobe sem poder rolar (overflow: clip). Com overflow: hidden, o foco no botão do sheet
+   (ainda abaixo da borda) fazia o navegador rolar o painel: o fundo escurecido descia e o sheet parecia não subir. */
+.c-panel:has(> .c-panel__box.c-act-explain-sheet) { overflow: clip; }
+
+/* Sidebar default com a mesma animação da float (30/11/2026): guardar empurra o menu para a esquerda até sumir e mostrar o traz
+   de volta, em 400 ms ease-in-out (a coluna encolhe junto). */
+.c-act--side:not(.c-act--float).is-side-out .c-act__side { animation: act-default-side-out 400ms ease-in-out both; }
+.c-act--side:not(.c-act--float).is-side-out .c-act-trail { animation: act-default-trail-out 400ms ease-in-out both; }
+.c-act--side:not(.c-act--float).is-side-in .c-act__side { animation: act-default-side-out 400ms ease-in-out reverse both; }
+.c-act--side:not(.c-act--float).is-side-in .c-act-trail { animation: act-default-trail-out 400ms ease-in-out reverse both; }
+
+@keyframes act-default-side-out {
+  from { width: var(--act-side-w); }
+  to { width: 0; }
+}
+
+@keyframes act-default-trail-out {
+  from { visibility: visible; opacity: 1; transform: none; }
+  to { visibility: visible; opacity: 1; transform: translateX(calc(-100% - 16px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-act--side.is-side-out :is(.c-act__side, .c-act-trail),
+  .c-act--side.is-side-in :is(.c-act__side, .c-act-trail) { animation: none; }
+}
+
+/* O selo do resultado no rodapé ("Correto!" / "Incorreto!") só entra animado quando o resultado muda; ao abrir e fechar a
+   explicação (a tela é refeita) ele fica parado, sem piscar. */
+.c-act-foot__status.is-still :is(.c-act-foot__status-icon, .c-act-foot__status-title) { animation: none; }
+
+/* Imagens das mecânicas sempre em 16:9 (30/11/2026): a imagem de apoio (Quiz com apoio, Slideshow) deixou de ter a altura
+   limitada (min(320px, 36vh)), que recortava a foto numa faixa mais baixa; agora a largura da coluna manda e a altura sai da
+   proporção. */
+.c-act-figure__img { aspect-ratio: 16 / 9; height: auto; max-height: none; }
+
+/* Opções do "No lugar" e do "Ordenadinho" sem a área cinza, sem o título "Opções" e a contagem, e sem o ícone de mover
+   (30/11/2026): só as opções, soltas na tela. A área continua recebendo o que é arrastado de volta (contorno da ação no
+   arrasto). */
+.c-act-bank { padding: 0; background-color: transparent; }
+.c-act-bank.is-over { padding: 8px; border-color: var(--color-action); }
+.c-act-ord__bank { padding-top: 0; border-top: 0; }
+
+/* ==================== Avaliação na escala das mecânicas (01/12/2026) ====================
+   Apresentação, resultado e gabarito da Avaliação seguem os textos das demais atividades (coluna de 720): título 18/28 700,
+   textos 14/20 (body), rótulos 12/16 e valores 16/24 700. Antes o título era 30/40 e os textos 16/24. Só dentro da tela de
+   atividade (.c-act): o diálogo da avaliação no Curso e no Tabuleiro fica como está. */
+.c-act .c-act-exam__title h2,
+.c-act .c-act-result__title,
+.c-act .c-act-review__head h2 { font-size: 18px; line-height: 28px; font-weight: 700; letter-spacing: 0; }
+.c-act .c-act-exam__flag { width: 36px; height: 36px; }
+.c-act .c-act-exam__sub,
+.c-act .c-act-exam__text,
+.c-act .c-act-result__text,
+.c-act .c-act-review__head p { font-size: 14px; line-height: 20px; }
+.c-act .c-act-exam__sub { margin-top: -8px; }
+.c-act .c-act-result__stats b { font-size: 16px; line-height: 24px; }
+.c-act .c-act-result__stats > div { padding: 12px 16px; }
+.c-act .c-act-result__pct b { font-size: 18px; line-height: 28px; }
+.c-act .c-act-result__gauge { width: 240px; }
+.c-act .c-act-result__icon svg { width: 56px; height: 56px; }
+.c-act .c-act-review__item > div > b { font-size: 14px; line-height: 20px; }

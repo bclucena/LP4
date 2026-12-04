@@ -3,16 +3,24 @@
 /* ---------- Grade ---------- */
 .c-ev-grid--desktop {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* Figma: 3 colunas de 1179 a 1440, 4 a partir de 1920 (como Cursos) */
   gap: 16px;
   margin-top: 16px;
+}
+
+@media (max-width: 1179px) {
+  .c-ev-grid--desktop { margin-top: 0; padding: 16px 24px; }
+}
+
+@media (min-width: 1920px) {
+  .c-ev-grid--desktop { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .c-ev-grid--compact {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding: 8px;
+  padding: 16px 8px 8px;
 }
 
 @media (min-width: 768px) {
@@ -22,19 +30,13 @@
   }
 }
 
-@media (min-width: 1000px) {
-  .c-ev-grid--compact {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 /* ---------- Card ---------- */
 .c-ev-card {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--color-border-default);
   border-radius: 16px;
   background-color: var(--color-background-default);
 }
@@ -319,3 +321,48 @@
 @media (min-width: 1180px) {
   .c-ev-toast { bottom: 24px; }
 }
+
+/* ---------- Alinhamento com o Figma (01/12/2026) ---------- */
+.c-ev-card::after { content: ''; position: absolute; inset: 0; z-index: 3; border: 1px solid var(--color-border-default); border-radius: inherit; pointer-events: none; }
+.c-ev-card__open { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.c-ev-card:has(.c-ev-card__open:hover) { box-shadow: var(--shadow-md); }
+.c-ev-card__flags { pointer-events: none; }
+.c-ev-card .c-ev-fav { position: relative; z-index: 4; }
+.c-ev-card:not(.c-ev-card--compact) .c-ev-fav { width: 28px; height: 28px; }
+.c-ev-card:not(.c-ev-card--compact) .c-ev-card__body { gap: 24px; }
+.c-ev-card__info { display: flex; flex-direction: column; gap: 8px; }
+.c-ev-card:not(.c-ev-card--compact) .c-ev-card__title { margin-bottom: 8px; }
+.c-ev-card__date { align-items: center; }
+.c-ev-dot { display: inline-block; width: 2px; height: 2px; margin: 0 4px; border-radius: 50%; background-color: var(--color-icon-tertiary); }
+.c-ev-card__rewards { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* ---------- Página interna (js/screens/event-detail.js), sobre o desenho da página da Missão (c-md-*) ---------- */
+.c-ed .c-md-banner { gap: 8px; }
+.c-ed-kicker { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 700; }
+.c-ed-kicker--banner { color: var(--color-text-on-color); }
+.c-ed .c-ed-author { color: var(--color-text-on-color); }
+.c-ed-author { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.c-ed-author b { margin-left: 4px; font-size: 14px; line-height: 20px; }
+.c-ed-meta { display: inline-flex; align-items: center; gap: 4px; margin-left: 12px; }
+.c-ed-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 6px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-ed-row b { color: var(--color-text-default); }
+.c-ed-row .c-icon { flex: none; }
+.c-ed-agenda { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--color-background-muted); }
+.c-ed-agenda b { color: var(--color-text-default); font-size: 12px; line-height: 16px; }
+.c-ed-agenda span { display: flex; gap: 4px; }
+.c-ed-cal { display: flex; padding: 6px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--color-surface-system-soft); color: var(--color-surface-system-emphasis); }
+.c-ed-cal:hover { background-color: var(--color-surface-system-subtle); }
+.c-ed-actions { display: flex; flex-direction: column; gap: 8px; }
+.c-ed-notice { display: flex; align-items: flex-start; gap: 8px; padding: 12px; border-radius: 8px; font-size: 14px; line-height: 20px; }
+.c-ed-notice span { display: flex; flex-direction: column; }
+.c-ed-notice small { font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-ed-notice--wait { background-color: var(--color-background-info); color: var(--color-text-link); }
+.c-ed-notice--live { background-color: var(--color-background-success); color: var(--color-text-success); }
+.c-ed-notice--closed { background-color: var(--color-background-subtle); color: var(--color-text-secondary); }
+.c-ed-notice--done { background-color: var(--color-background-success); color: var(--color-text-success); }
+.c-ed-cert { display: flex; align-items: center; gap: 4px; color: var(--color-text-default); font-size: 12px; line-height: 16px; font-weight: 600; }
+.c-ed-about-head { display: flex; align-items: center; justify-content: space-between; }
+.c-ed-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+.c-ed-mhero { gap: 8px; }
+.c-ed-mhero .c-md-mtitle { color: var(--color-text-primary); font-size: 16px; line-height: 24px; font-weight: 700; }
+.c-ed-side .c-md-card__pad { gap: 16px; }

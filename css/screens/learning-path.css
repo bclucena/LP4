@@ -595,3 +595,10 @@ a.c-lp-step:hover .c-lp-step__more { color: var(--color-action-hover); }
   .c-lp-step { transition: none; }
 }
 
+
+/* Linha de tipo dos cards da Rota ("Curso · 1h 58min", "Notícia · 4 min de leitura"…) com o espaçamento dos cards das áreas
+   principais (30/11/2026): 4px entre o ícone e o texto e dos dois lados do ponto (antes 2px). */
+.c-lp-course__kind,
+.c-lp-step__kind { gap: 4px; }
+.c-lp-course__kind .c-icon,
+.c-lp-step__kind .c-icon { margin-right: 0; }

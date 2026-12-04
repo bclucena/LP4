@@ -25,7 +25,7 @@
 | 360 x 800 | Navigation bar | 88 | não | 360 |
 | 768 x 1024 | Navigation bar | 64 | não | 768, padding 24 |
 | 1179 x 768 | Navigation bar | 64 | não | 1179, padding 24 |
-| 1180 x 768 | Menu lateral | 64 | 240 | 876, padding 16 |
+| 1180 x 768 | Menu lateral | 64 | 240 | 876, padding 16 à esquerda e 24 à direita |
 | 1366 x 768 | Menu lateral | 64 | 272 | 1022, padding 24 |
 | 1440 x 900 | Menu lateral | 64 | 306 | 1062, padding 24 |
 | 2560 x 1440 | Menu lateral | 64 | 306 | 1366 fixo, centralizado (regra do miolo) |
@@ -63,7 +63,7 @@ Transcrito de uma captura; confirme os tempos no Figma.
 
 Topbar, menu lateral, navigation bar, menu top mobile, menu header desktop com filtros e card de curso (desktop e compacto), em `src/shell`. A tela de Cursos de exemplo troca de layout em 1180.
 
-Nota sobre o grid: o handoff define largura mínima de 343 para o Layout A. Com scrollbar clássica de 15px (Windows), o conteúdo de 1440 cai de 1062 para 1047 e 343 dá só 2 colunas. O exemplo usa mínimo de 336 para manter 3 por linha. Vale o time decidir entre reduzir o mínimo ou reservar o espaço da scrollbar.
+Nota sobre o grid (atualizada em 01/12/2026): nas telas de Cursos o Figma mantém 3 colunas de 1179 a 1440 (cards de 366, 287, 333 e 343) e 4 a partir de 1920; o código segue isso em Cursos (`repeat(3)` e `repeat(4)` em 1920). Antes: o handoff define largura mínima de 343 para o Layout A. Com scrollbar clássica de 15px (Windows), o conteúdo de 1440 cai de 1062 para 1047 e 343 dá só 2 colunas. O exemplo usa mínimo de 336 para manter 3 por linha. Vale o time decidir entre reduzir o mínimo ou reservar o espaço da scrollbar.
 
 ## Comportamento do menu lateral (desktop)
 
