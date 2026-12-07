@@ -1,0 +1,98 @@
+/* Visualizador de imagem (js/components/image-viewer.js; 07/12/2026). Só tokens semânticos. */
+
+/* Botão de expandir no canto de baixo à direita da imagem (o contêiner da imagem tem position: relative; 07/12/2026): ícone
+   Feather maximize claro sobre uma base escura translúcida, com desfoque, para aparecer sobre qualquer foto. */
+.c-imgview-open {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--color-surface-dark) 56%, transparent);
+  color: var(--color-text-on-color);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background-color 0.15s;
+}
+
+.c-imgview-open:hover { background-color: color-mix(in srgb, var(--color-surface-dark) 72%, transparent); }
+
+.c-imgview {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  /* O X fica fora da imagem, à direita dela (07/12/2026): 64px de cada lado (40 do X + 8 de vão + 16 de borda; dos dois lados
+     para a imagem continuar centralizada) e só 16 em cima e embaixo, para a imagem aproveitar a altura da tela. No celular o
+     X volta para cima da imagem (a largura vale mais que a altura ali). */
+  padding: 16px 64px;
+}
+
+.c-imgview__scrim {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--color-surface-dark) 88%, transparent);
+  animation: c-imgview-fade 200ms ease-out;
+}
+
+/* A moldura tem o tamanho da imagem: o X fica preso a ela, por fora, alinhado ao topo e 8px à direita. */
+.c-imgview__frame {
+  position: relative;
+  margin: 0;
+  animation: c-imgview-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.c-imgview__img {
+  display: block;
+  /* Ocupa o máximo da tela sem passar de 1366px nem da área livre (descontado o padding do .c-imgview); --imgview-ar é a
+     proporção do arquivo (o JS define quando a imagem carrega). */
+  width: min(calc(100vw - 128px), 1366px, calc((100dvh - 32px) * var(--imgview-ar, 16 / 9)));
+  height: auto;
+  border-radius: var(--radius-2xl);
+  object-fit: contain;
+  box-shadow: var(--shadow-2xl);
+}
+
+.c-imgview__close {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-text-on-color) 16%, transparent);
+  color: var(--color-text-on-color);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.c-imgview__close:hover { background-color: color-mix(in srgb, var(--color-text-on-color) 28%, transparent); }
+.c-imgview__close:focus-visible { outline-color: var(--color-text-on-color); }
+
+@media (max-width: 767px) {
+  .c-imgview { padding: 64px 16px 16px; }
+  .c-imgview__img { width: min(calc(100vw - 32px), calc((100dvh - 80px) * var(--imgview-ar, 16 / 9))); }
+  .c-imgview__close { top: auto; right: 0; bottom: calc(100% + 8px); left: auto; }
+}
+
+.c-imgview.is-leaving .c-imgview__scrim { animation: c-imgview-fade-out 180ms ease-in forwards; }
+.c-imgview.is-leaving .c-imgview__frame { animation: c-imgview-out 180ms ease-in forwards; }
+
+@keyframes c-imgview-fade { from { opacity: 0; } }
+@keyframes c-imgview-fade-out { to { opacity: 0; } }
+@keyframes c-imgview-in { from { opacity: 0; transform: scale(0.94); } }
+@keyframes c-imgview-out { to { opacity: 0; transform: scale(0.97); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-imgview__scrim,
+  .c-imgview__frame { animation: none; }
+}

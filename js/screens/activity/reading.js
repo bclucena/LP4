@@ -6,13 +6,18 @@ import { icon } from '../../core/icons.js';
 import { slides as SLIDES } from '../../data/activity.js';
 import { finish } from './flow.js';
 import { head } from './head.js';
+import { expandButton } from '../../components/image-viewer.js';
 
 /* Trechos com tags HTML viram <code> (o texto passa por esc antes). */
 export const code = text => esc(text).replace(/&lt;\/?[a-z][a-z0-9]*(?:(?!&gt;).)*?&gt;/g, m => `<code class="c-act-code">${m}</code>`);
 
 
 export const figure = (img, cls = '') => `<figure class="${cx('c-act-figure', cls)}">
-  <img class="c-act-figure__img" src="${esc(img.src)}" alt="${esc(img.alt)}" loading="lazy" />
+  <div class="c-act-figure__media">
+    <img class="c-act-figure__img" src="${esc(img.src)}" alt="${esc(img.alt)}" loading="lazy" />
+    ${/* Botão de expandir (07/12/2026): abre a imagem grande sobre um scrim (components/image-viewer.js). */ ''}
+    ${expandButton({ src: img.src, alt: img.alt })}
+  </div>
   ${img.caption ? `<figcaption class="c-act-figure__caption">${esc(img.caption)}</figcaption>` : ''}
 </figure>`;
 

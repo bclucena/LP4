@@ -72,7 +72,7 @@
 .c-act--side .c-act__side {
   position: sticky;
   top: var(--topbar-height);
-  z-index: 5;
+  z-index: 6; /* acima do rodapé (5): a sombra do menu passa por cima dele, sem corte seco (07/12/2026) */
   flex: none;
   width: var(--act-side-w);
   height: calc(100vh - var(--topbar-height));
@@ -82,7 +82,9 @@
 
 .c-act--side .c-act__side-clip {
   height: 100%;
-  overflow: hidden;
+  /* Corta só à esquerda (por onde o menu sai ao ser guardado). Em cima, à direita e embaixo a sombra do menu passa para fora
+     da coluna e por cima do rodapé, sem corte seco (07/12/2026; antes overflow: hidden cortava a sombra na borda da coluna). */
+  clip-path: inset(-48px -48px -48px 0);
 }
 
 .c-act--side .c-act__main { align-self: stretch; min-height: calc(100vh - var(--topbar-height)); }
@@ -478,9 +480,20 @@
   position: sticky;
   bottom: 0;
   z-index: 5;
-  border-top: 1px solid var(--color-border-default);
   background-color: var(--color-surface-elevated);
-  transition: background-color 0.2s, border-color 0.2s;
+  transition: background-color 0.2s;
+}
+
+/* Traço entre o conteúdo e o rodapé (07/12/2026): em vez da borda de ponta a ponta, uma linha que nasce e some em degradê nas
+   laterais, ao longo do respiro lateral da tela (--act-pad-x, no mínimo 48px), para a transição ficar suave. */
+.c-act-foot::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  --fade: max(48px, var(--act-pad-x, 24px)); /* no mínimo 48 (no celular o respiro lateral é só 8) */
+  background: linear-gradient(90deg, transparent, var(--color-border-default) var(--fade), var(--color-border-default) calc(100% - var(--fade)), transparent);
+  pointer-events: none;
 }
 
 /* Acerto e erro (03/12/2026): o rodapé fica igual ao normal (sem fundo colorido e sem o traço colorido em cima); o ícone, o
@@ -933,6 +946,12 @@
 .c-act-read__accent { width: 64px; height: 4px; border-radius: 999px; background-color: var(--color-action); }
 
 .c-act-figure { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+/* A imagem e o botão de expandir (no canto de cima à direita; 07/12/2026). */
+/* 80% da largura da coluna (07/12/2026: 20% menor, para o texto ganhar destaque), centralizada na coluna; a proporção 16:9
+   não muda. */
+.c-act-figure__media { position: relative; width: 80%; min-width: 0; align-self: center; }
+.c-act-figure__media .c-act-figure__img { display: block; }
 
 .c-act-figure__img {
   width: 100%;
@@ -2610,11 +2629,11 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
   .c-act--intro .c-act-foot { animation: none; }
 }
 
-/* Kicker da apresentação com o ícone "para fora" (25/11/2026): o texto "Módulo M · Atividade N" alinha à esquerda das pílulas
-   e do título; o ícone (16 + 6 de vão) fica pendurado à esquerda da coluna. No mobile a margem lateral (16) não comporta os
-   22 do ícone, então lá ele segue em linha. */
-@media (min-width: 768px) {
-  .c-act-intro__kicker { margin-left: -22px; }
+/* Apresentação da mecânica (07/12/2026): o kicker ("Módulo M · Atividade N · Etapa E de T") ficou sem o ícone do tipo e
+   alinha com o título, os parágrafos e as pílulas (antes o ícone ficava pendurado à esquerda da coluna). Respiro lateral:
+   8px no celular (o da tela) e, no tablet (768 a 1023, sem o menu lateral), 24px a mais que o da tela (48 no total). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .c-act-intro { padding-inline: 24px; }
 }
 
 /* ==================== Apresentação → mecânica (startAct, 25/11/2026) ==================== */

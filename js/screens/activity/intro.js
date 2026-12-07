@@ -20,11 +20,12 @@ export const hasIntro = id => Boolean(intros[id]);
 /* Apresentação de cada mecânica (27/11/2026): aparece no início de toda mecânica, não só ao entrar na atividade. Ao entrar
    (vindo do Curso ou do Tabuleiro), em tela cheia; entre uma mecânica e a seguinte (ex.: terminou o Quiz, vai começar o
    Slideshow), dentro da tela, com o menu e a barra. Conteúdo:
-   1. ícone do tipo + "Módulo M · Atividade N · Etapa E de T" (o ícone e o rótulo do card de atividade do Curso: edit;
-      avaliação: LP-Icon challenge e "Avaliação"; missão: target e "Missão"); sem etapas quando a atividade tem só uma;
-   2. pílulas com a mecânica (ícone e nome, como na linha de cima das mecânicas) e os pontos dela;
-   3. o título da apresentação da mecânica;
-   4. o texto da apresentação.
+   1. "Módulo M · Atividade N · Etapa E de T" (o rótulo do card de atividade do Curso: "Atividade N", "Avaliação" ou "Missão";
+      sem o ícone do tipo desde 07/12/2026); sem etapas quando a atividade tem só uma;
+   2. o título da apresentação da mecânica;
+   3. o texto da apresentação;
+   4. pílulas com a mecânica (ícone e nome, como na linha de cima das mecânicas) e os pontos dela (por último desde
+      07/12/2026; antes logo abaixo da linha 1).
    A atividade vem de ?atv=n (Tabuleiro e Curso) quando ela tem a mecânica aberta; senão, a primeira atividade do curso que
    tem essa mecânica. Montagem: cada linha entra em sequência (--i; .c-act-intro > *, css/screens/activity.css). */
 function groupOf(state, id, key) {
@@ -63,10 +64,10 @@ export function introView(state) {
   let i = 0;
   const step = () => `style="--i:${i++}"`;
   return `<section class="c-act-intro" aria-labelledby="act-intro-title">
-    <span class="c-act-intro__kicker" ${step()}>${look.icon}${esc(kicker)}</span>
-    ${facts.length ? `<ul class="c-act-intro__facts" aria-label="Sobre a etapa" ${step()}>${facts.map(([ic, t]) => `<li>${ic}<span>${t}</span></li>`).join('')}</ul>` : ''}
+    <span class="c-act-intro__kicker" ${step()}>${esc(kicker)}</span>
     <h1 class="c-act-intro__title" id="act-intro-title" ${step()}>${esc(it.t)}</h1>
     ${it.ps.map(p => `<p class="c-act-intro__p" ${step()}>${esc(p)}</p>`).join('')}
+    ${facts.length ? `<ul class="c-act-intro__facts" aria-label="Sobre a etapa" ${step()}>${facts.map(([ic, t]) => `<li>${ic}<span>${t}</span></li>`).join('')}</ul>` : ''}
     ${state.redoAsk ? redoNote(step()) : state.resume ? resumeNote(state, step()) : ''}
   </section>`;
 }
