@@ -21,6 +21,7 @@ const types = {
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
+  '.pdf': 'application/pdf',
   '.md': 'text/plain; charset=utf-8',
 };
 

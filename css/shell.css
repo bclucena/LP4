@@ -97,7 +97,7 @@
 [data-layout='focus'] .c-layout__inner { max-width: none; }
 
 @media (max-width: 767px) {
-  [data-layout='focus']:not([data-focus-nav]) .c-topbar { display: none; }
+  [data-layout='focus']:not([data-focus-nav]):not([data-focus-bar]) .c-topbar { display: none; }
 }
 
 /* O menu lateral acompanha a rolagem (js/shell/sticky-side.js): o wrapper é sticky logo abaixo da app bar. */
@@ -742,26 +742,29 @@
 
 /* Atividades (js/app.js liga data-hide-topbar): a app bar sobe e some em 600ms ease-in-out e o conteúdo sobe junto.
    --topbar-height é registrada como <length> para poder animar; as telas que se posicionam por ela (menu de atividades,
-   HUD) acompanham o movimento. Só a partir de 768: no mobile a app bar já não aparece nas páginas de foco. */
+   HUD) acompanham o movimento. Em todas as larguras desde 08/12/2026 (no mobile a app bar de 44 também sobe; antes as
+   Atividades tinham um cabeçalho próprio no mobile). --topbar-full é a altura cheia da barra em cada largura. */
 @property --topbar-height {
   syntax: '<length>';
   inherits: true;
   initial-value: 64px;
 }
 
-@media (min-width: 768px) {
-  .c-shell { transition: background-color 0.2s, --topbar-height 600ms ease-in-out; }
+.c-shell { --topbar-full: 44px; transition: background-color 0.2s, --topbar-height 600ms ease-in-out; }
 
-  .c-shell .c-topbar {
-    /* deslocamento = altura atual - altura cheia (0 com a barra visível, -64px escondida; a sombra sai junto) */
-    margin-bottom: calc(var(--topbar-height) - 64px);
-    transform: translateY(calc((var(--topbar-height) - 64px) * 1.125));
-  }
-
-  .c-shell[data-hide-topbar] { --topbar-height: 0px; }
+.c-shell .c-topbar {
+  /* deslocamento = altura atual - altura cheia (0 com a barra visível, a altura toda escondida; a sombra sai junto) */
+  margin-bottom: calc(var(--topbar-height) - var(--topbar-full));
+  transform: translateY(calc((var(--topbar-height) - var(--topbar-full)) * 1.125));
 }
 
-@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
+.c-shell[data-hide-topbar] { --topbar-height: 0px; }
+
+@media (min-width: 768px) {
+  .c-shell { --topbar-full: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .c-shell { transition: background-color 0.2s; }
 }
 

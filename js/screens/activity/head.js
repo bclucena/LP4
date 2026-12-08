@@ -22,7 +22,7 @@ export const hitsPill = n => pill({ color: 'green', iconName: 'check-circle', la
  * @param {string} o.mech     nome da mecânica ("Quiz", "Memória"…; só para leitor de tela)
  * @param {string} o.task     o que fazer (só para leitor de tela)
  * @param {string} [o.how]    como fazer (toque, arraste, teclas)
- * @param {string} o.title    pergunta ou desafio (HTML já escapado)
+ * @param {string} [o.title]  pergunta ou desafio (HTML já escapado); vazio = sem título
  * @param {string} [o.aside]  pills e botões à direita da linha de cima
  * @param {string} [o.before] conteúdo entre a linha de cima e o título
  * @param {string} [o.id]     id do título (para aria-labelledby)
@@ -39,5 +39,6 @@ export const head = ({ mech, task, how = '', title, aside = '', before = '', id,
       ${aside ? `<div class="c-act-card__pills">${aside}</div>` : ''}
     </div>
     ${before}
-    <h2 class="c-act-card__title${titleClass ? ` ${titleClass}` : ''}"${id ? ` id="${id}"` : ''}>${title}</h2>
+    ${/* Sem título (08/12/2026): as mecânicas externas (embed) mostram só a linha de cima. */ ''}
+    ${title ? `<h2 class="c-act-card__title${titleClass ? ` ${titleClass}` : ''}"${id ? ` id="${id}"` : ''}>${title}</h2>` : ''}
   </div>`;

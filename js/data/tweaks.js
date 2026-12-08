@@ -80,7 +80,7 @@ export const tweaks = {
     { id: 'atividades', section: 'Trilha', label: 'Atividades', hint: 'Vale com o estado "Todas liberadas". Não feitas: os cards só iniciam a atividade, sem chevron. Feitas: as duas primeiras concluídas (o chevron mostra as mecânicas) e a terceira começada, com 5 mecânicas (3 liberadas e 2 bloqueadas)', type: 'choice', default: 'nao-feitas',
       options: [{ value: 'nao-feitas', label: 'Não feitas' }, { value: 'feitas', label: 'Feitas' }] },
     // Sidebar (30/11/2026): o menu de atividades encostado na lateral (padrão) ou flutuando, solto das bordas (desktop).
-    { id: 'sidebar', section: 'Layout', label: 'Sidebar', hint: 'Vale no desktop (menu lateral). Float: o menu solto das bordas, com cantos arredondados e sombra', type: 'choice', default: 'default',
+    { id: 'sidebar', section: 'Layout', label: 'Sidebar', hint: 'Vale no desktop (menu lateral). Float: o menu solto das bordas, com cantos arredondados e sombra', type: 'choice', default: 'float', // 07/12/2026: Float passou a ser o padrão
       options: [{ value: 'default', label: 'Default' }, { value: 'float', label: 'Float' }] },
     // Tutorial animado (01/12/2026): modal com um wireframe animado do passo a passo antes de começar cada mecânica.
     { id: 'tutorial', section: 'Tutorial', label: 'Tutorial animado', hint: 'Ligado: ao tocar em Iniciar, um modal mostra em animação como jogar a mecânica, em 3 passos', type: 'choice', default: 'desligado',

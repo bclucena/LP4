@@ -7,9 +7,10 @@ import { cx, esc } from '../../core/dom.js';
 import { icon } from '../../core/icons.js';
 import { words as WORDS, wordsExplain, wordsExplainTitle, WS_SIZE as N, WS_TIME } from '../../data/activity.js';
 import { upd, finish, later, streakOn, verdict, defaultFooter } from './flow.js';
-import { sfx } from '../../core/sound.js';
+import { sfx, tones } from '../../core/sound.js';
 import { pill } from '../../components/badges.js';
 import { head } from './head.js';
+import { minWidth } from '../../core/media.js';
 
 /** Monta a grade: palavras em ordem de leitura (→, ↓, ↘, ↗) e letras aleatórias no resto. */
 function buildGrid() {
@@ -73,8 +74,43 @@ function view(state) {
   </section>`;
 }
 
+/** Menor grade aceitável (células de uns 20px); só em telas mais baixas que isso a página rola, como antes. */
+const MIN_GRID = 240;
+/** Folga entre a última fileira de letras e o rodapé. */
+const FOOT_GAP = 16;
+
+/**
+ * Encaixa a grade na altura da tela: como ela é quadrada, o lado máximo é o espaço entre o topo dela e o rodapé fixo
+ * (.c-act-foot, sticky). Mede com a página no topo e com a app bar já recolhida (--topbar-height vai a 0 a partir de 768
+ * quando a mecânica começa, numa animação de 600ms).
+ */
+function fitGrid(ctx) {
+  const grid = ctx.root.querySelector('[data-ws-grid]');
+  if (!grid) return;
+  const foot = ctx.root.querySelector('.c-act-foot');
+  const shell = document.getElementById('shell');
+  // Durante a animação, desconta o que ainda falta a app bar subir (só a partir de 768; abaixo ela não ocupa espaço aqui).
+  const collapsing = shell?.hasAttribute('data-hide-topbar') && minWidth(768);
+  const barLeft = collapsing ? parseFloat(getComputedStyle(shell).getPropertyValue('--topbar-height')) || 0 : 0;
+  const top = grid.getBoundingClientRect().top + window.scrollY - barLeft;
+  const free = window.innerHeight - (foot?.offsetHeight ?? 0) - FOOT_GAP - top;
+  ctx.root.style.setProperty('--ws-fit', `${Math.max(MIN_GRID, Math.floor(free))}px`);
+}
+
 /** Seleção por ponteiro: pinta as células direto no DOM e só atualiza o estado ao soltar. */
 function mount(ctx) {
+  // Mede de novo ao mudar a janela e ao fim das animações de entrada (app bar subindo, rodapé e cabeçalho entrando), que mudam
+  // a posição da grade depois da renderização. Um quadro por vez.
+  let queued = false;
+  const refit = () => {
+    if (queued || ctx.state.view !== 3) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; if (!ctx.destroyed) fitGrid(ctx); });
+  };
+  ctx.listen('resize', refit, window);
+  const outsideGrid = e => !e.target.closest?.('[data-ws-grid]') && refit(); // as células animam no arrasto e não mudam nada
+  ctx.listen('transitionend', outsideGrid, document);
+  ctx.listen('animationend', outsideGrid, document);
   let start = null;
   let path = [];
   const cellAt = (x, y) => {
@@ -88,7 +124,7 @@ function mount(ctx) {
     const p = cellAt(e.clientX, e.clientY);
     if (!p) return;
     e.preventDefault();
-    sfx('click');
+    tones.note(0);
     start = p;
     path = [p];
     paint('is-path', true);
@@ -102,9 +138,13 @@ function mount(ctx) {
     const dc = p.c - start.c;
     if (!(dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc))) return;
     const n = Math.max(Math.abs(dr), Math.abs(dc));
+    const tail = path[path.length - 1];
+    if (tail && tail.r === p.r && tail.c === p.c) return;
     paint('is-path', false);
     path = Array.from({ length: n + 1 }, (_, i) => ({ r: start.r + i * Math.sign(dr), c: start.c + i * Math.sign(dc) }));
     paint('is-path', true);
+    // Mesma nota do Misturadinho: sobe a cada letra e desce quando o caminho encolhe.
+    tones.note(path.length - 1);
   }, window);
 
   ctx.listen('pointerup', () => {
@@ -119,13 +159,13 @@ function mount(ctx) {
       const cells = { ...ws.cells };
       path.forEach(p => { cells[`${p.r}-${p.c}`] = 1; });
       const found = [...ws.found, match];
-      upd(ctx, 'ws', { found, cells }, streakOn(ctx, true));
-      if (found.length === WORDS.length) later(ctx, 300, () => finish(ctx, 3, { xp: 200, coins: 50 }));
+      upd(ctx, 'ws', { found, cells });
+      if (found.length === WORDS.length) later(ctx, 300, () => finish(ctx, 3, { xp: 200, coins: 50 }, streakOn(ctx, true))); // a sequência conta a mecânica inteira, não cada palavra
     } else if (path.length > 1) {
       const wrong = path;
       sfx('wrong');
       paint('is-wrong', true);
-      later(ctx, 380, () => { wrong.forEach(p => ctx.root.querySelector(`[data-r="${p.r}"][data-c="${p.c}"]`)?.classList.remove('is-path', 'is-wrong')); ctx.set(streakOn(ctx, false)); });
+      later(ctx, 380, () => { wrong.forEach(p => ctx.root.querySelector(`[data-r="${p.r}"][data-c="${p.c}"]`)?.classList.remove('is-path', 'is-wrong')); });
     } else paint('is-path', false);
     path = [];
   }, window);
@@ -137,6 +177,7 @@ export default {
   init,
   view,
   actions: { wsRetry: ctx => { sfx('click'); upd(ctx, 'ws', init()); } },
+  onRender: fitGrid,
   footer: s => {
     const ws = s.ws;
     if (s.justDone === 3) return { ...defaultFooter(s), ...verdict(true, { title: 'Concluído!', why: wordsExplain, topic: wordsExplainTitle }) };

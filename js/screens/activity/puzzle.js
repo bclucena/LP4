@@ -10,6 +10,7 @@ import { pointerDrag, dragged } from './drag.js';
 import { sfx, tones } from '../../core/sound.js';
 import { button } from '../../components/button.js';
 import { pill } from '../../components/badges.js';
+import { expandButton } from '../../components/image-viewer.js';
 import { head } from './head.js';
 
 const N = Z.cols * Z.rows;
@@ -37,11 +38,12 @@ function view(state) {
     </button>`;
   }).join('');
   return `<section class="c-act-card c-act-puz" aria-label="Quebra-cabeça">
-    ${head({ mech: 'Quebra-cabeça', task: 'Monte a imagem', how: 'Arraste uma peça sobre outra ou toque em duas peças para trocá-las', title: 'Reorganize as peças e monte a imagem do curso de LGPD', aside: `${pill({ color: 'green', iconName: 'check', label: `${n}/${N} no lugar` })}${pill({ color: 'grey', outline: true, label: plural(z.moves, 'troca', 'trocas') })}` })}
+    ${head({ mech: 'Quebra-cabeça', task: 'Monte a imagem', how: 'Arraste uma peça sobre outra ou toque em duas peças para trocá-las', title: 'Reorganize as peças e monte a imagem do curso de LGPD', aside: `${pill({ color: 'green', iconName: 'check-circle', label: `${n}/${N}` })}${pill({ color: 'grey', outline: true, label: plural(z.moves, 'movimento', 'movimentos') })}` })}
     <div class="c-act-card__center">
       <div class="${cx('c-act-puz__board', z.done && 'is-done', z.done && fx(state, 'puzSnap') && 'is-glow')}" data-puz-board>
         <div class="c-act-puz__grid">${cells}</div>
         <div class="c-act-puz__peek" aria-hidden="true" style="background-image:url('${Z.image}')"></div>
+        ${/* Imagem montada: o botão de expandir, como nas imagens do Quiz (07/12/2026). */ z.done ? expandButton({ src: Z.image, alt: 'Imagem do curso LGPD Descomplicada' }) : ''}
       </div>
     </div>
   </section>`;
@@ -57,15 +59,13 @@ function swap(ctx, a, b, hint = false) {
   if (newly.length) tones.piece(N - left);
   else sfx('flip');
   const moves = z.moves + (hint ? 0 : 1);
-  const msg = !left ? { ok: true, t: `Imagem completa em ${moves} trocas!` }
+  const msg = !left ? { ok: true, t: `Imagem completa em ${moves} movimentos!` }
     : newly.length ? { ok: true, t: `${hint ? 'Dica usada: ' : newly.length === 2 ? 'Duas de uma vez! ' : 'Encaixou! '}Faltam ${left} ${left > 1 ? 'peças' : 'peça'}.` }
       : { ok: false, t: 'Trocou, mas nenhuma ficou no lugar. Observe bordas e cores vizinhas.' };
-  // Sequência: troca que encaixa peça soma, troca que não encaixa nenhuma zera; a dica não conta.
-  const streak = hint ? {} : streakOn(ctx, newly.length > 0);
-  upd(ctx, 'puz', { order: o, sel: null, moves, snap: newly, msg, on: true, done: !left }, { ...streak, fx: { puzSnap: true } });
+  upd(ctx, 'puz', { order: o, sel: null, moves, snap: newly, msg, on: true, done: !left }, { fx: { puzSnap: true } });
   if (!left) {
     later(ctx, 300, () => sfx('victory'));
-    later(ctx, 1600, () => finish(ctx, 9, { xp: 220, coins: 55 }));
+    later(ctx, 1600, () => finish(ctx, 9, { xp: 220, coins: 55 }, streakOn(ctx, true))); // a sequência conta a imagem montada, não cada peça
   }
 }
 

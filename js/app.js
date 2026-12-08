@@ -103,6 +103,9 @@ function mountScreen(ctx) {
   else delete shellRoot.dataset.layout;
   if (focusNavPages.has(page)) shellRoot.dataset.focusNav = '';
   else delete shellRoot.dataset.focusNav;
+  // Atividades (08/12/2026): a app bar fica também no mobile (a tela não tem mais cabeçalho próprio) e sobe ao entrar na mecânica.
+  if (page === 'atividade') shellRoot.dataset.focusBar = '';
+  else delete shellRoot.dataset.focusBar;
   // Atividades: quem esconde a app bar é a própria tela (js/screens/activity.js), ao sair da apresentação. Nas outras, sempre visível.
   delete shellRoot.dataset.hideTopbar;
   const target = ctx.root.querySelector('#screen');

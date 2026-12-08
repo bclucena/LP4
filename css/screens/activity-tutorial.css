@@ -5,23 +5,32 @@
    reação. Os keyframes são gerados para as 3 fases (fase N: aperta em 12/42/72% e solta em 24/54/84% do loop). */
 
 .c-tut { --tut-loop: 10.5s; }
-.c-tut__box { max-width: 560px; gap: 16px; }
-.c-tut__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.c-tut__titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.c-tut__kicker { display: inline-flex; align-items: center; gap: 4px; color: var(--color-text-brand); font-size: 12px; line-height: 16px; font-weight: 700; }
-.c-tut__title { margin: 0; color: var(--color-text-default); font-size: 20px; line-height: 32px; font-weight: 700; }
-.c-tut__close { margin: -8px -8px 0 0; }
+/* Modal no padrão do design system (08/12/2026; o da "Confirmação de compra" da Loja, Figma "modal loja"): fundo branco do
+   design system, contorno de 1px, raio 16, respiro e vãos de 16; cabeçalho com ícone de 24 e título 14/20 em negrito, Fechar
+   com ícone de 16; botões no tamanho padrão, à direita. */
+.c-tut .c-act-dialog__scrim { background-color: color-mix(in srgb, var(--color-surface-dark) 40%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.c-tut__box { max-width: 560px; gap: 16px; padding: 16px; border: 1px solid var(--color-border-default); border-radius: var(--radius-2xl); background-color: var(--color-background-default); }
+/* Centralizado na altura livre abaixo da app bar (08/12/2026), não na tela toda: com a app bar à mostra, o modal desce a altura
+   dela (a partir de 768 a app bar recolhe depois de Iniciar; abaixo disso fica sempre). */
+#shell:not([data-hide-topbar]) .c-tut { padding-top: calc(var(--topbar-height, 64px) + 16px); }
+#shell:not([data-hide-topbar]) .c-tut__box { max-height: calc(100dvh - var(--topbar-height, 64px) - 32px); }
+@media (max-width: 767px) {
+  #shell .c-tut { padding-top: calc(var(--topbar-height, 44px) + 16px); }
+  #shell .c-tut__box { max-height: calc(100dvh - var(--topbar-height, 44px) - 32px); }
+}
+.c-tut__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.c-tut__title { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-tut__title .c-icon { flex: none; color: var(--color-text-brand); }
+.c-tut__close { display: flex; flex: none; padding: 4px; border-radius: var(--radius-lg); color: var(--color-icon-default); transition: background-color 0.15s; }
+.c-tut__close:hover { background-color: var(--color-surface-system-subtle); }
 
 /* Palco: coordenadas em % (--x, --y, --w, --h) */
 .c-tut__stage {
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-xl);
-  background-color: var(--color-background-default);
-  background-image: radial-gradient(var(--color-border-subtle) 1px, transparent 1px);
-  background-size: 16px 16px;
+  background-color: var(--color-background-subtle); /* 08/12/2026: o cinza claro do design system, liso (era branco pontilhado) */
   container-type: inline-size;
 }
 .c-tut-b {
@@ -144,11 +153,10 @@
 .c-tut__steps { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .c-tut__step { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius-lg); color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 500; }
 .c-tut__n { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 999px; background-color: var(--color-background-subtle); font-size: 12px; line-height: 16px; font-weight: 700; }
-.c-tut__actions { justify-content: flex-end; }
+.c-tut__actions { justify-content: flex-end; gap: 8px; }
+.c-tut__actions > * { flex: 0 0 auto; }
 
 @media (max-width: 767px) {
-  .c-tut__box { padding: 16px; }
-  .c-tut__title { font-size: 16px; line-height: 24px; }
   .c-tut__step { font-size: 12px; line-height: 16px; }
   .c-tut__actions .c-button { flex: 1; }
 }

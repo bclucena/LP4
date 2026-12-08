@@ -17,7 +17,7 @@
 
 import { cx, esc } from '../../core/dom.js';
 import { icon } from '../../core/icons.js';
-import { button, buttonIcon } from '../../components/button.js';
+import { button } from '../../components/button.js';
 import { actById } from './flow.js';
 
 /** Duração do loop (ms); a mesma de --tut-loop no CSS. */
@@ -219,6 +219,10 @@ function cursorVars(at) {
   return at.map(([x, y], i) => `--${i % 2 ? 'b' : 'a'}${Math.floor(i / 2) + 1}x:${x};--${i % 2 ? 'b' : 'a'}${Math.floor(i / 2) + 1}y:${y}`).join(';');
 }
 
+T[18] = T[8]; // Ordenadinho sem imagem: o mesmo tutorial
+T[19] = T[11]; // This or that só com texto: o mesmo tutorial
+T[20] = T[14]; // Mosaico com imagens: o mesmo tutorial
+
 export const hasTutorial = id => Boolean(T[id]);
 
 /** Modal do tutorial da mecânica `id`. `enter`: anima a entrada. */
@@ -232,12 +236,11 @@ export function tutorialDialog(id, enter = false) {
   return `<div class="c-act-dialog c-tut" data-dialog>
     <div class="c-act-dialog__scrim" data-action="closeTutorial"></div>
     <div class="${cx('c-act-dialog__box c-tut__box', enter && 'is-in')}" role="dialog" aria-modal="true" aria-labelledby="act-tut-title" aria-describedby="act-tut-steps">
+      ${/* Cabeçalho do modal do design system (08/12/2026; o mesmo da "Confirmação de compra" da Loja, Figma "modal loja"):
+         ícone de 24 e título 14/20 em negrito à esquerda, Fechar (ícone de 16) à direita. */ ''}
       <div class="c-tut__head">
-        <div class="c-tut__titles">
-          <span class="c-tut__kicker">${icon('play-circle', 16)}Como jogar</span>
-          <h2 class="c-tut__title" id="act-tut-title">${esc(a?.mech ?? '')}</h2>
-        </div>
-        ${buttonIcon({ name: 'x', label: 'Fechar', action: 'closeTutorial', outlined: false, className: 'c-tut__close' })}
+        <h2 class="c-tut__title" id="act-tut-title">${icon('play-circle', 24)}<span>Como jogar: ${esc(a?.mech ?? '')}</span></h2>
+        <button type="button" class="c-tut__close" aria-label="Fechar" title="Fechar" data-action="closeTutorial">${icon('x', 16)}</button>
       </div>
       <div class="c-tut__stage" style="--tut-delay:${delay}ms;${cursorVars(at)}" aria-hidden="true">
         ${t.html()}

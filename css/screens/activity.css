@@ -11,10 +11,10 @@
   --act-pad-x: 8px;
   /* Coluna central padrão de todas as mecânicas (25/11/2026; era 792): a barra de desempenho e o rodapé acompanham. */
   --act-col: 720px;
-  --act-hud-top: 52px;
+  --act-hud-top: calc(var(--topbar-height) + 8px); /* 8 abaixo da app bar (0 quando ela sobe) */
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--topbar-height));
   background-color: var(--color-background-default);
   color: var(--color-text-default);
   font-family: var(--font-sans);
@@ -109,34 +109,7 @@
 .c-act-sidetoggle svg { transition: transform 0.3s ease-in-out; }
 .is-collapsed .c-act-sidetoggle svg { transform: rotate(180deg); }
 
-/* ==================== Cabeçalho mobile (abaixo de 768) ==================== */
-.c-act-mhead {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 44px;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--color-border-default);
-  background-color: var(--color-background-default);
-}
-
-.c-act-mhead__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  color: var(--color-surface-system-emphasis);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 700;
-}
-
-@media (min-width: 768px) {
-  .c-act-mhead { display: none; }
-}
+/* Cabeçalho mobile próprio (Voltar, logo, avatar): saiu em 08/12/2026; no mobile fica a app bar do produto (css/shell.css). */
 
 /* ==================== Menu de atividades ==================== */
 .c-act-trail {
@@ -797,6 +770,10 @@
 .c-act-chip-drag.is-shake { animation: act-shake 0.4s ease-in-out; }
 .c-act-chip-drag.is-dragging { opacity: 0.3; }
 .c-act-chip-drag[data-fixed] { cursor: default; }
+/* Ficha compacta (No lugar, 07/12/2026): caption 12/16 em bold e 32px de altura (a de um botão "mobile"), com o padding
+   vertical de 4px. O fantasma do arrasto copia a classe e sai do mesmo tamanho. */
+.c-act-chip-drag--sm { min-height: 32px; padding: 4px 12px 4px 8px; font-size: 12px; line-height: 16px; font-weight: 700; }
+.c-act-chip-drag--sm .c-act-chip-drag__num { width: 20px; height: 20px; } /* número do Ordenadinho: 20 para a ficha caber nos 32px */
 .c-act-chip-drag--code > span:last-child { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
 .c-act-chip-drag__num {
@@ -998,7 +975,9 @@
   gap: 4px;
   justify-self: start;
   width: 100%;
-  max-width: 440px;
+  /* 07/12/2026: a grade é quadrada; --ws-fit (fitGrid, js/screens/activity/word-search.js) é a altura livre entre o topo dela e o
+     rodapé fixo, para a última fileira de letras nunca ficar escondida atrás dele. */
+  max-width: min(440px, var(--ws-fit, 440px));
   touch-action: none;
   user-select: none;
 }
@@ -1012,6 +991,10 @@
   align-items: center;
   justify-content: center;
   aspect-ratio: 1;
+  /* A célula fica quadrada mesmo menor que a linha do texto (subtitle 16/24): sem isso a altura não desce de ~26px e a grade
+     encaixada na altura da tela (--ws-fit) passaria do rodapé. A letra, de 16px, cabe inteira. */
+  min-height: 0;
+  overflow: hidden;
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
   background-color: var(--color-surface-elevated);
@@ -1327,21 +1310,30 @@
   justify-content: center;
   width: 18px;
   height: 28px;
-  border-bottom: 3px solid var(--color-text-tertiary);
   color: var(--color-text-brand-strong);
   font-size: 18px;
   line-height: 24px;
   font-weight: 800;
 }
 
-.c-act-mix__blank.is-filled { border-bottom-color: var(--color-action); }
-.c-act-mix__blanks.is-ok .c-act-mix__blank { border-bottom-color: var(--color-icon-success); color: var(--color-text-success); }
-.c-act-mix__blanks.is-bad .c-act-mix__blank { border-bottom-color: var(--color-icon-error); color: var(--color-text-error); }
+/* 07/12/2026: cada letra que falta é uma bolinha cinza (antes, um traço); preenchida, mostra a letra. */
+.c-act-mix__blank { align-items: center; }
+.c-act-mix__blank:not(.is-filled)::before { content: ''; width: 8px; height: 8px; border-radius: 999px; background-color: var(--color-icon-tertiary); }
+.c-act-mix__blank:not(.is-filled) > span { display: none; }
+.c-act-mix__blanks.is-ok .c-act-mix__blank { color: var(--color-text-success); }
+/* 07/12/2026: feedback final igual ao do Emparedado: ao soltar, as letras saltam para a lacuna uma a uma (act-slot-pop) e, com a
+   palavra certa, fazem a onda (act-wave) logo depois. */
+.c-act-mix__blank > span { display: inline-block; }
+.c-act-mix__blank.is-fresh > span { animation: act-slot-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--i) * 0.04s) backwards; }
+.c-act-mix__blanks.is-ok .c-act-mix__blank.is-fresh > span {
+  animation: act-slot-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--i) * 0.04s) backwards, act-wave 0.5s ease-in-out calc(0.6s + var(--i) * 0.04s);
+}
+.c-act-mix__blanks.is-bad .c-act-mix__blank { color: var(--color-text-error); }
 
 .c-act-mix__board {
   position: relative;
   width: 100%;
-  max-width: 440px;
+  max-width: 380px; /* 07/12/2026: 440 → 380 com o círculo em 88% da célula: o mesmo tamanho de letra, com uns 8px entre elas */
   aspect-ratio: calc(var(--cols) / var(--rows));
   margin: 0 auto;
   touch-action: none;
@@ -1368,7 +1360,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 76%;
+  width: 88%;
   aspect-ratio: 1;
   border: 2px solid var(--color-border-default);
   border-bottom-width: 4px;
@@ -1472,8 +1464,25 @@
 .c-act-bank__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; }
 .c-act-bank__head b { color: var(--color-text-primary); }
 .c-act-bank__head span { color: var(--color-text-secondary); font-weight: 600; }
-.c-act-bank__chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; }
+.c-act-bank__chips { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; min-height: 44px; }
 .c-act-bank__done { display: flex; align-items: center; gap: 4px; margin: auto; color: var(--color-text-success); font-size: 14px; line-height: 20px; font-weight: 600; }
+
+/* 07/12/2026: cada quadro sem o card em volta (sem borda, fundo e sombra): a faixa "Ajuda"/"Prejudica" em 16:9 ocupa a largura
+   toda, sem a contagem, e logo abaixo a área de soltar, tracejada, também na largura toda. A opção que sai das opções deixa
+   no lugar um espaço cinza do mesmo tamanho (.c-act-chip-drag--slot). */
+.c-act-zone { padding: 0; border: 0; border-radius: 0; background-color: transparent; box-shadow: none; }
+.c-act-zone__banner { position: relative; height: auto; aspect-ratio: 16 / 9; border-radius: var(--radius-2xl); } /* relative: botão de expandir no canto */
+.c-act-zone__drop { border-radius: var(--radius-2xl); }
+/* 07/12/2026: os quadros (faixa + área de soltar) juntos 32px mais estreitos que a largura, centralizados, com o vão padrão
+   de 16px entre eles (antes cada um encolhia dentro da sua coluna e o vão entre os dois ficava com 48px). */
+.c-act-place .c-act-place__zones { width: calc(100% - 32px); margin-inline: auto; }
+/* "Solte aqui" sem o ícone, no tamanho do texto de informação da mecânica (12/16 500), em cinza e no centro da área. */
+.c-act-place .c-act-zone__drop:has(> .c-act-zone__empty) { align-content: center; justify-content: center; }
+.c-act-place .c-act-zone__empty { margin: 0; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; font-weight: 500; } /* o tracejado continua o de antes (2px dashed, cor da borda padrão) */
+.c-act-chip-drag--slot { border-color: transparent; background-color: var(--color-background-muted); color: transparent; cursor: default; pointer-events: none; }
+/* A opção vira o espaço cinza já no começo do arrasto (antes ficava apagada, com 30% de opacidade, até soltar). */
+.c-act-place .c-act-bank .c-act-chip-drag.is-dragging { opacity: 1; transition: none; border-color: transparent; background-color: var(--color-background-muted); color: transparent; box-shadow: none; }
+.c-act-place .c-act-bank .c-act-chip-drag.is-dragging svg { visibility: hidden; }
 
 /* ==================== Ordenadinho ==================== */
 .c-act-ord__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
@@ -1563,7 +1572,12 @@
 .c-act-puz__piece.is-selected { box-shadow: inset 0 0 0 3px var(--color-action); transform: scale(0.97); }
 .c-act-puz__piece.is-over { box-shadow: inset 0 0 0 3px var(--color-action), 0 0 0 3px color-mix(in srgb, var(--color-action) 25%, transparent); transform: scale(0.96); }
 .c-act-puz__piece.is-locked.is-over { box-shadow: inset 0 0 0 3px var(--color-icon-error); transform: none; }
-.c-act-puz__piece.is-dragging { opacity: 0.35; }
+/* 07/12/2026: a peça que sai deixa no lugar um espaço cinza claro do mesmo tamanho (antes ficava apagada, com 35% de opacidade). */
+.c-act-puz__piece.is-dragging { opacity: 1; background-image: none !important; background-color: var(--color-background-muted); box-shadow: none; transform: none; }
+.c-act-puz__piece.is-dragging .c-act-badge { display: none; }
+/* A cópia que segue o ponteiro herda .c-act-puz__piece (position: relative, que vem depois de .c-act-ghost): sem isto ela não
+   flutuava sob o dedo e o arrasto parecia não funcionar (07/12/2026). */
+.c-act-ghost.c-act-ghost--piece { position: fixed; }
 .c-act-puz__piece.is-snap { animation: act-snap 0.35s ease-out; }
 
 .c-act-puz__peek {
@@ -1582,25 +1596,115 @@
 [data-peek] { touch-action: none; user-select: none; }
 
 /* ==================== 7 erros ==================== */
+/* 07/12/2026: as imagens ficam soltas no card (sem a moldura cinza nem os rótulos "Original"/"Encontre as diferenças"),
+   ocupando a largura toda. */
 .c-act-spot__board {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  padding: 8px;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-2xl);
-  background-color: var(--color-background-subtle);
-  transition: border-color 0.3s;
+  border-radius: var(--radius-lg);
 }
 
 @media (min-width: 900px) {
   .c-act-spot__board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.c-act-spot__board.is-done { border-color: var(--color-icon-success); }
+.c-act-spot__board.is-done .c-act-spot__pic { border-color: var(--color-icon-success); }
 .c-act-spot__board.is-glow { animation: act-glow 1s ease-out; }
-.c-act-spot__side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.c-act-spot__label { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 700; }
+.c-act-spot__side { display: flex; flex-direction: column; min-width: 0; }
+
+/* Retorno de cada toque abaixo das imagens; o espaço fica reservado mesmo vazio, para nada se mover. */
+.c-act-spot__msg.c-act-msg { display: flex; min-height: 40px; margin-top: 16px; }
+
+/* Imagens ampliadas (07/12/2026): as duas grandes sobre o scrim (como o visualizador de imagem), lado a lado quando a tela é
+   larga e uma sobre a outra quando é alta; o jogo continua nelas. Abaixo, o aviso numa pílula branca. */
+.c-act-spot-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px 64px;
+}
+
+.c-act-spot-zoom__scrim {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--color-surface-dark) 88%, transparent);
+  cursor: pointer;
+}
+
+.c-act-spot-zoom__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 1366px);
+}
+
+.c-act-spot-zoom__pics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  /* Cabe na altura: cada imagem tem 519/292; a pílula e os vãos levam 72px. */
+  width: min(100%, calc((100dvh - 32px - 72px) * 519 / 292 * 2 + 16px));
+}
+
+@media (orientation: portrait) {
+  .c-act-spot-zoom__pics {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, calc((100dvh - 32px - 72px - 16px) / 2 * 519 / 292));
+  }
+}
+
+.c-act-spot-zoom .c-act-spot__pic { border-color: transparent; border-radius: var(--radius-2xl); box-shadow: var(--shadow-2xl); }
+
+.c-act-spot-zoom__close {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-text-on-color) 16%, transparent);
+  color: var(--color-text-on-color);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.c-act-spot-zoom__close:hover { background-color: color-mix(in srgb, var(--color-text-on-color) 28%, transparent); }
+.c-act-spot-zoom__close:focus-visible { outline-color: var(--color-text-on-color); }
+
+.c-act-spot-zoom__note {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background-color: var(--color-surface-stage);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 767px) {
+  .c-act-spot-zoom { padding: 64px 16px 16px; }
+  .c-act-spot-zoom__close { top: auto; right: 0; bottom: calc(100% + 8px); left: auto; }
+  .c-act-spot-zoom__note { font-size: 12px; line-height: 16px; }
+}
+
+.c-act-spot-zoom.is-in .c-act-spot-zoom__scrim { animation: c-imgview-fade 200ms ease-out; }
+.c-act-spot-zoom.is-in .c-act-spot-zoom__body { animation: c-imgview-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-act-spot-zoom.is-in .c-act-spot-zoom__scrim,
+  .c-act-spot-zoom.is-in .c-act-spot-zoom__body { animation: none; }
+}
 
 .c-act-spot__pic {
   position: relative;
@@ -1640,51 +1744,39 @@
 }
 
 /* ==================== This or that ==================== */
+/* 08/12/2026: sem o card cinza em volta do quadro e do texto, e sem o círculo "ou" entre as alternativas. O contorno de
+   estado (selecionada, correta, incorreta) fica no próprio quadro (--edge). */
 .c-act-tt__cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
-.c-act-tt__or { display: none; }
 
 @media (min-width: 760px) {
-  .c-act-tt__cards { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-
-  .c-act-tt__or {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    align-self: center;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--color-border-default);
-    border-radius: 999px;
-    background-color: var(--color-background-subtle);
-    color: var(--color-text-brand-strong);
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 800;
-  }
+  .c-act-tt__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 }
 
 .c-act-tt__card {
   --ink: var(--color-surface-system-muted);
   --banner: var(--color-background-subtle);
   --stripe: color-mix(in srgb, var(--color-action) 6%, transparent);
+  --edge: var(--color-border-default);
+  --halo: transparent;
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  padding: 8px;
-  border: 2px solid var(--color-border-default);
-  border-radius: var(--radius-2xl);
-  background-color: var(--color-surface-elevated);
+  padding: 0;
+  border: 0;
+  background-color: transparent;
   text-align: left;
-  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.3s;
+  transition: transform 0.2s, opacity 0.3s;
 }
 
-.c-act-tt__card.is-idle:hover { border-color: var(--color-surface-system-muted); }
-.c-act-tt__card.is-sel { --ink: var(--color-action); --banner: var(--color-surface-system-light); --stripe: color-mix(in srgb, var(--color-action) 10%, transparent); border-color: var(--color-action); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-action) 15%, transparent), var(--shadow-md); transform: translateY(-3px); }
-.c-act-tt__card.is-right { --ink: var(--color-text-success); --banner: var(--color-icon-success); --stripe: color-mix(in srgb, var(--color-text-on-color) 14%, transparent); border-color: var(--color-icon-success); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-icon-success) 18%, transparent); cursor: default; }
-.c-act-tt__card.is-wrong, .c-act-tt__card.is-off { --ink: var(--color-text-error); --banner: var(--color-icon-error); --stripe: color-mix(in srgb, var(--color-text-on-color) 14%, transparent); cursor: default; }
-.c-act-tt__card.is-wrong { border-color: var(--color-icon-error); }
-.c-act-tt__card.is-off { opacity: 0.55; }
+.c-act-tt__card.is-idle:hover { --edge: var(--color-surface-system-muted); }
+.c-act-tt__card.is-sel { --ink: var(--color-action); --banner: var(--color-surface-system-light); --stripe: color-mix(in srgb, var(--color-action) 10%, transparent); --edge: var(--color-action); --halo: color-mix(in srgb, var(--color-action) 15%, transparent); transform: translateY(-3px); }
+/* Resultado (08/12/2026): o quadro (imagem ou texto) não muda; o acerto e o erro aparecem só em volta dele (contorno e halo). */
+.c-act-tt__card.is-right { --ink: var(--color-icon-success); --edge: var(--color-icon-success); --halo: color-mix(in srgb, var(--color-icon-success) 20%, transparent); cursor: default; }
+.c-act-tt__card.is-wrong { --ink: var(--color-icon-error); --edge: var(--color-icon-error); --halo: color-mix(in srgb, var(--color-icon-error) 20%, transparent); cursor: default; }
+.c-act-tt__card.is-off { cursor: default; }
+.c-act-tt__card:focus-visible { outline: none; }
+.c-act-tt__card:focus-visible .c-act-tt__banner { outline: 2px solid var(--color-surface-system-default); outline-offset: 2px; }
 .c-act-tt__card.is-right.is-anim { animation: act-pop 0.4s ease-out; }
 .c-act-tt__card.is-wrong.is-anim { animation: act-shake 0.4s ease-in-out; }
 .c-act-tt__card.is-anim .c-act-tt__ring { animation: act-badge 0.35s ease-out; }
@@ -1695,12 +1787,14 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 16 / 6;
+  aspect-ratio: 16 / 9; /* 08/12/2026: 16:9 nas duas versões (imagem e só texto) */
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border: 2px solid var(--edge);
+  border-radius: var(--radius-2xl);
   background-color: var(--banner);
   background-image: repeating-linear-gradient(135deg, var(--stripe) 0 16px, transparent 16px 52px);
-  transition: background-color 0.35s;
+  box-shadow: 0 0 0 4px var(--halo);
+  transition: background-color 0.35s, border-color 0.2s, box-shadow 0.2s;
 }
 
 .c-act-tt__key {
@@ -1734,11 +1828,14 @@
   transition: border-color 0.35s;
 }
 
+/* Foto da alternativa (08/12/2026): cobre o quadro inteiro, atrás da etiqueta da tecla e do selo. */
+.c-act-tt__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.c-act-tt__key, .c-act-tt__badge { z-index: 1; }
+
 .c-act-tt__ring svg { width: 58%; height: 58%; }
 .c-act-tt__ring svg * { stroke-width: 2.5; }
 
 @media (min-width: 760px) {
-  .c-act-tt__banner { aspect-ratio: 16 / 8; }
   .c-act-tt__ring { width: clamp(72px, 11vw, 150px); border-width: clamp(8px, 1.2vw, 14px); font-size: clamp(28px, 4vw, 52px); }
 }
 
@@ -1761,7 +1858,34 @@
 
 .c-act-tt__tag--ok { background-color: var(--color-background-success); color: var(--color-text-success); }
 .c-act-tt__tag--bad { background-color: var(--color-background-error); color: var(--color-text-error); }
-.c-act-tt__fb { display: flex; align-items: center; min-height: 36px; }
+/* Card sem selo no resultado: guarda a altura do selo, para os dois quadros da linha ficarem do mesmo tamanho. */
+.c-act-tt__tag--ghost { visibility: hidden; }
+
+/* Só texto (08/12/2026): o quadro 16:9 traz o texto da alternativa (até 100 caracteres) no lugar da imagem, centralizado.
+   No resultado o quadro não muda: contorno e halo em volta, com um selo ✓/✗ no canto. */
+.c-act-tt--text .c-act-tt__banner { padding: 40px 24px 24px; }
+.c-act-tt__say { color: var(--color-text-primary); font-size: 18px; line-height: 28px; font-weight: 700; text-align: center; text-wrap: pretty; transition: color 0.35s; }
+
+.c-act-tt__badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-background-default) 90%, transparent);
+  color: var(--ink);
+}
+
+.c-act-tt__card.is-anim .c-act-tt__badge { animation: act-badge 0.35s ease-out; }
+
+@media (max-width: 759px) {
+  .c-act-tt--text .c-act-tt__banner { padding: 40px 16px 16px; }
+  .c-act-tt__say { font-size: 16px; line-height: 24px; }
+}
 
 /* ==================== Enquetes ==================== */
 .c-act-poll__opts { display: flex; flex-direction: column; gap: 8px; }
@@ -1879,14 +2003,15 @@
   .c-act-mos__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; max-width: 722px; }
 }
 
+/* 08/12/2026: sem a área cinza em volta (respiro, fundo e contorno): o card é a própria face. Os estados (selecionado, certo,
+   errado, faltou) continuam como contorno e halo em volta. */
 .c-act-mos__card {
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-  padding: 4px;
+  padding: 0;
   border-radius: var(--radius-xl);
-  background-color: var(--color-surface-elevated);
-  box-shadow: 0 0 0 2px var(--color-border-default);
+  background-color: transparent;
   transition: box-shadow 0.2s, transform 0.2s, opacity 0.3s;
 }
 
@@ -1895,7 +2020,7 @@
 .c-act-mos__card.is-ok { box-shadow: 0 0 0 3px var(--color-icon-success), 0 0 0 7px color-mix(in srgb, var(--color-icon-success) 18%, transparent); }
 .c-act-mos__card.is-bad { box-shadow: 0 0 0 3px var(--color-icon-error), 0 0 0 7px color-mix(in srgb, var(--color-icon-error) 15%, transparent); }
 .c-act-mos__card.is-miss { box-shadow: 0 0 0 3px var(--color-icon-warning), 0 0 0 7px color-mix(in srgb, var(--color-icon-warning) 22%, transparent); }
-.c-act-mos__card.is-off { box-shadow: 0 0 0 2px var(--color-border-default); opacity: 0.45; }
+.c-act-mos__card.is-off { opacity: 0.45; }
 .c-act-mos__card:is(.is-ok, .is-bad, .is-miss, .is-off) { cursor: default; }
 .c-act-mos__card.is-ok.is-anim { animation: act-pop 0.35s ease-out; }
 .c-act-mos__card.is-bad.is-anim { animation: act-shake 0.4s ease-in-out; }
@@ -1910,7 +2035,7 @@
   width: 100%;
   height: 100%;
   padding: 8px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background-color: var(--color-surface-system-emphasis);
   box-shadow: inset 0 0 0 3px var(--color-surface-system-emphasis), inset 0 0 0 5px color-mix(in srgb, var(--color-text-on-color) 90%, transparent);
   color: var(--color-text-on-color);
@@ -1923,6 +2048,20 @@
 }
 
 .c-act-mos__face svg { color: var(--color-surface-system-soft); }
+
+/* Card de imagem e texto (08/12/2026): a foto cobre o card; o texto fica embaixo, sobre um degradê escuro. */
+.c-act-mos__face--img { position: relative; justify-content: flex-end; padding: 0; overflow: hidden; background-color: var(--color-background-subtle); box-shadow: none; letter-spacing: 0; }
+.c-act-mos__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.c-act-mos__label {
+  position: relative;
+  width: 100%;
+  padding: 24px 8px 8px;
+  background-image: linear-gradient(to top, color-mix(in srgb, var(--color-surface-dark) 80%, transparent), transparent);
+  color: var(--color-text-on-color);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+}
 
 /* ==================== Avaliação final ==================== */
 .c-act-exam {
@@ -2103,9 +2242,6 @@
 
 /* ==================== Skeleton ==================== */
 .c-act--loading .c-bone { background-color: var(--color-background-muted); }
-.c-act-mhead--bone .c-bone { width: 64px; height: 16px; }
-.c-act-mhead--bone .c-bone:nth-child(2) { width: 84px; height: 28px; }
-.c-act-mhead--bone .c-bone--pill { width: 28px; height: 28px; }
 .c-act-trail--bone { gap: 16px; padding-bottom: 16px; }
 .c-act-bone-cover { height: 180px; border-radius: 0; }
 .c-act--side .c-act-bone-cover { height: 232px; }
@@ -2444,7 +2580,8 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 .c-act-intro__p { color: var(--color-text-default); font-size: 16px; line-height: 28px; text-wrap: pretty; }
 
 /* X = buttonIcon large com contorno do design system, no canto superior direito (só a partir de 768; abaixo há o "Voltar"). */
-.c-act-intro__close { display: none; position: absolute; top: 24px; right: 16px; z-index: 2; box-shadow: var(--shadow-sm); }
+/* Também no mobile desde 08/12/2026 (é a saída da apresentação, já que a tela não tem mais o Voltar próprio). */
+.c-act-intro__close { display: inline-flex; position: absolute; top: 24px; right: 16px; z-index: 2; box-shadow: var(--shadow-sm); }
 
 @media (min-width: 768px) {
   .c-act-intro__title { font-size: 30px; line-height: 40px; }
@@ -3034,11 +3171,15 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 
 .c-act-figure__img { max-height: min(320px, 36vh); }
 
+/* 08/12/2026: a partir de 600px, as cartas do Mosaico têm o mesmo tamanho das da Memória (4 colunas, gap 16, a mesma largura
+   máxima da grade, ligada à altura da tela). */
 @media (min-width: 600px) {
-  .c-act-mos__grid { gap: 12px; max-width: 520px; }
+  .c-act-mos__grid { gap: 16px; max-width: min(100%, calc((100vh - 264px) * 4 / 3)); }
 }
 
-.c-act-puz__board { max-width: 560px; margin-inline: auto; }
+/* 07/12/2026: sem a área cinza em volta (borda, fundo e respiro) e sem o limite de 560px: as peças ocupam a largura da coluna. */
+.c-act-puz__board { max-width: none; margin-inline: auto; padding: 0; border: 0; background-color: transparent; }
+.c-act-puz__peek { inset: 0; }
 
 .c-act-option { gap: 12px; padding: 12px 16px; }
 .c-act-option__text { font-size: 14px; line-height: 20px; }
@@ -3830,8 +3971,35 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
    (30/11/2026): só as opções, soltas na tela. A área continua recebendo o que é arrastado de volta (contorno da ação no
    arrasto). */
 .c-act-bank { padding: 0; background-color: transparent; }
-.c-act-bank.is-over { padding: 8px; border-color: var(--color-action); }
+.c-act-bank.is-over { padding: 0; border-color: transparent; } /* 07/12/2026: arrastar de volta para as opções não desenha contorno nem empurra as opções (antes ganhava 8px de padding) */
 .c-act-ord__bank { padding-top: 0; border-top: 0; }
+
+/* Ordenadinho (07/12/2026): a imagem de apoio é a do Quiz com apoio (no cabeçalho, antes da pergunta) e o resto é uma coluna
+   só, centralizada na largura da imagem (80%): a linha da resposta (fichas sobre linhas horizontais, uma por fileira de 48px,
+   como um caderno) e, embaixo, as opções centralizadas. Opções compactas, espaço cinza no lugar de quem saiu (já no começo do
+   arrasto) e nenhum contorno ou deslocamento ao arrastar de volta para as opções. */
+.c-act-ord__layout { display: block; }
+/* 07/12/2026: mais perto da pergunta (8px em vez dos 20 do card) e das opções (16 em vez de 32). */
+.c-act-ord__panel { display: flex; flex-direction: column; gap: 16px; width: 80%; margin: -12px auto 0; padding: 0; border: 0; border-radius: 0; background-color: transparent; }
+.c-act-ord__answer {
+  row-gap: 16px;
+  min-height: calc(var(--ord-rows, 1) * 48px); /* só as fileiras necessárias para todas as opções (order.js, fitRows) */
+  padding: 8px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 47px, var(--color-border-default) 47px 48px);
+}
+/* Sem imagem de apoio (Ordenadinho sem imagem, ou o tweak apoio=0): a resposta desce para 32px da pergunta, e as opções
+   descem junto. Com a imagem, 8px. */
+.c-act-ord--solo .c-act-ord__panel { margin-top: calc(var(--ord-solo-gap, 32px) - 20px); } /* 20 = gap do card; --ord-solo-gap em order.js (centerSolo) */
+/* Sem linha acima da resposta nem entre a imagem e a pergunta: só a linha embaixo de cada fileira. */
+.c-act-ord .c-act-quiz__support { padding-bottom: 0; border-bottom: 0; }
+.c-act-ord__answer.is-over { background: repeating-linear-gradient(to bottom, transparent 0 47px, var(--color-action) 47px 48px); }
+/* Vazia: o texto fica centralizado na primeira fileira (32px, a altura de uma ficha), sem cruzar a linha. */
+.c-act-ord__answer:has(> .c-act-zone__empty) { justify-content: center; }
+.c-act-ord .c-act-zone__empty { margin: 0; padding: 8px 0; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-act-ord__chips { justify-content: center; align-items: flex-start; padding: 0; border: 0; } /* flex-start: a ficha fica com 32px (antes esticava até os 44 da altura mínima) */
+.c-act-ord__bank .c-act-chip-drag.is-dragging { opacity: 1; transition: none; border-color: transparent; background-color: var(--color-background-muted); color: transparent; box-shadow: none; }
 
 /* ==================== Avaliação na escala das mecânicas (01/12/2026) ====================
    Apresentação, resultado e gabarito da Avaliação seguem os textos das demais atividades (coluna de 720): título 18/28 700,
@@ -3852,3 +4020,178 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 .c-act .c-act-result__gauge { width: 240px; }
 .c-act .c-act-result__icon svg { width: 56px; height: 56px; }
 .c-act .c-act-review__item > div > b { font-size: 14px; line-height: 20px; }
+
+/* ---------- 21. PDF (08/12/2026) ----------
+   O visualizador é o do navegador (iframe com o PDF); aqui só a moldura, a altura e os links embaixo. */
+.c-act-pdf__viewer {
+  overflow: hidden;
+  height: max(400px, calc(100dvh - 254px)); /* sem título e pílula (08/12/2026): vai até 24px acima do rodapé */
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-background-subtle);
+}
+@media (max-width: 599px) {
+  /* Celular (08/12/2026): o visualizador vai de uma borda à outra da tela, sem moldura. */
+  .c-act-pdf__viewer {
+    width: 100vw;
+    height: max(400px, calc(100dvh - 248px));
+    margin-inline: calc(50% - 50vw);
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* ---------- 22 a 27. Mecânicas externas (embed, 08/12/2026) ----------
+   O iframe ocupa a largura da coluna (o limite do layout). Vídeo e apresentação em 16:9; áudio com a altura do player
+   (SoundCloud 300, Spotify 232, no style). Fundo cinza claro enquanto o conteúdo carrega. */
+.c-act-embed__frame {
+  overflow: hidden;
+  width: 100%;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-background-subtle);
+}
+.c-act-embed__frame--video,
+.c-act-embed__frame--deck { aspect-ratio: 16 / 9; }
+.c-act-embed__frame--spotify { border-radius: 12px; } /* o mesmo raio do cartão do Spotify, que vem desenhado dentro do iframe */
+.c-act-embed__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (max-width: 599px) {
+  .c-act-embed__frame { border-radius: var(--radius-lg); }
+}
+
+/* Mobile e tablet (08/12/2026): a barra de progresso na primeira linha, entre o botão de atividades e o som (com o X); as
+   pílulas (tempo, vidas, pontos) na linha de baixo, à direita. */
+.c-act-hudrow--row > .c-act-hud__track { order: 1; flex: 1 1 0; min-width: 0; padding-inline: 4px; }
+.c-act-hudrow--row .c-act-hud__close--row { order: 2; }
+.c-act-hudrow--row .c-act-hud { order: 3; flex: 1 1 100%; justify-content: flex-end; }
+/* O conteúdo da mecânica começa depois do fade de 24px abaixo da barra (antes ficava a 8px e entrava no branco). */
+.c-act-hudrow { margin-bottom: 16px; } /* desktop, tablet e mobile */
+/* A barra inteira (botões, progresso e pílulas) tem o fundo do palco: o conteúdo da mecânica passa por trás dela ao rolar, sem
+   aparecer entre os botões (08/12/2026). */
+.c-act-hudrow--row { background-color: var(--color-surface-stage); }
+
+/* Mobile (08/12/2026): as imagens das mecânicas (Slideshow, Quiz com apoio, Ordenadinho) ocupam a largura toda da coluna de
+   texto, em 16:9; os 80% centralizados ficam do tablet para cima. */
+@media (max-width: 599px) {
+  .c-act-figure__media { width: 100%; }
+}
+
+/* Apresentação das mecânicas (08/12/2026): a tipografia do card "Descrição" da página Curso (.c-cd-card__title e
+   .c-cd-card__text, css/screens/course-detail.css). Título 700 e texto em text-primary; 12/18 até 1178px e 14/20 a partir
+   de 1179, com 18/20 de respiro entre os parágrafos. */
+.c-act-intro__title,
+.c-act--type-c .c-act-intro__title { color: var(--color-text-primary); font-size: 12px; line-height: 18px; font-weight: 700; letter-spacing: 0; }
+.c-act-intro__p,
+.c-act--type-c .c-act-intro__p { color: var(--color-text-primary); font-size: 12px; line-height: 18px; }
+.c-act-intro__p + .c-act-intro__p { margin-top: 10px; } /* 8 (gap) + 10 = 18 entre parágrafos */
+
+@media (min-width: 768px) {
+  .c-act-intro__title,
+  .c-act--type-c .c-act-intro__title { font-size: 12px; line-height: 18px; }
+}
+
+@media (min-width: 1179px) {
+  .c-act-intro__title,
+  .c-act--type-c .c-act-intro__title,
+  .c-act-intro__p,
+  .c-act--type-c .c-act-intro__p { font-size: 14px; line-height: 20px; }
+  .c-act-intro__p + .c-act-intro__p { margin-top: 12px; } /* 8 + 12 = 20 */
+}
+
+/* Slideshow e Quiz com apoio (08/12/2026): os textos de leitura com a tipografia do card "Descrição" da página Curso, como a
+   apresentação das mecânicas: título 700 e parágrafos em text-primary, 12/18 até 1178px e 14/20 a partir de 1179, com
+   18/20 entre os parágrafos. Vale nas três tipografias (tweak). */
+.c-act-slide__title,
+.c-act--type-b .c-act-slide__title,
+.c-act-quiz__support .c-act-slide__title { color: var(--color-text-primary); font-size: 12px; line-height: 18px; font-weight: 700; letter-spacing: 0; }
+.c-act-read__p,
+.c-act--type-b .c-act-read__p,
+.c-act--type-c .c-act-read__p { color: var(--color-text-primary); font-size: 12px; line-height: 18px; }
+.c-act-read__p + .c-act-read__p { margin-top: 10px; } /* 8 (gap) + 10 = 18 */
+
+@media (min-width: 1179px) {
+  .c-act-slide__title,
+  .c-act--type-b .c-act-slide__title,
+  .c-act-quiz__support .c-act-slide__title,
+  .c-act-read__p,
+  .c-act--type-b .c-act-read__p,
+  .c-act--type-c .c-act-read__p { font-size: 14px; line-height: 20px; }
+  .c-act-read__p + .c-act-read__p { margin-top: 12px; } /* 8 + 12 = 20 */
+}
+
+/* Título das mecânicas (a pergunta ou o desafio, head.js; 08/12/2026): a mesma tipografia do card "Descrição" da página
+   Curso, como a apresentação e os textos de leitura: 700 em text-primary, 12/18 até 1178px e 14/20 a partir de 1179. Fica
+   de fora a frase com lacunas do Misturadinho (.c-act-mix__sentence), que precisa da altura de linha das lacunas. */
+.c-act-card__title:not(.c-act-mix__sentence),
+.c-act--type-b .c-act-card__title:not(.c-act-mix__sentence) { color: var(--color-text-primary); font-size: 12px; line-height: 18px; font-weight: 700; }
+
+@media (min-width: 1179px) {
+  .c-act-card__title:not(.c-act-mix__sentence),
+  .c-act--type-b .c-act-card__title:not(.c-act-mix__sentence) { font-size: 14px; line-height: 20px; }
+}
+
+/* ==================== Textos das mecânicas na escala do card "Descrição" (08/12/2026) ====================
+   Os textos de leitura e de resposta de todas as mecânicas: 12/18 até 1178px e 14/20 a partir de 1179 (o peso de cada um
+   continua o dele). Nenhum texto abaixo de 12px (Memória e Mosaico chegavam a 9,7 e 10,5; o código inline a 10,5).
+   Ficam fora as peças de jogo (teclado do Emparedado, letras do Caça-palavras e do Misturadinho, lacunas) e o campo da
+   Enquete aberta, que fica em 16px no celular para o iPhone não dar zoom ao tocar. */
+.c-act .c-act-option__text,
+.c-act .c-act-option__letter,
+.c-act .c-act-poll__text,
+.c-act .c-act-poll__letter,
+.c-act .c-act-poll__pct,
+.c-act .c-act-tt__text,
+.c-act .c-act-tt__say,
+.c-act .c-act-zone__banner,
+.c-act .c-act-zone__banner span,
+.c-act .c-act-ws__word,
+.c-act .c-act-open__sent-head b,
+.c-act .c-act-open__answer,
+.c-act .c-act-exam__title h2,
+.c-act .c-act-exam__sub,
+.c-act .c-act-exam__text,
+.c-act .c-act-result__text,
+.c-act .c-act-review__head p { font-size: 12px; line-height: 18px; }
+
+.c-act :is(.c-act-mem__art, .c-act-mos__face),
+.c-act--type-c :is(.c-act-mem__art, .c-act-mos__face) { font-size: 12px; line-height: 16px; }
+.c-act .c-act-code { font-size: 12px; }
+
+@media (min-width: 1179px) {
+  .c-act .c-act-option__text,
+  .c-act .c-act-option__letter,
+  .c-act .c-act-poll__text,
+  .c-act .c-act-poll__letter,
+  .c-act .c-act-poll__pct,
+  .c-act .c-act-tt__text,
+  .c-act .c-act-tt__say,
+  .c-act .c-act-zone__banner,
+  .c-act .c-act-zone__banner span,
+  .c-act .c-act-ws__word,
+  .c-act .c-act-open__sent-head b,
+  .c-act .c-act-open__answer,
+  .c-act .c-act-exam__title h2,
+  .c-act .c-act-exam__sub,
+  .c-act .c-act-exam__text,
+  .c-act .c-act-result__text,
+  .c-act .c-act-review__head p { font-size: 14px; line-height: 20px; }
+  .c-act .c-act-code { font-size: 14px; }
+}
+
+/* No lugar no celular (08/12/2026): as imagens dos quadros ("Ajuda", "Prejudica") na largura toda da coluna, em 16:9, como as
+   imagens das outras mecânicas; os 32px a menos ficam do tablet para cima. */
+@media (max-width: 599px) {
+  .c-act-place .c-act-place__zones { width: 100%; }
+}
+
+/* Sheet de explicação de lado a lado no celular (08/12/2026; até 767px): o sheet ocupa a largura toda da tela, sem as margens
+   dos lados. Do tablet para cima continua na largura da coluna das mecânicas. */
+@media (max-width: 767px) {
+  .c-panel__box--sheet.c-act-explain-sheet { width: 100%; border-inline: 0; }
+}
+/* Textos do sheet de explicação na mesma escala (08/12/2026): 12/18 até 1178px e 14/20 a partir de 1179. */
+.c-act-explain .c-act-dialog__text,
+.c-act-explain .c-act-dialog__title { font-size: 12px; line-height: 18px; }
+@media (min-width: 1179px) {
+  .c-act-explain .c-act-dialog__text,
+  .c-act-explain .c-act-dialog__title { font-size: 14px; line-height: 20px; }
+}

@@ -6,7 +6,7 @@ import { buttonIcon } from '../components/button.js';
 import { sfx, soundOn, setSound } from '../core/sound.js';
 import { START, EXAM_ID, activityGroups, activityModules } from '../data/activity.js';
 import { statusForState, firstOpen, nextOpen, defaultFooter, statusOf, ORDER, fx } from './activity/flow.js';
-import { groupIds, groupProgress, groupState, isAbandoned, mobileHeader, trail, trailSheet, moreSheet, hud, footer, exitDialog, switchDialog, finalDialog, explainDialog, skeleton } from './activity/parts.js';
+import { groupIds, groupProgress, groupState, isAbandoned, trail, trailSheet, moreSheet, hud, footer, exitDialog, switchDialog, finalDialog, explainDialog, skeleton } from './activity/parts.js';
 import { leavePanel } from '../components/panel.js';
 import quiz, { quizSupportMech } from './activity/quiz.js';
 import { slidesMech, trackScroll } from './activity/reading.js';
@@ -15,12 +15,14 @@ import hangman from './activity/hangman.js';
 import memory from './activity/memory.js';
 import mix from './activity/mix.js';
 import place from './activity/place.js';
-import order from './activity/order.js';
+import order, { orderSoloMech } from './activity/order.js';
 import puzzle from './activity/puzzle.js';
 import spot from './activity/spot.js';
-import thisOrThat from './activity/this-or-that.js';
+import thisOrThat, { thisOrThatTextMech } from './activity/this-or-that.js';
 import { pollMech, openMech } from './activity/poll.js';
-import mosaic from './activity/mosaic.js';
+import mosaic, { mosaicImgMech } from './activity/mosaic.js';
+import pdfMech from './activity/pdf.js';
+import { embedMechs, mountEmbeds } from './activity/embed.js';
 import exam from './activity/exam.js';
 import { hasIntro, introView, introClose, introFooter } from './activity/intro.js';
 import { hasTutorial, tutorialDialog, restartTutorial } from './activity/tutorial.js';
@@ -41,7 +43,7 @@ import { hasTutorial, tutorialDialog, restartTutorial } from './activity/tutoria
 
 const SIDE = 1024;
 
-const MECHS = [quiz, quizSupportMech, slidesMech, wordSearch, hangman, memory, mix, place, order, puzzle, spot, thisOrThat, pollMech, openMech, mosaic, exam];
+const MECHS = [quiz, quizSupportMech, slidesMech, wordSearch, hangman, memory, mix, place, order, orderSoloMech, puzzle, spot, thisOrThat, thisOrThatTextMech, pollMech, openMech, mosaic, mosaicImgMech, pdfMech, ...embedMechs, exam];
 const byId = Object.fromEntries(MECHS.map(m => [m.id, m]));
 
 const hashParams = () => new URLSearchParams(location.hash.split('?')[1] ?? '');
@@ -56,8 +58,8 @@ function tweaksFromHash() {
     unlock: p.get('estado') === 'liberado' || p.get('desbloquear') === '1',
     // Atividades (tweak; vale em "Todas liberadas"): nao-feitas (padrão) ou feitas.
     feitas: p.get('atividades') === 'feitas',
-    // Sidebar (tweak): default (encostada na lateral) ou float (solta das bordas).
-    float: p.get('sidebar') === 'float',
+    // Sidebar (tweak): float (padrão, solta das bordas) ou default (encostada na lateral, sidebar=default).
+    float: p.get('sidebar') !== 'default', // Float é o padrão (07/12/2026); sidebar=default volta ao menu encostado
     type: ['b', 'c'].includes(p.get('tipografia')) ? p.get('tipografia') : 'a', // c = LP 4.0 (a B mais os ajustes do Figma)
     card: false, // padrão: conteúdo sem card (o tweak saiu)
     apoio: p.get('apoio') !== '0',
@@ -129,7 +131,10 @@ function view(state, ctx) {
   const base = step ? (state.redoAsk ? redoFooter : state.resume ? resumeFooter : introFooter)
     : state.consult ? consultFooter : mech.footer(state) ?? defaultFooter(state);
   // Ajudas da mecânica (Dica, Recomeçar, Limpar…) no rodapé, ao lado do Continuar.
-  const aux = step || state.consult ? null : mech.aux?.(state);
+  // Ao fim da mecânica (07/12/2026) as ajudas saem: concluída (justDone) ou com o resultado na barra e nenhuma ajuda ainda
+  // utilizável (ex.: Emparedado perdido, com a Dica desligada). Fica só o que leva adiante (Continuar, Ver explicação, Tentar de novo).
+  const auxAll = step || state.consult || state.justDone === mech.id ? null : mech.aux?.(state);
+  const aux = auxAll && base.feedback && auxAll.every(a => a.disabled) ? null : auxAll;
   const f = aux?.length ? { ...base, aux } : base;
   // Explicação aberta só para a resposta da vez: a chave muda na próxima pergunta e o painel fecha sozinho.
   const explain = !!f.feedback?.text && state.explain === explainKey(state, f);
@@ -138,7 +143,6 @@ function view(state, ctx) {
     : '';
   const tw = state.tw;
   return `<div class="${cx('c-act', side && 'c-act--side', side && state.hidden && 'is-collapsed', tw.type !== 'a' && 'c-act--type-b', tw.type === 'c' && 'c-act--type-c', !tw.card && 'c-act--flat', side && tw.float && 'c-act--float', fx(state, 'sideOut') && 'is-side-out', fx(state, 'sideIn') && 'is-side-in', fx(state, 'enter') && 'is-enter', fx(state, 'build') && 'is-build', step && 'c-act--step', state.consult && 'c-act--consult')}" data-reveal="content">
-    ${mobileHeader()}
     ${side ? `<div class="c-act__side">${handle}<div class="c-act__side-clip">${trail(state, { side, pctOf: pctFor(state) })}</div></div>` : ''}
     <div class="c-act__main">
       <div class="c-act__body">
@@ -176,7 +180,6 @@ const explainKey = (state, f) => `${state.view}|${f.feedback?.text ?? ''}`;
 function introScreen(state, side) {
   const tw = state.tw;
   return `<div class="${cx('c-act c-act--intro', side && 'c-act--side', tw.type !== 'a' && 'c-act--type-b', tw.type === 'c' && 'c-act--type-c', 'c-act--flat')}" data-reveal="content">
-    ${mobileHeader()}
     <div class="c-act__main">
       <div class="c-act__body">
         ${introClose()}
@@ -253,9 +256,11 @@ function startAct(ctx) {
   if (!ctx.state.intro || ctx.starting) return;
   if (ctx.state.redoAsk) { actions.redoMech(ctx); return; } // Enter na escolha: refazer
   if (ctx.state.resume) { actions.resumeGroup(ctx); return; } // Enter na escolha: continuar de onde parou
-  // Tutorial animado (tweak): antes de entrar na mecânica, o modal com o passo a passo; "Começar" volta aqui e segue.
-  if (ctx.state.tw.tutorial && !ctx.tutorialOk && hasTutorial(ctx.state.view)) { openTutorial(ctx, ctx.state.view); return; }
-  ctx.tutorialOk = false;
+  // Tutorial animado (tweak; 08/12/2026): a mecânica é carregada normalmente e o modal com o passo a passo abre por cima dela.
+  // "Começar" (ou fechar) só fecha o modal; a mecânica já está ali embaixo.
+  const tutId = ctx.state.tw.tutorial && hasTutorial(ctx.state.view) ? ctx.state.view : null;
+  const tut = tutId ? (restartTutorial(), { tutorial: tutId }) : {};
+  const tutFx = tutId ? { dialog: true } : {};
   sfx('click');
   // A atividade passa a contar como realizada (começada) no menu: dá para abrir e ver as mecânicas dela.
   const gk = groupKeyOf(ctx.state);
@@ -263,7 +268,7 @@ function startAct(ctx) {
   // Apresentação entre mecânicas: a mecânica entra no lugar dela, montada peça por peça (is-build), sem mexer no menu e na barra.
   if (ctx.state.intro === 'step') {
     window.scrollTo({ top: 0 });
-    ctx.set({ intro: false, fx: { build: true } });
+    ctx.set({ intro: false, ...tut, fx: { build: true, ...tutFx } });
     requestAnimationFrame(() => trackScroll(ctx));
     return;
   }
@@ -272,7 +277,8 @@ function startAct(ctx) {
     ctx.starting = false;
     if (ctx.destroyed) return;
     window.scrollTo({ top: 0 });
-    ctx.set({ intro: false, fx: { enter: true } });
+    if (tutId) restartTutorial(); // a animação do modal começa quando ele aparece, depois da saída da apresentação
+    ctx.set({ intro: false, ...tut, fx: { enter: true, ...tutFx } });
     requestAnimationFrame(() => trackScroll(ctx));
   };
   if (!screen || matchMedia('(prefers-reduced-motion: reduce)').matches) { enter(); return; }
@@ -472,22 +478,17 @@ const actions = {
 
   ...Object.assign({}, ...MECHS.map(m => m.actions)),
 
-  // Tutorial animado (tweak): fechar volta à apresentação; "Ver de novo" recomeça a animação; "Começar" entra na mecânica.
+  // Tutorial animado (tweak; 08/12/2026): o modal fica sobre a mecânica já carregada. Fechar e "Começar" só fecham o modal;
+  // "Ver de novo" recomeça a animação.
   closeTutorial: ctx => ctx.set({ tutorial: null }),
   replayTutorial: ctx => { sfx('click'); restartTutorial(); ctx.render(); },
-  beginTutorial: ctx => {
-    const id = ctx.state.tutorial;
-    ctx.state.tutorial = null;
-    if (id === EXAM_ID) { ctx.tutorialOk = true; exam.actions.startExam(ctx); return; }
-    ctx.tutorialOk = true;
-    startAct(ctx);
-  },
-  // Avaliação: depois de digitar "Iniciar", o tutorial (com o tweak) vem antes das questões.
+  beginTutorial: ctx => { sfx('click'); ctx.set({ tutorial: null }); },
+  // Avaliação: depois de digitar "Iniciar", as questões carregam e o tutorial (com o tweak) abre por cima delas.
   startExam: ctx => {
     const s = ctx.state;
-    if (s.tw.tutorial && !ctx.tutorialOk && s.finalText.trim().toLowerCase() === 'iniciar') { ctx.state.finalAsk = false; openTutorial(ctx, EXAM_ID); return; }
-    ctx.tutorialOk = false;
+    const tut = s.tw.tutorial && hasTutorial(EXAM_ID) && s.finalText.trim().toLowerCase() === 'iniciar';
     exam.actions.startExam(ctx);
+    if (tut && !ctx.destroyed) openTutorial(ctx, EXAM_ID);
   },
 };
 
@@ -560,12 +561,15 @@ export function mountActivity(root, { loading = true } = {}) {
       const act = c.root.querySelector('.c-act');
       const foot = c.root.querySelector('.c-act-foot');
       if (act && foot) act.style.setProperty('--act-foot-h', `${foot.offsetHeight}px`);
+      // Ajustes de layout da mecânica aberta que dependem de medida (ex.: a grade do Caça-palavras cabendo acima do rodapé).
+      MECHS.find(m => m.id === c.state.view)?.onRender?.(c);
       const fxs = c.state.fx;
       c.state.fx = {};
       if (fxs.dialog || fxs.searchOpen) c.root.querySelector(fxs.dialog ? '[data-autofocus]' : '[data-key="act-search"]')?.focus({ preventScroll: true });
     },
     onMount: c => {
       MECHS.forEach(m => m.mount?.(c));
+      mountEmbeds(c); // mecânicas externas: concluem quando a pessoa interage com o conteúdo (js/screens/activity/embed.js)
       c.listen('click', e => holdForStatusExit(c, e), c.root, true);
       c.listen('keydown', e => onKey(c, e));
       c.listen('scroll', () => trackScroll(c), window);

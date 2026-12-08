@@ -92,7 +92,8 @@ function guess(ctx, k, hint = false) {
   sfx(hit ? 'correct' : 'wrong');
   ctx.set({
     hang: { ...h, guessed: g, won, last: { k, hit, count, hint } },
-    streak: hit ? s.streak + 1 : 0,
+    // Sequência: conta a palavra inteira (descobriu soma 1, perdeu zera), não cada letra.
+    streak: won ? s.streak + 1 : lost ? 0 : s.streak,
     lives: lost ? Math.max(0, s.lives - 1) : s.lives,
     fx: { hangKey: true },
   });

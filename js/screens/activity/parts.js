@@ -4,13 +4,11 @@
 import { cx, esc, norm, range } from '../../core/dom.js';
 import { icon, hasIcon } from '../../core/icons.js';
 import { lpIcon } from '../../core/lp-icons.js';
-import { avatar } from '../../components/avatar.js';
 import { pill } from '../../components/badges.js';
 import { searchField } from '../../components/search.js';
 import { feedback } from '../../components/feedback.js';
 import { button, buttonIcon } from '../../components/button.js';
 import { progressBar, progressDonut } from '../../components/progress.js';
-import { logo } from '../../shell/shell.js';
 import { activities, activityCourse, activityGroups, activityModules, searchText, EXAM_ID, exam } from '../../data/activity.js';
 import { ORDER, actById, fx, clock2, statusOf } from './flow.js';
 import { examConfirm } from '../../components/exam-dialog.js';
@@ -30,11 +28,8 @@ export const ring = (pct, id) => progressDonut(pct, { size: 24, ringId: id });
 export const trailPct = state => Math.round((ORDER.filter(id => state.status[id] === 'done').length / ORDER.length) * 100);
 
 /* ---------- Cabeçalho mobile (abaixo de 768 a app bar da casca some) ---------- */
-export const mobileHeader = () => `<header class="c-act-mhead">
-  <a class="c-act-mhead__back" href="#curso">${icon('arrow-left', 16)}Voltar</a>
-  ${logo('c-logo--mobile')}
-  ${avatar({ use: 'image', src: activityCourse.avatar, px: 28, className: 'c-act-mhead__avatar' })}
-</header>`;
+/* O cabeçalho mobile próprio (Voltar, logo e avatar) saiu em 08/12/2026: no mobile fica a app bar do produto (a mesma da página
+   anterior), que sobe ao entrar na mecânica, como no desktop (css/shell.css, data-hide-topbar). */
 
 /* ---------- Menu de atividades ---------- */
 function cover(state, side) {
@@ -421,14 +416,18 @@ export function hud(state, { side, elapsed, timer, progress = 0 }) {
     className: cx('c-act-hud__gain', fx(state, 'gain') && 'is-in'), attrs: { 'aria-live': 'polite' } }) : '';
   // Mobile e tablet: o botão de menu (abre a lista de atividades no bottom sheet) à esquerda da barra e o fechar à direita, no
   // mesmo modelo do « e do X do desktop.
-  return `<div class="${cx('c-act-hudrow', !side && 'c-act-hudrow--row')}">
-    <section class="c-act-hud" aria-label="Seu desempenho">
-      ${/* Sequência de acertos (27/11/2026): selo na ponta do preenchimento da barra ("3 seguidos"), a partir de 2 acertos
-          seguidos, por 2 s (expande e retrai); no lugar da pílula com a chama. */ ''}
-      <div class="${cx('c-act-hud__track', grow && 'is-grow')}" style="--pct:${pct}%;--from:${barFrom}%${grow ? `;--bar-delay:-${barSince}ms` : ''}">
+  // Sequência de acertos (27/11/2026): selo na ponta do preenchimento da barra ("3 seguidos"), a partir de 2 acertos seguidos,
+  // por 2 s (expande e retrai); no lugar da pílula com a chama.
+  const track = `<div class="${cx('c-act-hud__track', grow && 'is-grow')}" style="--pct:${pct}%;--from:${barFrom}%${grow ? `;--bar-delay:-${barSince}ms` : ''}">
         ${progressBar({ value: pct, label: 'Progresso da atividade', valueText: `${pct}% da atividade`, className: 'c-act-hud__bar' })}
         ${showStreak ? `<span class="c-act-hud__streakbadge" role="status" title="Sequência de acertos" style="animation-delay:${-since}ms">${lpIcon('flame', 12)}<span class="c-act-hud__streaktext">${state.streak} seguidos</span></span>` : ''}
-      </div>
+      </div>`;
+  // Mobile e tablet (08/12/2026): a barra de progresso fica na primeira linha, entre o botão de atividades e o som; as pílulas,
+  // na linha de baixo. Desktop: a barra dentro da barra de desempenho, como antes.
+  return `<div class="${cx('c-act-hudrow', !side && 'c-act-hudrow--row')}">
+    ${side ? '' : `${listButton()}${track}`}
+    <section class="c-act-hud" aria-label="Seu desempenho">
+      ${side ? track : ''}
       <div class="c-act-hud__chips">
         ${elapsedPill}${timerPill}
         ${/* Vidas (27/11/2026: em todas as larguras, como no mobile): uma pílula só, com o coração e o número ("♥ 3"). */ ''}
@@ -437,7 +436,7 @@ export function hud(state, { side, elapsed, timer, progress = 0 }) {
         ${gain}
       </div>
     </section>
-    ${side ? topButtons('c-act-hud__close--side') : `${listButton()}${topButtons('c-act-hud__close--row')}`}
+    ${side ? topButtons('c-act-hud__close--side') : topButtons('c-act-hud__close--row')}
   </div>`;
 }
 
@@ -553,7 +552,6 @@ export const finalDialog = state => dialog({
 
 /* ---------- Skeleton ---------- */
 export const skeleton = side => `<div class="${cx('c-act', side && 'c-act--side')} c-act--loading" data-reveal="content" aria-busy="true">
-  <div class="c-act-mhead c-act-mhead--bone"><span class="c-bone"></span><span class="c-bone"></span><span class="c-bone c-bone--pill"></span></div>
   <div class="c-act__side"><div class="c-act-trail c-act-trail--bone"><span class="c-bone c-act-bone-cover"></span>${side ? range(8, () => '<span class="c-bone c-act-bone-item"></span>') : ''}</div></div>
   <div class="c-act__main">
     <div class="c-act__body">

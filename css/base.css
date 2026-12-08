@@ -100,6 +100,33 @@ b, strong {
   display: none;
 }
 
+/* Barra de rolagem do design system (navdrawers do Figma; a mesma do dock do Tabuleiro e do menu de Atividades), como
+   utilitário para áreas roláveis novas (08/12/2026; primeiro uso: visualizador de PDF). Trilho arredondado (background/muted)
+   com o polegar mais escuro (background/skeleton), 14px com 5px de respiro, sem setas, recuado 16 das pontas. Vale na
+   vertical e na horizontal. scrollbar-width fica em auto: no Chrome, thin/none desligam os pseudo-elementos. */
+.u-scroll { scrollbar-width: auto; scrollbar-color: auto; }
+.u-scroll::-webkit-scrollbar { width: 14px; height: 14px; }
+.u-scroll::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.u-scroll::-webkit-scrollbar-corner { background: transparent; }
+.u-scroll::-webkit-scrollbar-track {
+  margin: 16px 0;
+  border: 5px solid transparent;
+  border-radius: 999px;
+  background-color: var(--color-background-muted);
+  background-clip: padding-box;
+}
+.u-scroll::-webkit-scrollbar-track:horizontal { margin: 0 16px; }
+.u-scroll::-webkit-scrollbar-thumb {
+  border: 5px solid transparent;
+  border-radius: 999px;
+  background-color: var(--color-background-skeleton);
+  background-clip: padding-box;
+}
+.u-scroll::-webkit-scrollbar-thumb:hover { background-color: var(--color-icon-tertiary); }
+@supports not selector(::-webkit-scrollbar) {
+  .u-scroll { scrollbar-width: thin; scrollbar-color: var(--color-background-skeleton) var(--color-background-muted); }
+}
+
 /* Entrada de conteúdo ao navegar em listas hierárquicas: avançar vem da direita, voltar da esquerda. */
 @keyframes lp-slide-in-right {
   from { opacity: 0; transform: translateX(32px); }

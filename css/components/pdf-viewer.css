@@ -1,0 +1,278 @@
+/* Visualizador de PDF (js/components/pdf-viewer.js, 08/12/2026): barra, coluna de miniaturas e páginas.
+   A coluna de miniaturas tem a largura da maior miniatura + 16px de cada lado (--pdfv-thumbs-w, calculada no JS). */
+
+.c-pdfv {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background-color: var(--color-background-subtle);
+}
+
+/* ---------- Barra ---------- */
+.c-pdfv__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--color-border-default);
+  background-color: var(--color-background-default);
+}
+.c-pdfv__group { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.c-pdfv__group--mid { justify-content: center; }
+.c-pdfv__group--end { justify-content: flex-end; }
+.c-pdfv__name {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c-pdfv__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--color-icon-default);
+  cursor: pointer;
+}
+.c-pdfv__tool:hover:not(:disabled) { background-color: var(--color-surface-system-subtle); }
+.c-pdfv__tool[aria-pressed='true'] { color: var(--color-text-brand); }
+.c-pdfv__tool:disabled { color: var(--color-text-disabled); cursor: default; }
+.c-pdfv__page { display: inline-flex; }
+.c-pdfv__input {
+  width: 40px;
+  height: 28px;
+  padding: 0 4px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--color-background-default);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+.c-pdfv__input:focus-visible { border-color: var(--color-surface-system-default); outline: none; }
+.c-pdfv__of { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; white-space: nowrap; }
+.c-pdfv__zoom {
+  min-width: 48px;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.c-pdfv__sep { width: 1px; height: 20px; margin: 0 4px; background-color: var(--color-border-default); }
+
+/* ---------- Corpo ---------- */
+.c-pdfv__body { display: flex; flex: 1 1 auto; min-height: 0; }
+
+.c-pdfv__thumbs {
+  position: relative; /* offsetTop das miniaturas é medido a partir daqui */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: calc(var(--pdfv-thumbs-w, 160px) + 14px + 1px); /* + a barra de rolagem e a borda da direita */
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 16px;
+  border-right: 1px solid var(--color-border-default);
+  background-color: var(--color-background-default);
+  /* Barra de rolagem do design system (.u-scroll) com o espaço sempre reservado à direita: os 16px de respiro ficam entre a
+     miniatura e a barra, e a coluna soma a largura dela (14px). */
+  scrollbar-gutter: stable;
+}
+.c-pdfv.is-thumbs-off .c-pdfv__thumbs { display: none; }
+.c-pdfv__thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+}
+.c-pdfv__thumb-img {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background-subtle);
+  box-shadow: 0 0 0 1px var(--color-border-default);
+}
+.c-pdfv__thumb:hover .c-pdfv__thumb-img { box-shadow: 0 0 0 2px var(--color-border-default); }
+.c-pdfv__thumb.is-current { color: var(--color-text-brand); font-weight: 700; }
+.c-pdfv__thumb.is-current .c-pdfv__thumb-img { box-shadow: 0 0 0 2px var(--color-surface-system-default); }
+
+.c-pdfv__pages {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto;
+  padding: 16px;
+  outline: none;
+}
+.c-pdfv__pages:focus-visible { box-shadow: inset 0 0 0 2px var(--color-surface-system-default); }
+.c-pdfv__sheet {
+  margin: 0 auto 16px;
+  background-color: #fff; /* papel: a página do PDF é branca nos dois temas */
+  box-shadow: var(--shadow-sm);
+}
+.c-pdfv__canvas { display: block; width: 100%; height: 100%; }
+.c-pdfv__status {
+  margin: 0;
+  padding: 24px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+
+@media (max-width: 599px) {
+  .c-pdfv__name, .c-pdfv__sep { display: none; }
+  .c-pdfv__tool { width: 32px; }
+  .c-pdfv__zoom { min-width: 40px; font-size: 12px; line-height: 16px; }
+  .c-pdfv__of { font-size: 12px; line-height: 16px; }
+  .c-pdfv__pages { padding: 8px; }
+}
+
+/* Ajustar à largura: o mesmo ícone de "ajustar à altura", deitado. */
+.c-pdfv__rot90 { transform: rotate(90deg); }
+a.c-pdfv__tool { text-decoration: none; }
+
+/* Tela cheia (botão da barra): o visualizador cobre a janela; com a tela cheia do navegador, ele já é o elemento em tela cheia. */
+html.is-pdf-full { overflow: hidden; }
+.c-pdfv.is-full { position: fixed; inset: 0; z-index: 90; width: auto; height: auto; }
+.c-pdfv:fullscreen { width: 100%; height: 100%; }
+
+/* Página simples (Configurações de exibição): uma página por vez, inteira, e a rolagem encaixa de página em página. */
+.c-pdfv__pages.is-single { scroll-snap-type: y mandatory; }
+.c-pdfv__pages.is-single .c-pdfv__sheet { scroll-snap-align: center; }
+
+/* "Mais" (⋮): só no celular. */
+.c-pdfv__more { display: none; }
+
+/* ---------- Celular (até 599px, 08/12/2026) ----------
+   Barra com a página "n / N" e o "mais"; sem miniaturas, zoom, ajustes, girar, baixar, nova aba e tela cheia (ficam no sheet do
+   "mais" o que faz sentido no celular). As páginas ocupam a largura toda, 8px entre elas. */
+@media (max-width: 599px) {
+  .c-pdfv__bar { grid-template-columns: 1fr auto; min-height: 48px; padding: 4px 8px 4px 16px; }
+  .c-pdfv__bar > .c-pdfv__group:first-child,
+  .c-pdfv__desk,
+  .c-pdfv__thumbs { display: none; }
+  .c-pdfv__group--mid { justify-content: flex-start; }
+  .c-pdfv__more { display: inline-flex; width: 40px; height: 40px; }
+  .c-pdfv__pages { padding: 0; scrollbar-width: none; } /* o celular mostra a própria barra, por cima */
+  .c-pdfv__pages::-webkit-scrollbar { width: 0; height: 0; }
+  .c-pdfv__sheet { margin-bottom: 8px; box-shadow: none; }
+}
+
+/* ---------- Sheet do "mais" (components/panel.js) ---------- */
+.c-pdfv-sheet .c-panel__body { padding: 0 16px; }
+.c-pdfv-sh { display: flex; flex-direction: column; gap: 8px; }
+.c-pdfv-sh__doc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-background-muted);
+}
+.c-pdfv-sh__file {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-system-subtle);
+  color: var(--color-text-brand);
+}
+.c-pdfv-sh__meta { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.c-pdfv-sh__meta b {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c-pdfv-sh__meta span { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.c-pdfv-sh .c-pdfv__tool { width: 40px; height: 40px; }
+.c-pdfv-sh__list { display: flex; flex-direction: column; }
+.c-pdfv-sh__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+.c-pdfv-sh__row:hover { background-color: var(--color-surface-system-subtle); }
+.c-pdfv-sh__ico { display: inline-flex; color: var(--color-icon-default); }
+.c-pdfv-sh__label { flex: 1; min-width: 0; }
+.c-pdfv-sh__row > .c-icon:last-child { color: var(--color-icon-tertiary); }
+.c-pdfv-sh__row > .c-pdfv-sh__check { color: var(--color-text-brand); }
+.c-pdfv-sh__row[aria-checked='true'] { color: var(--color-text-brand); }
+.c-pdfv-sh__row[aria-checked='true'] .c-pdfv-sh__ico { color: var(--color-text-brand); }
+.c-pdfv-sh__head { display: flex; align-items: center; gap: 4px; margin-left: -8px; }
+.c-pdfv-sh__title { margin: 0; color: var(--color-text-primary); font-size: 16px; font-weight: 700; line-height: 24px; }
+.c-pdfv-sh__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 8px 0 16px; }
+.c-pdfv-sh__page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px 12px;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-background-subtle);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+}
+.c-pdfv-sh__pimg {
+  display: block;
+  overflow: hidden;
+  height: 136px;
+  max-width: 100%;
+  background-color: #fff; /* papel */
+  box-shadow: 0 0 0 1px var(--color-border-default);
+}
+.c-pdfv-sh__page.is-current { color: var(--color-text-brand); font-weight: 700; }
+.c-pdfv-sh__page.is-current .c-pdfv-sh__pimg { box-shadow: 0 0 0 2px var(--color-surface-system-default); }

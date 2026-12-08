@@ -17,7 +17,9 @@
       <label class="v-bar__check"><input type="checkbox" id="slow" /> Câmera lenta (5×)</label>
       <span class="v-bar__info" id="info"></span>
     </header>
-    <main class="v-stage" id="stage"><div class="v-box"><iframe id="frame" title="Mockup"></iframe></div></main>
+    <!-- allow (08/12/2026): repassa ao mockup a tela cheia, o autoplay e a mídia protegida, para os players embutidos nas
+         mecânicas externas (YouTube, Vimeo, Canva, Genially, Spotify, SoundCloud) funcionarem aqui também. -->
+    <main class="v-stage" id="stage"><div class="v-box"><iframe id="frame" title="Mockup" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write; web-share" allowfullscreen></iframe></div></main>
     <script type="module" src="js/viewer.js"></script>
   </body>
 </html>
