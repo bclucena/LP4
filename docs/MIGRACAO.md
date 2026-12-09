@@ -1664,3 +1664,89 @@ Rota, Tabuleiro, Atividades, Instalar PWA) ficam de fora.
 - Banner das páginas internas (Missão e Evento) com o brilho no roxo da marca (`--color-action`), escuro também no tema escuro.
 - Conferência final: as 13 áreas, nas listas e nas páginas internas, em 360, 768, 1180 e 1440 sem rolagem lateral nem erros
   de JavaScript; telas novas vistas no tema escuro.
+
+### Assistente Ludos: botão "Mensagens" da app bar (08/12/2026)
+
+Tela nova a partir do protótipo "Assistente Ludos Pro" (HTML solto), refeita com o design system. É o agente de conhecimento
+que responde com base nos conteúdos da plataforma e mostra de onde veio cada resposta.
+
+- **Acesso**: o botão "Mensagens" (message-square) da app bar abre `app.html#assistente`. No mobile o botão entrou também na
+  app bar, ao lado do sino. Na página, o botão fica marcado (`.c-icon-button.is-active`, `aria-current="page"`).
+- **Arquivos**:
+  - `js/screens/assistant.js`: tela, busca local, respostas e painéis;
+  - `js/data/assistant.js`: fontes, base de conhecimento e sugestões. É o conteúdo real do modelo.ludos.pro: cursos, vídeos
+    transcritos, Biblioteca, Feed, Missões, Eventos, Loja e FAQ. SharePoint, Teams e OneDrive são exemplos e começam
+    desligados;
+  - `css/screens/assistant.css`.
+- **Layout C** (1 coluna): um cartão com o cabeçalho ("Assistente Ludos", "Fontes N", "Nova conversa"), a conversa (até 832
+  de largura) e o campo de pergunta.
+  - O cabeçalho e o campo ficam presos (sticky) enquanto a conversa rola com a página.
+  - No mobile e no tablet o campo reserva a faixa da navigation bar e desce quando ela some ao rolar.
+  - Margens: 8 no mobile (raio 8), 24 no tablet e o padding do miolo no desktop (raio 16).
+- **Conversa**:
+  - Boas-vindas com 8 sugestões (1 coluna no mobile, 2 a partir de 768). É o estado vazio.
+  - Cada pergunta mostra as etapas: "Entendendo a pergunta", "Buscando em…", "Verificando suas permissões de acesso" e
+    "Escrevendo a resposta".
+  - A resposta traz:
+    - texto com negrito, listas e citações [n];
+    - cards das fontes: número, título, pill da fonte, tag "Vídeo m:ss" ou pill "Mini game";
+    - "Esta resposta ajudou?" com polegares e aviso;
+    - até 3 perguntas de continuação.
+  - Sem modelo de IA no mockup: a resposta é montada com os trechos que a busca local (TF-IDF com sinônimos) encontra.
+- **Fontes conectadas**: liga e desliga cada fonte (switch `c-switch`) e tem o botão "Conectar nova fonte". Abre em drawer no
+  desktop e em bottom sheet abaixo de 1180.
+- **Fonte citada** (citação ou card): pill do sistema, título e caminho.
+  - Vídeo: player com o trecho marcado na barra. Mini game: prévia com as alternativas.
+  - Abaixo vêm a transcrição ou o trecho e os metadados (tipo, responsável, atualização e acesso).
+  - O botão principal leva à área do mockup ("Abrir curso", "Assistir a partir de 0:21", "Jogar agora"…). Nas fontes
+    externas o botão mostra um aviso.
+- **Estados**: skeleton (marca, título, texto e 6 cartões), vazio (boas-vindas), sem resultado e todas as fontes desligadas
+  (resposta orientando). A tela não tem lista paginada.
+- **Mobile**: textos em 12/16 e título das boas-vindas em 16/24.
+- **Conferência**: 360, 768, 1180 e 1440, com o tema escuro conferido em 1180.
+- **Boas-vindas mais convidativas** (ajuste do mesmo dia):
+  - A saudação virou a primeira fala do assistente: um bubble com o brilho da marca, que entra com animação leve. Traz
+    também os chips "N fontes conectadas" (abre o painel Fontes) e "Respostas com a fonte citada".
+  - As sugestões viraram cards quadrados e minimalistas: ícone em círculo, seta no canto, pergunta e origem. São 4 colunas
+    e 2 linhas a partir de 768, e 2 colunas no mobile.
+  - Sem conversa, o miolo usa até 1040 de largura. No desktop o lado do quadrado sai da altura da tela, então as 2 linhas
+    cabem sem rolar (1440x900 fica exato).
+  - Quadrado pequeno (container query): pergunta em 12/16 com até 5 linhas.
+- **Ícone da app bar**: o botão saiu do message-square (Feather) e passou para o LP-Icon "ai", o mesmo da marca do assistente.
+  O rótulo acessível mudou para "Assistente Ludos". O `topbarIcon` aceita `lp:nome` para usar LP-Icons.
+
+### Assistente Ludos: histórico de conversas em abas (08/12/2026)
+
+- **Botão "Conversas"** (Feather `sidebar`) ao lado de "Nova conversa". Ele abre um navdrawer à esquerda, dentro do cartão.
+  - A partir de 768 o drawer empurra a conversa. A largura anima de 0 a 280 (296 a partir de 1440).
+  - No mobile o drawer cobre o cartão e fecha ao abrir uma conversa.
+  - O conteúdo do drawer fica preso (sticky) abaixo da app bar e rola sozinho.
+  - Esc fecha, nesta ordem: renomear, menu, painel e, por último, o drawer.
+- **Conversas guardadas**:
+  - A primeira pergunta cria a conversa em "Recentes", com a pergunta como título (até 48 caracteres). As seguintes entram
+    na mesma conversa. "Nova conversa" começa outra.
+  - Ao abrir uma conversa, as respostas são montadas de novo a partir das perguntas guardadas.
+  - Cada conversa mostra quando foi atualizada (agora, 2h, ontem, 3 dias, 1 sem, 1 mês).
+  - Tudo fica no navegador (`localStorage`, chave `lp-assistant-history-v1`). Na primeira visita entram 6 conversas de
+    exemplo em 3 abas.
+- **Abas** (acordeão de seções): "Recentes" é fixa. "Nova aba" (`folder-plus`) cria uma aba já com o nome em edição.
+  - Cada aba abre e fecha e mostra a contagem.
+  - O menu "…" da aba tem "Renomear aba" e "Excluir aba". Ao excluir, as conversas voltam para Recentes.
+  - Aba vazia mostra a dica de arrastar ou usar "Mover para".
+- **Organizar conversas**:
+  - O menu "…" de cada conversa (aparece ao passar o mouse; no toque, sempre visível) tem "Renomear", "Mover para" e
+    "Excluir conversa".
+  - No desktop dá também para arrastar e soltar a conversa na aba.
+  - Ao renomear, Enter confirma e Esc cancela.
+- **Busca**: o campo "Buscar conversas" filtra por título e perguntas e esconde as abas sem resultado.
+- **Conversa estreita**: com o drawer aberto, o cabeçalho esconde o subtítulo. A grade de sugestões usa container query
+  (`as-main`): 4 colunas a partir de 560 de largura, 2 abaixo disso.
+- Arquivos: `js/screens/assistant-history.js` (dados, guarda e marcação) e as ações em `js/screens/assistant.js`.
+
+### Assistente Ludos: conversas à direita, 4 sugestões e saudação nova (09/12/2026)
+
+- O navdrawer de conversas passou para a **direita** da conversa (continua empurrando o conteúdo a partir de 768; no mobile cobre o cartão, ancorado à direita). A borda divisória agora é `border-left`.
+- "Experimente perguntar" mostra **uma linha com 4 sugestões** (cards quadrados). O botão "Outras sugestões" (`moreSugg`, `state.suggPage`) alterna entre os grupos de 4. Onde a linha não cabe (contêiner < 560px), ela rola de lado com snap em vez de quebrar.
+- Estado vazio no formato "prompt": o **campo de pergunta grande** fica centralizado (`.c-as-ask`; a saudação "Olá, Mariana! / O que você quer aprender hoje?" é o placeholder (mesma fonte do texto digitado, 16/24 regular, numa linha só, com "O que você quer aprender hoje?" na cor da marca), um `h2` sobre o textarea que some com `:not(:placeholder-shown)`; textarea de 3 linhas que cresce até 200px, pílula de fontes, "Respostas com a fonte citada" e botão de enviar redondo), acima das 4 sugestões; o bloco tem no máximo 800px (cards de ~190px). Nesse estado o campo preso embaixo (`composer`) não aparece; quando a conversa começa, ele volta. Abaixo de 1180 a lista reserva 96px para a navigation bar.
+- O botão "Fontes" saiu do cabeçalho da página. O painel de fontes abre pela pílula "N fontes" do campo grande (estado vazio).
+- "Nova conversa" no cabeçalho virou botão só de ícone (`buttonIcon` com `plus`, rótulo no aria-label/title), ao lado do botão de conversas.

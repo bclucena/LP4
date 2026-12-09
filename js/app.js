@@ -28,6 +28,7 @@ import { mountCourseDetail } from './screens/course-detail.js';
 import { mountBoard } from './screens/board.js';
 import { mountLearningPath } from './screens/learning-path.js';
 import { mountActivity } from './screens/activity.js';
+import { mountAssistant } from './screens/assistant.js';
 
 /* Mockup navegável: casca do produto (app bar, menu lateral, navigation bar) e a tela da área.
    Endereço: app.html#biblioteca (a página fica no hash, para compartilhar o link). */
@@ -52,6 +53,7 @@ const screens = {
   tabuleiro: mountBoard,
   rota: mountLearningPath,
   atividade: mountActivity,
+  assistente: mountAssistant,
 };
 
 /** Páginas internas do fluxo de curso: sem menu lateral, busca mobile e navigation bar (a tela traz o próprio cabeçalho no mobile). */
@@ -62,7 +64,7 @@ const focusNavPages = new Set(['curso', 'rota', 'tabuleiro']);
 const labels = {
   home: 'Home', time: 'Meu time', cursos: 'Cursos', biblioteca: 'Biblioteca', missoes: 'Missões', ranking: 'Rankings',
   conquistas: 'Conquistas', certificados: 'Certificados', loja: 'Loja', feed: 'Feed', eventos: 'Eventos', faq: 'Perguntas frequentes', regulamento: 'Regulamentos', extrato: 'Extrato', 'instalar-pwa': 'Instalar no iPhone',
-  curso: 'Curso', rota: 'Rota de aprendizagem', tabuleiro: 'Tabuleiro', atividade: 'Atividades',
+  curso: 'Curso', rota: 'Rota de aprendizagem', tabuleiro: 'Tabuleiro', atividade: 'Atividades', assistente: 'Assistente Ludos',
 };
 
 
@@ -83,7 +85,7 @@ function shellView(state) {
   // Na navigation bar, as páginas fora de Home, Cursos, Biblioteca e Feed ficam marcadas em "Mais".
   const navActive = focusNavPages.has(state.page) ? 'cursos' : ['home', 'cursos', 'biblioteca', 'feed'].includes(state.page) ? state.page : 'mais';
   return `
-    ${topbar()}
+    ${topbar(state.page)}
     ${mobileSearch()}
     <div class="c-layout">
       <aside class="c-layout__side" data-reveal="menu"><div class="c-sticky-side"><div class="c-sticky-side__inner">${sideMenu(state.page === 'extrato' ? '' : state.page)}</div></div></aside>

@@ -117,6 +117,13 @@
   background-color: var(--color-surface-system-subtle);
 }
 
+/* Página atual (ex.: "Mensagens" no Assistente Ludos). */
+.c-icon-button.is-active {
+  box-shadow: inset 0 0 0 1px var(--color-surface-system-soft);
+  background-color: var(--color-surface-system-light);
+  color: var(--color-text-brand-strong);
+}
+
 /* ---------- Botão com contador (filtro) ---------- */
 .c-button-badge {
   display: inline-flex;

@@ -1,5 +1,6 @@
 import { cx, esc } from '../core/dom.js';
 import { icon } from '../core/icons.js';
+import { lpIcon } from '../core/lp-icons.js';
 import { avatar } from '../components/avatar.js';
 import { searchField } from '../components/search.js';
 
@@ -15,19 +16,21 @@ export const logo = (className = '') =>
 /** Lugar da pílula do perfil: o menu (js/components/profile-menu.js) é montado aqui pela casca (js/app.js), com estado próprio. */
 const profileSlot = small => `<div class="c-profile-slot" data-profile-slot="${small ? 'mobile' : 'desk'}"></div>`;
 
-const topbarIcon = (name, label, small) =>
-  `<button type="button" class="${cx('c-icon-button', small && 'c-icon-button--small')}" aria-label="${label}">${icon(name, small ? 16 : 18)}</button>`;
+/** Botão de ícone da app bar. `name` = ícone Feather ou `lp:nome` para um LP-Icon (ex.: 'lp:ai' no Assistente Ludos). */
+const topbarIcon = (name, label, small, page, active) =>
+  `<button type="button" class="${cx('c-icon-button', small && 'c-icon-button--small', page && page === active && 'is-active')}" aria-label="${label}"${page ? ` data-action="navigate" data-id="${page}"${page === active ? ' aria-current="page"' : ''}` : ''}>${name.startsWith('lp:') ? lpIcon(name.slice(3), small ? 16 : 18) : icon(name, small ? 16 : 18)}</button>`;
 
-export const topbar = () => `<header class="c-topbar" data-reveal="appbar">
+/** App bar. `active` = página atual: o botão do Assistente (LP-Icon "ai") abre o Assistente Ludos (js/screens/assistant.js) e fica marcado nele. */
+export const topbar = active => `<header class="c-topbar" data-reveal="appbar">
   <div class="c-topbar__mobile">
     <button type="button" aria-label="Home" data-action="navigate" data-id="home">${logo('c-logo--mobile')}</button>
-    <div class="c-topbar__actions">${topbarIcon('bell', 'Notificações', true)}${profileSlot(true)}</div>
+    <div class="c-topbar__actions">${topbarIcon('bell', 'Notificações', true)}${topbarIcon('lp:ai', 'Assistente Ludos', true, 'assistente', active)}${profileSlot(true)}</div>
   </div>
   <div class="c-topbar__desk">
     <button type="button" aria-label="Home" data-action="navigate" data-id="home">${logo('c-logo--desk')}</button>
     <div class="c-topbar__tools">
       ${searchField({ placeholder: 'Buscar cursos, trilhas, missões…', className: 'c-search--topbar' })}
-      <div class="c-topbar__actions">${topbarIcon('bell', 'Notificações')}${topbarIcon('message-square', 'Mensagens')}</div>
+      <div class="c-topbar__actions">${topbarIcon('bell', 'Notificações')}${topbarIcon('lp:ai', 'Assistente Ludos', false, 'assistente', active)}</div>
       ${profileSlot(false)}
     </div>
   </div>
