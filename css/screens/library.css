@@ -24,7 +24,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px;
-  border-bottom: 1px solid var(--color-border-default);
+  box-shadow: inset 0 -1px 0 var(--color-border-default); /* Figma "menu folders mobile": 60px com a linha por dentro */
   background-color: var(--color-background-default);
 }
 
@@ -36,7 +36,7 @@
 
 .c-section-bar-chip {
   flex: none;
-  padding: 2px 4px;
+  padding: 1px 3px; /* Figma "chips mobile": 20px com o contorno por dentro */
   border: 1px solid var(--color-border-default);
   border-radius: 4px;
   background-color: var(--color-background-default);
@@ -68,7 +68,7 @@
     flex-direction: column;
     gap: 16px;
     margin-top: 16px;
-    padding: 16px;
+    padding: 15px; /* Figma "menu folders": padding 16 com o contorno por dentro (238px) */
     border: 1px solid var(--color-border-default);
     border-radius: 16px;
     background-color: var(--color-background-default);
@@ -83,14 +83,17 @@
 .c-sections__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px; /* Figma folderList: 4 */
 }
+
+/* Recolhido, o painel mostra no máximo 3 linhas de chips (Figma: 134px em qualquer largura); "Ver mais" abre o resto. */
+.c-sections--panel .c-sections__chips:not(.is-all) { max-height: 134px; overflow: hidden; }
 
 .c-section-chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px 8px 8px;
+  padding: 3px 11px 3px 3px; /* Figma "folder": 42px, padding 4/12/4/4 com o contorno por dentro */
   border: 1px solid var(--color-border-default);
   border-radius: 999px;
   background-color: var(--color-background-default);
@@ -109,17 +112,24 @@
   background-color: var(--color-surface-system-light);
 }
 
+.c-section-chip { font-weight: 600; }
+
+/* Ícone em círculo de 34 (fundo subtle, glifo de 18) e contador de 20px, como no Figma */
 .c-section-chip__icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--color-background-subtle);
   color: var(--color-icon-default);
 }
 
+.c-section-chip__icon .c-icon { width: 18px; height: 18px; }
+
 .c-section-chip__count {
-  padding: 0 4px;
+  padding: 2px 8px;
   border-radius: 999px;
   background-color: var(--color-background-subtle);
   font-size: 12px;
@@ -133,10 +143,13 @@
   gap: 4px;
   margin-left: auto;
   color: var(--color-surface-system-emphasis);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 700;
+  font-size: 14px; /* Figma "link": 14/20 extrabold, ícone de 18 */
+  line-height: 20px;
+  font-weight: 800;
 }
+
+.c-sections__more { min-height: 24px; }
+.c-sections__more .c-icon { width: 18px; height: 18px; }
 
 .c-sections__more:hover {
   text-decoration: underline;
@@ -149,28 +162,30 @@
 /* ---------- Grade ---------- */
 .c-lib-grid--desktop {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* Figma: 4 colunas de 1179 a 1440 (cards de 271, 213, 247 e 254) */
   gap: 16px;
   margin-top: 16px;
+}
+
+@media (max-width: 1179px) {
+  .c-lib-grid--desktop { margin-top: 0; padding: 16px 24px; }
+}
+
+@media (min-width: 1920px) {
+  .c-lib-grid--desktop { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 .c-lib-grid--compact {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding: 8px;
+  padding: 16px 8px 8px; /* Figma: 16 abaixo das seções */
 }
 
 @media (min-width: 768px) {
   .c-lib-grid--compact {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 16px 24px;
-  }
-}
-
-@media (min-width: 1000px) {
-  .c-lib-grid--compact {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -181,13 +196,26 @@
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--color-border-default);
   border-radius: 16px;
   background-color: var(--color-background-default);
+}
+
+/* Contorno por dentro, como no Figma: a imagem encosta na borda (254x254 em 1440). */
+.c-lib-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 1px solid var(--color-border-default);
+  border-radius: inherit;
+  pointer-events: none;
   transition: border-color 0.15s;
 }
 
-.c-lib-card:hover {
+.c-lib-card__fav .c-bookmark { width: 28px; height: 28px; } /* Figma "button icon": 28 */
+.c-lib-card__dot { width: 2px; height: 2px; border-radius: 50%; background-color: var(--color-icon-tertiary); }
+
+.c-lib-card:hover::after {
   border-color: var(--color-surface-system-soft);
 }
 
@@ -527,9 +555,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 8px;
+  width: 36px; /* Figma "button icon": 36 */
+  height: 36px;
+  border-radius: 12px;
   color: var(--color-surface-system-emphasis);
 }
 

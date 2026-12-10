@@ -1,0 +1,139 @@
+/* Página da notícia (js/screens/feed-post.js). Figma "8.1 Feed [Interna]" (frames "interação"). Prefixo c-fp-.
+   Desktop (1024+): página de foco com margem de 24 até 1365, 64 em 1366 e 96 em 1440 (máx. 1440); notícia à esquerda e a
+   coluna de 400 (Comentários e Categorias) à direita, 24 entre elas. Abaixo de 1024: uma coluna, margens de 8 (24 no tablet). */
+
+.c-fp-back {
+  display: flex;
+  width: fit-content;
+  min-height: 24px;
+  align-items: center;
+  gap: 4px;
+  margin: 16px 24px 0;
+  color: var(--color-surface-system-emphasis);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 800;
+}
+
+.c-fp-back:hover { text-decoration: underline; }
+
+.c-fp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 8px 96px;
+}
+
+@media (min-width: 768px) {
+  .c-fp { padding-inline: 24px; }
+}
+
+@media (min-width: 1024px) {
+  .c-fp { grid-template-columns: minmax(0, 1fr) 400px; align-items: start; gap: 24px; padding: 16px 24px 32px; }
+}
+
+@media (min-width: 1366px) {
+  .c-fp { padding-inline: max(64px, (100% - 1440px) / 2); }
+}
+
+@media (min-width: 1440px) {
+  .c-fp { padding-inline: max(96px, (100% - 1440px) / 2); }
+}
+
+.c-fp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 15px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 16px;
+  background-color: var(--color-background-default);
+}
+
+.c-fp-main { gap: 16px; padding: 0 0 24px; overflow: hidden; }
+.c-fp-main > :not(.c-fp-gallery) { margin-inline: 16px; }
+.c-fp-side { display: flex; flex-direction: column; gap: 16px; }
+
+@media (max-width: 1023px) {
+  .c-fp-card { border-radius: 8px; }
+}
+
+/* Galeria: imagem 16:9 com setas de 28, miniaturas de 128x72 (a ativa com contorno) e pontos */
+.c-fp-gallery { display: flex; flex-direction: column; gap: 8px; }
+.c-fp-gallery__main { position: relative; aspect-ratio: 16 / 9; }
+.c-fp-gallery__arrow { position: absolute; top: 50%; z-index: 1; display: flex; padding: 6px; transform: translateY(-50%); border-radius: 8px; background-color: var(--color-background-default); color: var(--color-icon-default); opacity: 0.85; }
+.c-fp-gallery__arrow:disabled { opacity: 0.4; }
+.c-fp-gallery__arrow--prev { left: 8px; }
+.c-fp-gallery__arrow--next { right: 8px; }
+.c-fp-gallery__thumbs { display: flex; gap: 8px; padding: 0 16px; overflow-x: auto; }
+.c-fp-thumb { flex: none; width: 128px; height: 72px; border-radius: 8px; opacity: 0.85; }
+.c-fp-thumb.is-on { opacity: 1; box-shadow: 0 0 0 2px var(--color-background-default), 0 0 0 4px var(--color-surface-system-default); }
+.c-fp-gallery__dots { display: flex; justify-content: center; gap: 2px; }
+.c-fp-gallery__dots i { width: 6px; height: 2px; border-radius: 999px; background-color: var(--color-surface-system-soft); }
+.c-fp-gallery__dots i.is-on { width: 12px; background-color: var(--color-surface-system-default); }
+
+.c-fp-title { display: flex; align-items: flex-start; gap: 8px; }
+.c-fp-title h1 { flex: 1; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-fp-fav { display: flex; padding: 2px; border-radius: 4px; color: var(--color-surface-system-emphasis); }
+.c-fp-text { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
+
+/* Comentários */
+.c-fp-card__head h2 { color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-fp-card__head p { margin-top: 4px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-fp-sort { display: inline-flex; width: fit-content; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; color: var(--color-surface-system-emphasis); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-fp-sort:hover { background-color: var(--color-surface-system-subtle); }
+
+.c-fp-comments { display: flex; max-height: 360px; flex-direction: column; gap: 16px; padding-right: 8px; overflow-y: auto; }
+.c-fp-comment { display: flex; flex-direction: column; gap: 8px; }
+.c-fp-comment--reply { padding-left: 24px; }
+.c-fp-comment__head { display: flex; align-items: center; gap: 4px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.c-fp-comment__head b { margin-left: 4px; color: var(--color-text-default); }
+.c-fp-comment__more { display: flex; margin-left: auto; padding: 2px; border-radius: 4px; color: var(--color-icon-default); }
+.c-fp-comment p { padding-left: 28px; color: var(--color-text-default); font-size: 12px; line-height: 18px; }
+.c-fp-comment__actions { display: flex; align-items: center; gap: 8px; padding-left: 28px; color: var(--color-surface-system-emphasis); font-size: 12px; line-height: 16px; font-weight: 600; }
+.c-fp-comment__actions button { display: flex; align-items: center; }
+.c-fp-empty { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.c-fp-dot { width: 2px; height: 2px; border-radius: 50%; background-color: var(--color-icon-tertiary); }
+
+.c-fp-react { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--color-background-muted); }
+.c-fp-like { display: inline-flex; align-items: center; gap: 4px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-fp-like.is-on { color: var(--color-surface-system-emphasis); font-weight: 700; }
+.c-fp-reactions { display: flex; }
+.c-fp-reactions .c-fp-reaction + .c-fp-reaction { margin-left: -4px; }
+
+.c-fp-reaction { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border: 1px solid var(--color-background-default); border-radius: 50%; }
+.c-fp-reaction--lg { width: 28px; height: 28px; }
+.c-fp-reaction--badge { position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; }
+.c-fp-reaction--like { background-color: var(--color-background-info); color: var(--color-text-link); }
+.c-fp-reaction--love { background-color: var(--color-background-error); color: var(--color-text-error); }
+.c-fp-reaction--clap { background-color: var(--color-background-success); color: var(--color-text-success); }
+.c-fp-reaction--idea { background-color: var(--color-background-warning); color: var(--color-text-warning); }
+
+.c-fp-input { min-height: 40px; padding: 9px 12px; border: 1px solid var(--color-border-default); border-radius: 8px; background-color: var(--color-background-default); color: var(--color-text-default); font: inherit; font-size: 14px; line-height: 20px; resize: vertical; }
+.c-fp-input:focus { border-color: var(--color-surface-system-default); outline: none; }
+.c-fp-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Drawer de reações (Figma "navdrawer reactions desk") */
+.c-fp-panel .c-panel__body { gap: 0; padding: 0; }
+.c-fp-panel__title { display: flex; align-items: center; gap: 8px; padding: 0 16px 8px; color: var(--color-text-default); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-fp-rtabs { display: flex; gap: 8px; padding: 0 16px; overflow-x: auto; border-bottom: 1px solid var(--color-background-muted); }
+.c-fp-rtab { display: inline-flex; flex: none; align-items: center; gap: 8px; padding: 12px 8px; border-bottom: 2px solid transparent; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 600; }
+.c-fp-rtab.is-on { border-bottom-color: var(--color-surface-system-default); color: var(--color-surface-system-emphasis); font-weight: 700; }
+.c-fp-people { display: flex; flex-direction: column; padding: 8px 16px; }
+.c-fp-people li { display: flex; align-items: center; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--color-background-muted); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.c-fp-people b { margin-left: 4px; color: var(--color-text-default); font-size: 14px; line-height: 20px; }
+.c-fp-people__avatar { position: relative; display: flex; }
+
+/* Mobile e tablet (Figma "360 x 800 - interação"): galeria que desliza dentro do card (padding 8, raio 8, a próxima imagem
+   aparece na borda) e o rodapé "Gostei · N comentários" com as reações. */
+@media (max-width: 1023px) {
+  .c-fp { padding-top: 8px; }
+  .c-fp-main { padding-top: 8px; }
+  .c-fp-gallery--swipe { gap: 8px; }
+  .c-fp-gallery__track { display: flex; gap: 8px; padding: 0 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .c-fp-gallery__slide { flex: none; width: calc(100% - 16px); aspect-ratio: 16 / 9; border-radius: 8px; scroll-snap-align: center; }
+  .c-fp-gallery--swipe .c-fp-gallery__dots { justify-content: flex-end; padding-right: 8px; }
+  .c-fp-foot { display: flex; align-items: center; gap: 8px; padding-top: 16px; border-top: 1px solid var(--color-background-muted); }
+  .c-fp-count { display: inline-flex; align-items: center; gap: 4px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+  .c-fp-foot .c-fp-reactions { margin-left: auto; }
+}

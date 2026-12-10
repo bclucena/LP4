@@ -17,8 +17,12 @@ import { button } from './button.js';
 
 export const EXAM_HREF = `#atividade?item=${EXAM_ID}&iniciar=1`;
 
-const infoCard = (iconName, tone, label, value, unit = '') =>
-  `<div class="c-act-exam__info">${icon(iconName, 22, `c-act-tone--${tone}`)}<span><span class="c-act-exam__info-label">${label}</span><b>${value}${unit ? ` <small>${unit}</small>` : ''}</b></span></div>`;
+/** Card de informação (01/12/2026): o mesmo do card de pontos e moedas do Curso (.c-cd-box, css/screens/course-detail.css):
+    ícone num quadrado cinza, o valor em negrito e o rótulo embaixo. */
+const infoCard = (iconHtml, label, value) => `<div class="c-cd-box c-act-exam__info">
+    <span class="c-cd-box__value"><span class="c-cd-box__icon">${iconHtml}</span>${value}</span>
+    <span class="c-cd-box__label">${label}</span>
+  </div>`;
 
 /** Apresentação da avaliação (a mesma da tela de Atividades). `titleId`: id do título, para o aria-labelledby do diálogo. */
 export const examInfo = ({ titleId = '' } = {}) => `<div class="c-act-exam__title">
@@ -27,11 +31,11 @@ export const examInfo = ({ titleId = '' } = {}) => `<div class="c-act-exam__titl
     </div>
     <p class="c-act-exam__sub">${esc(E.title)}</p>
     <p class="c-act-exam__text">${esc(E.intro)}</p>
-    ${infoCard('calendar', 'muted', 'Encerramento', esc(E.closes))}
     <div class="c-act-exam__infos">
-      ${infoCard('check', 'success', 'Performance mínima', `${E.minPct}%`)}
-      ${infoCard('dollar-sign', 'warning', 'Máximo de moedas', E.maxCoins, 'moedas')}
-      ${infoCard('star', 'warning', 'Pontuação máxima', E.maxPoints, 'pontos')}
+      ${infoCard(icon('calendar', 18), 'encerramento', esc(E.closes))}
+      ${infoCard(icon('check-circle', 18), 'performance mínima', `${E.minPct}%`)}
+      ${infoCard(lpIcon('coin', 18), 'máximo de moedas', esc(String(E.maxCoins)))}
+      ${infoCard(icon('star', 18), 'pontuação máxima', esc(E.maxPoints.toLocaleString('pt-BR')))}
     </div>
     <div class="c-act-exam__note" role="note">${icon('info', 22)}<span>Caso seja interrompida, a avaliação continuará computando o tempo.</span></div>`;
 

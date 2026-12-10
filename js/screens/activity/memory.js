@@ -55,20 +55,20 @@ function flip(ctx, uid) {
     const matched = [...m.matched, card.id];
     const combo = m.combo + 1;
     const t = combo > 1 ? `Combo x${combo}! Par ${card.label} encontrado` : `Boa! Par ${card.label} encontrado`;
-    ctx.set({ mem: { ...m, open: [], matched, moves, combo, msg: { ok: true, t } }, ...streakOn(ctx, true), fx: { [`memFlip${uid}`]: true, memMsg: true } });
+    ctx.set({ mem: { ...m, open: [], matched, moves, combo, msg: { ok: true, t } }, fx: { [`memFlip${uid}`]: true, memMsg: true } });
     later(ctx, 350, () => sfx('pair'));
     later(ctx, 450, () => ctx.set({ fx: { [`memPair${card.id}`]: true } }));
     if (matched.length === MEM.length) {
       later(ctx, 900, () => {
         ctx.set(s => ({ mem: { ...s.mem, on: false, msg: { ok: true, t: `Todos os pares em ${moves} jogadas!` } }, fx: { memMsg: true } }));
-        finish(ctx, 5, { xp: 200, coins: 50 });
+        finish(ctx, 5, { xp: 200, coins: 50 }, streakOn(ctx, true)); // a sequência conta a mecânica inteira, não cada par
       });
     }
     return;
   }
   ctx.set({ mem: { ...m, open, moves, combo: 0 }, fx: { [`memFlip${uid}`]: true } });
   later(ctx, 450, () => sfx('wrong'));
-  later(ctx, 450, () => ctx.set(s => ({ mem: { ...s.mem, wrong: open, msg: { ok: false, t: 'Não formam par. Memorize as posições!' } }, streak: 0, fx: { memMsg: true } })));
+  later(ctx, 450, () => ctx.set(s => ({ mem: { ...s.mem, wrong: open, msg: { ok: false, t: 'Não formam par. Memorize as posições!' } }, fx: { memMsg: true } })));
   later(ctx, 1300, () => ctx.set(s => ({ mem: { ...s.mem, open: [], wrong: [] }, fx: Object.fromEntries(open.map(u => [`memClose${u}`, true])) })));
 }
 

@@ -9,7 +9,7 @@ import { avatar } from '../components/avatar.js';
 import { rail } from '../components/rail.js';
 import { progressDonut, progressLabeled } from '../components/progress.js';
 import { fmtMinutes } from '../data/course-detail.js';
-import { stickyAside, mobileBox } from './course-detail.js';
+import { stickyAside, inlineBox } from './course-detail.js';
 import { route, routeSteps, routeStates, stepKinds } from '../data/learning-path.js';
 import { kindLabel, periodLabel } from '../data/missions.js';
 import { materialInfo } from '../data/library.js';
@@ -93,7 +93,9 @@ const infoBoxOf = (iconHtml, got, max, label) => `<div class="c-cd-box">
   </div>`;
 const rewards = d => {
   const r = routeRewards(d);
-  return `${infoBoxOf(icon('star', 18), r.got.pts, r.max.pts, d.finished ? 'pontos ganhos' : 'pontos disponíveis')}${infoBoxOf(lpIcon('coin', 18), r.got.coins, r.max.coins, d.finished ? 'moedas ganhas' : 'moedas disponíveis')}`;
+  // No desktop (02/12/2026, como no Curso) o rótulo é só "pontos" e "moedas"; concluída, "ganhos/ganhas".
+  const label = (word, done) => (d.finished ? `${word} ${done}` : minWidth(DESK) ? word : `${word} disponíveis`);
+  return `${infoBoxOf(icon('star', 18), r.got.pts, r.max.pts, label('pontos', 'ganhos'))}${infoBoxOf(lpIcon('coin', 18), r.got.coins, r.max.coins, label('moedas', 'ganhas'))}`;
 };
 const statBoxes = d => `<div class="c-cd-boxes">${infoBox('', d.courseCount, 'Cursos')}${infoBox('', d.total - d.courseCount, 'Conteúdos')}<div class="c-cd-boxes__wide">${infoBox('', fmtMinutes(d.totalMin), 'Tempo dos cursos')}</div></div>`;
 const categoryTags = mobile => `<div class="c-cd-tags">${route.categories.map(c => tag({ label: c, size: mobile ? 'mobile' : 'md' })).join('')}</div>`;
@@ -233,8 +235,8 @@ function stepCard(c, mobile) {
     apoio (.c-cd-material__icon, __name, __meta), dentro do contorno do card, sem imagem nem tags. A linha de dados traz o
     tipo e o dado principal de cada um; a notícia mostra ainda 3 linhas do texto (com reticências) e "Continuar lendo" (o
     estilo do Link small; não é outro link, o card todo já é); a missão, a barra de progresso do card de Missões
-    (progressLabeled: "Progresso x%" e a barra). Bloqueada não fica apagada: só o cadeado indica. À direita, o cadeado (bloqueada), o check (concluída) ou, a partir do tablet, o
-    chevron. */
+    (progressLabeled: "Progresso x%" e a barra). Bloqueada não fica apagada: só o cadeado indica. À direita, o cadeado (bloqueada) ou o check (concluída); sem chevron
+    (só o card de curso tem). */
 function stepItem(c, compact) {
   const kind = stepKinds[c.kind];
   const locked = c.status === 'locked';
@@ -246,8 +248,8 @@ function stepItem(c, compact) {
     evento: c.date,
   }[c.kind];
   const name = esc(`${c.index + 1}. ${kind.label}: ${c.title} (${STATUS[c.status].label})`);
-  // A notícia não tem chevron (o "Continuar lendo" já indica a ação).
-  const go = locked ? icon('lock', 16) : done ? icon('check-circle', 16) : compact || c.kind === 'noticia' ? '' : icon('chevron-right', 16);
+  // Só o curso tem chevron (02/12/2026): nas outras etapas, só o cadeado (bloqueada) ou o check (concluída); o card todo é o link.
+  const go = locked ? icon('lock', 16) : done ? icon('check-circle', 16) : '';
   const cls = cx('c-lp-step', `c-lp-step--${c.kind}`, locked && 'is-locked', done && 'is-done');
   // Linha 1: o ícone do tipo (sem a caixa) junto de "tipo · dado", como o tipo do card de curso; linha 2: o título.
   const inner = `<span class="c-cd-material__text"><span class="c-cd-material__meta c-lp-step__kind">${icon(kind.icon, compact ? 12 : 16)}${metaLine([kind.label, extra].filter(Boolean))}</span><span class="c-cd-material__name" title="${esc(c.title)}">${esc(c.title)}</span>${c.excerpt ? `<span class="c-lp-step__excerpt">${locked ? '' : '<span class="c-text-link c-text-link--small c-lp-step__more">Continuar lendo</span>'}${esc(c.excerpt)}</span>` : ''}${c.kind === 'missao' ? `<span class="c-lp-step__progress">${progressLabeled({ value: c.pct })}</span>` : ''}</span>
@@ -333,7 +335,7 @@ const mobileTabs = (state, d) => {
 
 /** Card da rota no mobile: os elementos do card mobile do Curso — capa limpa, selos acima do título, título, linha, a duração
     como 1ª informação, as informações
-    (ícones de 8, 10/12, "Certificado") e os infocards de pontos e moedas (mobileBox). */
+    (ícones de 8, 10/12, "Certificado") e os infocards de pontos e moedas (inlineBox, numa linha). */
 const mobileSummary = d => `<section class="c-cd-mcard c-cd-mcard--rota" aria-labelledby="lp-title">
     <div class="c-cd-mcard__media">
       <img class="c-cd-mcard__cover" src="${esc(route.cover)}" alt="" />
@@ -344,16 +346,29 @@ const mobileSummary = d => `<section class="c-cd-mcard c-cd-mcard--rota" aria-la
         <h1 class="c-cd-mcard__title" id="lp-title">${esc(route.title)}</h1>
       </div>
       <hr class="c-cd-mcard__rule" />
-      <ul class="c-cd-mcard__facts">${[[icon('clock', 12), `<b>${esc(fmtMinutes(d.totalMin))}</b> de conteúdo`], ...facts(d, 12)].map(([ic, text]) => `<li>${ic}<span>${text}</span></li>`).join('')}</ul>
-      <div class="c-cd-mcard__boxes">${mobileRewards(d)}</div>
+      <ul class="c-cd-mcard__facts">${shortFacts(d).map(([ic, text]) => `<li>${ic}<span>${text}</span></li>`).join('')}</ul>
+      ${/* Pontos e moedas logo abaixo dos dados (30/11/2026; no tablet, na coluna da direita), numa linha só: "438/3.500 pontos". */ ''}
+      <div class="c-cd-mcard__boxes c-cd-mcard__boxes--inline">${inlineRewards(d)}</div>
     </div>
   </section>`;
 
-/** Pontos e moedas no card mobile: os infocards do card mobile do Curso (mobileBox). */
-const mobileRewards = d => {
+/** Pontos e moedas do card da Rota numa linha (inlineBox, o mesmo do card do Curso). */
+const inlineRewards = d => {
   const r = routeRewards(d);
-  return `${mobileBox(icon('star', 12), fmtInt(r.got.pts), fmtInt(r.max.pts), d.finished ? 'pontos ganhos' : 'pontos disponíveis')}${mobileBox(lpIcon('coin', 12), fmtInt(r.got.coins), fmtInt(r.max.coins), d.finished ? 'moedas ganhas' : 'moedas disponíveis')}`;
+  return `${inlineBox(icon('star', 12), fmtInt(r.got.pts), fmtInt(r.max.pts), 'pontos')}${inlineBox(lpIcon('coin', 12), fmtInt(r.got.coins), fmtInt(r.max.coins), 'moedas')}`;
 };
+
+/** Dados do card de informações em texto curto, no formato do card do Curso (30/11/2026): sem negrito e sem "de conteúdo",
+    "Usuários … o curso", "Acesso …" e "Última atualização". O card lateral do desktop continua com `facts`. */
+const shortFacts = d => [
+  [icon('clock', 12), esc(fmtMinutes(d.totalMin))],
+  d.open ? [icon('shuffle', 12), 'Rota liberada'] : [lpIcon('sequence', 12), 'Rota sequencial'],
+  [icon('book', 12), `${d.courseCount} cursos e ${d.total - d.courseCount} conteúdos`],
+  [icon('users', 12), `${esc(route.started)} iniciaram`],
+  [icon('monitor', 12), 'Mobile e desktop'],
+  [lpIcon('badge-3', 12), 'Certificado'],
+  [lpIcon('calendar-check-off', 12), `Atualizado em ${esc(route.updated)}`],
+];
 
 function mobilePanel(state, d) {
   const body = state.tab === 'cursos'

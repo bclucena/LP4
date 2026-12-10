@@ -17,7 +17,7 @@ const thumb = shot => `<figure class="thumb">
 
 /** Mockup ao vivo da área: a casca navegável em um iframe do tamanho do breakpoint, reduzido para caber (fitFrames faz a escala). */
 const liveShot = (shot, areaId) => `<figure class="liveshot">
-  <div class="liveshot__frame" data-fit data-w="${shot.w}" data-h="${shot.h}"><iframe title="Mockup ${esc(areaId)} ${esc(shot.label)}" src="${mockupUrl(areaId)}" loading="lazy" style="width:${shot.w}px;height:${shot.h}px"></iframe></div>
+  <div class="liveshot__frame" data-fit data-w="${shot.w}" data-h="${shot.h}"><iframe title="Mockup ${esc(areaId)} ${esc(shot.label)}" src="${mockupUrl(areaId)}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write; web-share" allowfullscreen loading="lazy" style="width:${shot.w}px;height:${shot.h}px"></iframe></div>
   <figcaption class="cap"><b>${esc(shot.label)}</b><span><a href="${mockupUrl(areaId)}" target="_blank" rel="noreferrer">Abrir mockup</a>${shot.node ? `<a href="${figmaLink(shot.node)}" target="_blank" rel="noreferrer">Figma ${shot.node}</a>` : ''}</span></figcaption>
 </figure>`;
 
@@ -189,7 +189,7 @@ const behavior = [
   ['Reduzir movimento', 'Com a preferência do sistema ligada, a página abre já montada, sem a sequência. O quadro de revisão ignora essa preferência (?motion=on) para a animação aparecer.'],
 ];
 
-const frame = (w, h, state, attr) => `<div class="liveshot__frame preview-frame" ${attr} data-pw="${w}" data-ph="${h}"><iframe title="Cursos ${w}x${h}" src="app.html?run=${state.previewRun}&motion=on${state.previewSlow ? '&slow=5' : ''}#cursos" style="width:${w}px;height:${h}px"></iframe></div>`;
+const frame = (w, h, state, attr) => `<div class="liveshot__frame preview-frame" ${attr} data-pw="${w}" data-ph="${h}"><iframe title="Cursos ${w}x${h}" src="app.html?run=${state.previewRun}&motion=on${state.previewSlow ? '&slow=5' : ''}#cursos" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write; web-share" allowfullscreen style="width:${w}px;height:${h}px"></iframe></div>`;
 
 export const coursesPreview = state => {
   const s = sizes[state.previewI];

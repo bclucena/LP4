@@ -24,11 +24,15 @@ export function gainIn(root) {
   el.animate(frames(el), { duration: MOVE, easing: EASE }).finished.then(() => { el.style.overflow = ''; }, () => {});
 }
 
-/** Gira o número de `from` até `to`: cada dígito é uma coluna que rola do valor antigo ao novo (os que não mudam ficam parados). */
+/** Pontos com o separador de milhar do português (1.720), na barra e no "+ pts" (09/12/2026). */
+export const pts = n => Number(n).toLocaleString('pt-BR');
+
+/** Gira o número de `from` até `to`: cada dígito é uma coluna que rola do valor antigo ao novo (os que não mudam ficam parados).
+    O ponto de milhar fica parado (os números são alinhados pela direita, então os pontos caem na mesma casa). */
 export function roll(el, from, to) {
   if (!el) return;
-  const a = String(from);
-  const b = String(to);
+  const a = pts(from);
+  const b = pts(to);
   if (reduced() || a === b) { el.textContent = b; return; }
   const pad = a.padStart(b.length, ' ');
   let changed = false;
@@ -42,15 +46,16 @@ export function roll(el, from, to) {
     const col = document.createElement('span');
     col.className = 'c-act-odo__col';
     col.setAttribute('aria-hidden', 'true');
-    if (!changed) { col.textContent = d; el.append(col); return; }
-    const start = old === ' ' ? 0 : Number(old);
+    if (!changed || !/[0-9]/.test(d)) { col.textContent = d; el.append(col); return; }
+    const blank = !/[0-9]/.test(old);
+    const start = blank ? 0 : Number(old);
     // Rola para a frente do dígito antigo até o novo; se forem iguais (casa vizinha mudou), dá uma volta inteira.
     const steps = [start];
     let n = start;
     do { n = (n + 1) % 10; steps.push(n); } while (n !== Number(d));
     const reel = document.createElement('span');
     reel.className = 'c-act-odo__reel';
-    reel.innerHTML = steps.map((n, k) => `<span>${k === 0 && old === ' ' ? '&nbsp;' : n}</span>`).join('');
+    reel.innerHTML = steps.map((n, k) => `<span>${k === 0 && blank ? '&nbsp;' : n}</span>`).join('');
     col.append(reel);
     el.append(col);
     reel.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-${(steps.length - 1) / steps.length * 100}%)` }],

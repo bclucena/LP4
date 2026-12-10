@@ -53,7 +53,7 @@ export function teamSheet(state, counts) {
   } else {
     const groups = {
       userSort: ['Ordenar por', userOrderOptions],
-      course: ['Curso', courseOptions],
+      course: ['Turma', courseOptions],
       contentSort: ['Ordenar por', contentSortOptions(counts.hasPrazo)],
       certs: ['Ordenar por', certOrderOptions],
     };

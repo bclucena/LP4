@@ -3,9 +3,8 @@
    Funciona com o teclado na tela e com o teclado físico. Vitória: +250 pts, +60 moedas. */
 
 import { cx, esc } from '../../core/dom.js';
-import { icon } from '../../core/icons.js';
 import { hangman as H, KEY_ROWS } from '../../data/activity.js';
-import { finish, later, fx, plural, verdict, defaultFooter } from './flow.js';
+import { finish, later, fx, verdict, defaultFooter } from './flow.js';
 import { sfx } from '../../core/sound.js';
 import { button } from '../../components/button.js';
 import { pill } from '../../components/badges.js';
@@ -42,37 +41,35 @@ function view(state) {
     return `<button type="button" class="${cx('c-act-key', hit && 'is-hit', used && !hit && 'is-miss', (lost || h.won) && !used && 'is-off', fx(state, 'hangKey') && L?.k === k && 'is-pressed')}" data-action="hangGuess" data-k="${k}" ${off ? 'disabled' : ''} aria-label="${k}${hit ? ', correta' : used ? ', errada' : ''}">${k}</button>`;
   }).join('')}</div>`).join('');
 
-  const toastHtml = !L
-    ? '<span class="c-act-hang__idle">Toque nas teclas ou use o teclado do computador</span>'
-    : !h.won && !lost
-      ? `<span class="${cx('c-act-toast', L.hit ? 'c-act-toast--ok' : 'c-act-toast--bad', fx(state, 'hangKey') && 'is-in')}">${icon(L.hit ? 'check-circle' : 'x-circle', 16)}${L.hit ? `${L.hint ? 'Dica: ' : 'Boa! '}a letra ${L.k} aparece ${L.count > 1 ? `${L.count} vezes` : '1 vez'}` : `Não tem ${L.k} · o muro subiu`}</span>`
-      : '';
+  // Erros numa pill vermelha, como as das outras mecânicas (03/12/2026): "0/5 erros".
+  const tries = pill({ color: 'red', label: `${err}/${H.maxErrors} erros`, className: 'c-act-hang__tries' });
 
+  // 09/12/2026: sem a pill de acerto/erro da letra (desk, tablet e mobile); o resultado fica só para leitores de tela.
+  const feedback = L && !h.won && !lost
+    ? (L.hit ? `${L.hint ? 'Dica: a' : 'A'} letra ${L.k} aparece ${L.count > 1 ? `${L.count} vezes` : '1 vez'}` : `Não tem ${L.k}. O muro subiu`)
+    : '';
+
+  /* Estrutura do rascunho (03/12/2026): a pergunta; embaixo, a imagem do emparedado (o personagem e o muro subindo) à esquerda
+     e o segmento de resposta (as lacunas de cada palavra) à direita; o teclado embaixo dos dois, na largura toda. */
   return `<section class="c-act-card c-act-hang" aria-label="Emparedado">
-    ${head({ mech: 'Emparedado', task: 'Descubra a palavra', how: 'Toque nas letras ou use o teclado', title: esc(H.question), aside: `
-          ${pill({ color: 'grey', label: `${H.answer.split(' ').length} palavras · ${LETTERS.length} letras` })}
-          ${pill({ color: 'grey', label: `${revealed}/${LETTERS.length} descobertas` })}
-      ` })}
+    ${head({ mech: 'Emparedado', task: 'Descubra a palavra', how: 'Toque nas letras ou use o teclado', title: esc(H.question), aside: tries })}
+    <span class="u-sr-only" aria-live="polite">${feedback}</span>
     <div class="c-act-hang__layout">
-      <div class="c-act-hang__stage">
-        <div class="${cx('c-act-hang__frame', lost && 'is-lost', h.won && 'is-won', !lost && !h.won && left === 1 && 'is-warn', missFx && 'is-shake')}">
-          <div class="c-act-hang__scene">
-            <img class="c-act-hang__hero" src="${esc(H.image)}" alt="Personagem" />
-            <div class="c-act-hang__wall" style="height:${wall}%"></div>
-            ${missFx ? '<div class="c-act-hang__flash"></div>' : ''}
-            ${h.won ? `<span class="c-act-hang__escaped">${icon('check', 14)}Você escapou!</span>` : ''}
+      <div class="c-act-hang__top">
+        <div class="c-act-hang__stage">
+          <div class="${cx('c-act-hang__frame', lost && 'is-lost', h.won && 'is-won', !lost && !h.won && left === 1 && 'is-warn', missFx && 'is-shake')}">
+            <div class="c-act-hang__scene">
+              <img class="c-act-hang__hero" src="${esc(H.image)}" alt="Personagem" />
+              <div class="c-act-hang__wall" style="height:${wall}%"></div>
+              ${missFx ? '<div class="c-act-hang__flash"></div>' : ''}
+            </div>
           </div>
         </div>
-        <div class="c-act-hang__tries">
-          <span class="c-act-dots" aria-hidden="true">${Array.from({ length: H.maxErrors }, (_, i) => `<span class="${cx('c-act-dot', i < err && 'is-bad', !lost && left === 1 && i >= err && 'is-pulse')}"></span>`).join('')}</span>
-          <span class="${cx('c-act-hang__left', (lost || left === 1) && 'is-bad', !lost && left === 2 && 'is-warn')}">${lost ? 'Sem tentativas' : left === 1 ? 'Última chance!' : plural(left, 'tentativa restante', 'tentativas restantes')}</span>
+        <div class="c-act-hang__answer">
+          <div class="c-act-hang__words" aria-label="Palavra secreta: ${revealed} de ${LETTERS.length} letras descobertas">${slots}</div>
         </div>
       </div>
-      <div class="c-act-hang__play">
-        <div class="c-act-hang__words" aria-label="Palavra secreta">${slots}</div>
-        <div class="c-act-hang__toast" aria-live="polite">${toastHtml}</div>
-        <div class="c-act-keys">${keyboard}</div>
-      </div>
+      <div class="c-act-keys">${keyboard}</div>
     </div>
   </section>`;
 }
@@ -89,7 +86,8 @@ function guess(ctx, k, hint = false) {
   sfx(hit ? 'correct' : 'wrong');
   ctx.set({
     hang: { ...h, guessed: g, won, last: { k, hit, count, hint } },
-    streak: hit ? s.streak + 1 : 0,
+    // Sequência: conta a palavra inteira (descobriu soma 1, perdeu zera), não cada letra.
+    streak: won ? s.streak + 1 : lost ? 0 : s.streak,
     lives: lost ? Math.max(0, s.lives - 1) : s.lives,
     fx: { hangKey: true },
   });
@@ -126,8 +124,8 @@ export default {
   view,
   actions,
   footer: s => {
-    if (errorsOf(s.hang.guessed) >= H.maxErrors && s.justDone !== 4) return { label: 'Tentar de novo', action: 'hangRetry', ...verdict(false, { title: 'Emparedado!', why: `A resposta era “${H.answer}”.` }) };
-    if (s.hang.won && s.justDone === 4) return { ...defaultFooter(s), ...verdict(true, { why: `A resposta é “${H.answer}”.` }) };
+    if (errorsOf(s.hang.guessed) >= H.maxErrors && s.justDone !== 4) return { label: 'Tentar de novo', action: 'hangRetry', ...verdict(false, { title: 'Emparedado!', why: H.explain, topic: H.explainTitle }) };
+    if (s.hang.won && s.justDone === 4) return { ...defaultFooter(s), ...verdict(true, { why: H.explain, topic: H.explainTitle }) };
     return null;
   },
   keys: (ctx, e) => {

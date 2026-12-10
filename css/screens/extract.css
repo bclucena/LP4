@@ -2,21 +2,21 @@
 
 /* Cartão da lista */
 .c-ex-card {
-  margin: 8px;
-  padding: 8px;
+  margin: 16px 8px;
+  padding: 15px 7px; /* Figma: padding 16/8 com contorno interno, raio 8 (mobile e tablet) */
   border: 1px solid var(--color-surface-system-light);
-  border-radius: 12px;
+  border-radius: 8px;
   background-color: var(--color-background-default);
 }
 
 @media (min-width: 768px) {
-  .c-ex-card { margin: 16px 24px; padding: 12px 16px; }
+  .c-ex-card { margin: 16px 24px; }
 }
 
 @media (min-width: 1180px) {
   .c-ex-card {
     margin: 16px 0 0;
-    padding: 16px;
+    padding: 15px; /* 16 do Figma com o contorno por dentro */
     border-color: var(--color-border-default);
     border-radius: 16px;
   }
@@ -33,8 +33,9 @@
   align-items: center;
   gap: 4px;
   padding: 6px;
-  border: 1px solid var(--color-surface-system-soft);
+  border: 0;
   border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--color-surface-system-soft); /* contorno interno, como no Figma: 30px no mobile, 40 no desktop */
   background-color: var(--color-background-default);
   color: var(--color-surface-system-emphasis);
   font-size: 12px;
@@ -51,11 +52,11 @@
 @media (min-width: 1180px) {
   .c-ex-period {
     gap: 8px;
-    padding: 8px 12px;
+    padding: 10px 12px;
     border-radius: 12px;
     font-size: 14px;
     line-height: 20px;
-    font-weight: 500;
+    font-weight: 700;
   }
 }
 
@@ -97,7 +98,9 @@
 .c-ex-sheet .c-m-date { width: 100%; }
 
 /* ---------- Grupos por mês ---------- */
+/* Figma: 16 entre o Período e o 1º mês; entre meses 8 (mobile) e 16 (desktop); do mês à lista 8 e 16. */
 .c-ex-group { margin-top: 16px; }
+.c-ex-group + .c-ex-group { margin-top: 8px; }
 
 .c-ex-month {
   display: flex;
@@ -113,16 +116,17 @@
   display: none;
   flex: 1;
   height: 1px;
-  background-color: var(--color-border-default);
+  background-color: var(--color-background-muted);
 }
 
 @media (min-width: 1180px) {
-  .c-ex-group { margin-top: 20px; }
+  .c-ex-group + .c-ex-group { margin-top: 16px; }
+  .c-ex-group .c-ex-list { margin-top: 16px; }
   .c-ex-month__rule { display: block; }
 }
 
 .c-ex-list {
-  margin: 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -132,13 +136,25 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 12px 0;
+  padding: 8px 0;
 }
 
-.c-ex-row + .c-ex-row { border-top: 1px solid var(--color-border-default); }
+/* Divisor entre linhas (Figma: "div" recuado 40px no mobile, na largura toda no desktop). */
+.c-ex-row { position: relative; }
+.c-ex-row + .c-ex-row { margin-top: 9px; } /* mobile: 4 + divisor + 4 (Figma extractList gap 4) */
+.c-ex-row + .c-ex-row::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: 0;
+  left: 40px;
+  height: 1px;
+  background-color: var(--color-background-muted);
+}
 
 .c-ex-row__icon {
   display: flex;
+  margin-top: 2px;
   flex: none;
   align-items: center;
   justify-content: center;
@@ -154,8 +170,10 @@
   min-width: 0;
   flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
+
+.c-ex-row__icon .c-icon { width: 16px; height: 16px; }
 
 .c-ex-row__title {
   margin: 0;
@@ -181,6 +199,7 @@
   color: var(--color-text-secondary);
   font-size: 12px;
   line-height: 16px;
+  font-weight: 500;
 }
 
 /* Valores: pilha à direita no mobile, em linha no desktop */
@@ -196,7 +215,7 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  color: var(--color-green-600);
+  color: var(--color-border-success); /* Figma: texto e ícone em border/success */
   font-size: 12px;
   line-height: 16px;
   font-weight: 700;
@@ -204,29 +223,36 @@
 }
 
 .c-ex-amount .c-icon { width: 12px; height: 12px; }
-.c-ex-amount.is-negative { color: var(--color-red-500); }
+.c-ex-amount.is-negative { color: var(--color-text-negative); }
 
 @media (min-width: 1180px) {
+  /* Figma extractItem: 72px, padding 16, gap 8, fundo default com raio 12; entre linhas 8 + divisor + 8. */
   .c-ex-row {
     align-items: center;
-    gap: 12px;
-    padding: 24px 16px;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 12px;
+    background-color: var(--color-background-default);
   }
 
-  .c-ex-row__icon { width: 32px; height: 32px; border-radius: 12px; }
-  .c-ex-row__main { gap: 8px; }
+  .c-ex-row + .c-ex-row { margin-top: 17px; }
+  .c-ex-row + .c-ex-row::before { top: -9px; left: 0; }
+
+  .c-ex-row__icon { width: 32px; height: 32px; margin-top: 0; border-radius: 8px; }
+  .c-ex-row__icon .c-icon { width: 18px; height: 18px; }
+  .c-ex-row__main { gap: 4px; }
+  .c-ex-row__title { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
   .c-ex-row__title b,
   .c-ex-row__name { display: inline; }
-  .c-ex-row__sep { display: inline; }
-  .c-ex-row__title b { font-weight: 500; }
-  .c-ex-row__meta { font-size: 12px; }
+  /* Separador: ponto de 2px (Figma "bullet", icon/tertiary) */
+  .c-ex-row__sep { display: inline-block; width: 2px; height: 2px; border-radius: 50%; background-color: var(--color-icon-tertiary); }
 
-  .c-ex-row__values { flex-direction: row; align-items: center; gap: 12px; padding-right: 8px; }
+  .c-ex-row__values { flex-direction: row; align-items: center; gap: 8px; }
   .c-ex-amount { gap: 4px; font-size: 12px; line-height: 16px; }
   .c-ex-amount .c-icon { width: 16px; height: 16px; }
 }
 
-/* ---------- Carregando, vazio e rodapé ---------- */
+/* ---------- Carregando e vazio (a paginação é o paginationBar, js/components/pagination.js) ---------- */
 .c-ex-row--skeleton { align-items: center; }
 
 .c-ex-skel {
@@ -273,16 +299,3 @@
 
 .c-ex-empty button:hover { background-color: var(--color-surface-system-subtle); }
 
-.c-ex-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--color-border-default);
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.c-ex-footer b { color: var(--color-text-default); }

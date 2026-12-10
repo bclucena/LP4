@@ -16,20 +16,24 @@ const baseMembers = people.map((name, i) => ({
   last: `${30 - i} Out. 2027 · 20:00`,
 }));
 
-/** Filtro por curso (menu do header no desktop e sheet "Curso" abaixo de 1180). */
+/** Filtro por turma (Figma "dropdown-categoria" de B.Gestores; menu do header no desktop e sheet "Turma" abaixo de 1180). */
 export const courseOptions = [
-  { id: 'todos', label: 'Todos os cursos' },
-  { id: '1', label: 'LGPD na prática' },
-  { id: '2', label: 'UX & Design Thinking' },
-  { id: '3', label: 'Liderança em tempos de mudança' },
+  { id: 'todos', label: 'Todas as turmas' },
+  { id: '1', label: 'Turma de Inovação' },
+  { id: '2', label: 'Turma de Excelência' },
+  { id: '3', label: 'Turma de Desempenho' },
+  { id: '4', label: 'Turma de Novidades' },
+  { id: '5', label: 'Turma de Clássicos' },
+  { id: '6', label: 'Turma de Conhecimento' },
+  { id: '7', label: 'Turma de Sabedoria' },
 ];
 
 /** "Ordenar por" da lista no mobile (sem cabeçalhos de tabela): critério e sentido juntos. */
-export const userOrderOptions = [
-  { id: 'name-asc', label: 'Nome A-Z' }, { id: 'name-desc', label: 'Nome Z-A' },
-  { id: 'progress-desc', label: 'Maior progresso' }, { id: 'progress-asc', label: 'Menor progresso' },
+export const userOrderOptions = [ // ordem do Figma ("filtros mobile" de B.Gestores)
   { id: 'performance-desc', label: 'Maior performance' }, { id: 'performance-asc', label: 'Menor performance' },
-  { id: 'last-asc', label: 'Acesso mais recente' }, { id: 'last-desc', label: 'Acesso mais antigo' },
+  { id: 'progress-desc', label: 'Maior progresso' }, { id: 'progress-asc', label: 'Menor progresso' },
+  { id: 'name-asc', label: 'Nome A-Z' }, { id: 'name-desc', label: 'Nome Z-A' },
+  { id: 'last-asc', label: 'Acessos mais recentes' }, { id: 'last-desc', label: 'Acessos mais antigos' },
 ];
 
 /** 'progress-desc' vira { key: 'progress', dir: 'desc' }. */
@@ -38,7 +42,7 @@ export const toSort = id => {
   return { key: id.slice(0, i), dir: id.slice(i + 1) };
 };
 
-/** Usuários do curso escolhido (cada curso reduz o progresso e a performance), já ordenados. */
+/** Usuários da turma escolhida (cada turma reduz o progresso e a performance), já ordenados. */
 export function listMembers(course, sort) {
   const shift = course === 'todos' ? 0 : Number(course) * 9;
   const out = baseMembers.map(m => ({ ...m, progress: Math.max(0, m.progress - shift), performance: Math.max(0, m.performance - shift) }));
@@ -47,12 +51,12 @@ export function listMembers(course, sort) {
   return out.sort((a, b) => (sort.dir === 'asc' ? cmp(a, b) : cmp(b, a)));
 }
 
-/** Um usuário pelo id (os números ficam os mesmos de "Todos os cursos"). */
+/** Um usuário pelo id (os números ficam os mesmos de "Todas as turmas"). */
 export const memberById = id => baseMembers.find(m => m.id === id);
 
 /* ---------- Conteúdo navegável: rota > curso > módulo > atividade ---------- */
 export const kindLabel = { rota: 'Rotas de aprendizagem', curso: 'Curso', modulo: 'Módulo', atividade: 'Atividade' };
-export const kindIcon = { rota: 'layers', curso: 'book', modulo: 'box', atividade: 'activity' };
+export const kindIcon = { rota: 'package', curso: 'book', modulo: 'corner-down-right', atividade: 'activity' }; // ícones do Figma
 export const plural = { rota: 'Rotas', curso: 'Cursos', modulo: 'Módulos', atividade: 'Atividades' };
 export const singular = { rota: 'Rota de aprendizagem', curso: 'Curso', modulo: 'Módulo', atividade: 'Atividade' };
 export const childOf = { rota: 'curso', curso: 'modulo', modulo: 'atividade', atividade: null };
@@ -149,8 +153,3 @@ export const missionTitle = 'UX & Design Thinking: A importância da Experiênci
 /** Missões que passam pelo filtro de status (lista vazia = todas). */
 export const filterMissions = sel => missionList.filter(m => sel.length === 0 || sel.includes(m.state.id));
 
-/** Degradês dos selos de conquista (de cima para baixo). */
-export const badgeTones = [
-  ['var(--color-purple-500)', '#4338ca'], ['var(--color-yellow-400)', '#ea580c'], ['var(--color-purple-400)', '#a21caf'],
-  ['var(--color-red-500)', '#be123c'], ['#38bdf8', 'var(--color-blue-600)'],
-];

@@ -1,0 +1,469 @@
+/* Tutorial animado das mecânicas (01/12/2026; tweak "Tutorial animado"; js/screens/activity/tutorial.js).
+   Modal com um wireframe animado (palco 16:10) e os 3 passos da mecânica; o passo da vez acende junto com a animação.
+   Cada peça junta até 3 animações (visibilidade, destaque e crescimento) por variáveis (--an-vis, --an-hl, --an-grow), e os
+   estados (selecionado, certo, errado) ficam nos pseudo-elementos (::before e ::after), para uma peça poder ter mais de uma
+   reação. Os keyframes são gerados para as 3 fases (fase N: aperta em 12/42/72% e solta em 24/54/84% do loop). */
+
+.c-tut { --tut-loop: 10.5s; }
+/* Modal no padrão do design system (08/12/2026; o da "Confirmação de compra" da Loja, Figma "modal loja"): fundo branco do
+   design system, contorno de 1px, raio 16, respiro e vãos de 16; cabeçalho com ícone de 24 e título 14/20 em negrito, Fechar
+   com ícone de 16; botões no tamanho padrão, à direita. */
+.c-tut .c-act-dialog__scrim { background-color: color-mix(in srgb, var(--color-surface-dark) 40%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.c-tut__box { max-width: 560px; gap: 16px; padding: 16px; border: 1px solid var(--color-border-default); border-radius: var(--radius-2xl); background-color: var(--color-background-default); }
+/* Centralizado na altura livre abaixo da app bar (08/12/2026), não na tela toda: com a app bar à mostra, o modal desce a altura
+   dela (a partir de 768 a app bar recolhe depois de Iniciar; abaixo disso fica sempre). */
+#shell:not([data-hide-topbar]) .c-tut { padding-top: calc(var(--topbar-height, 64px) + 16px); }
+#shell:not([data-hide-topbar]) .c-tut__box { max-height: calc(100dvh - var(--topbar-height, 64px) - 32px); }
+@media (max-width: 767px) {
+  #shell .c-tut { padding-top: calc(var(--topbar-height, 44px) + 16px); }
+  #shell .c-tut__box { max-height: calc(100dvh - var(--topbar-height, 44px) - 32px); }
+}
+.c-tut__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.c-tut__title { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-tut__title .c-icon { flex: none; color: var(--color-text-brand); }
+.c-tut__close { display: flex; flex: none; padding: 4px; border-radius: var(--radius-lg); color: var(--color-icon-default); transition: background-color 0.15s; }
+.c-tut__close:hover { background-color: var(--color-surface-system-subtle); }
+
+/* Palco: coordenadas em % (--x, --y, --w, --h) */
+.c-tut__stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-background-subtle); /* 08/12/2026: o cinza claro do design system, liso (era branco pontilhado) */
+  container-type: inline-size;
+}
+.c-tut-b {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--w) * 1%);
+  height: calc(var(--h) * 1%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  isolation: isolate;
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+}
+.c-tut-b > * { position: relative; z-index: 1; }
+.c-tut-text { font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Linha do tempo: as animações de cada peça (vazias quando a peça não tem a classe) */
+.c-tut-b, .c-tut__step, .c-tut__n, .c-tut-b::before, .c-tut-b::after, .c-tut-cursor, .c-tut-cursor__ring {
+  animation-duration: var(--tut-loop);
+  animation-delay: var(--tut-delay, 0ms);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}
+.c-tut-b { animation-name: var(--an-vis, none), var(--an-hl, none), var(--an-grow, none); }
+.c-tut__step { animation-name: var(--an-hl, none); }
+.c-tut__n { animation-name: var(--an-n, none); }
+.c-tut-b::before, .c-tut-b::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border-radius: inherit;
+  border: 1.5px solid transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+.c-tut-b::before { animation-name: var(--an-sel, none); border-color: var(--color-surface-system-default); background-color: var(--color-surface-system-subtle); }
+.c-tut-b::after { animation-name: var(--an-ok, none); border-color: var(--color-border-success); background-color: var(--color-background-success); }
+.c-tut-b[class*="t-bad-"]::after { border-color: var(--color-border-error); background-color: var(--color-background-error); }
+.c-tut-b[class*="t-ok-"], .c-tut-b[class*="t-bad-"], .c-tut-b[class*="t-sel-"] { color: var(--color-text-default); }
+
+/* Peças */
+.c-tut-line { height: 3.2%; min-height: 6px; border-radius: 999px; background-color: var(--color-border-default); }
+.c-tut-line--strong { background-color: var(--color-border-strong); }
+.c-tut-card { border: 1px solid var(--color-border-subtle); background-color: var(--color-surface-elevated); justify-content: flex-start; padding: 0 4%; color: var(--color-text-default); }
+.c-tut-btn { border-radius: 999px; background-color: var(--color-action); color: var(--color-on-action); }
+.c-tut-btn::after { border-radius: 999px; }
+.c-tut-btn[class*="t-ok-"]::after { background-color: var(--color-background-success); }
+.c-tut-opt { justify-content: flex-start; gap: 8px; padding: 0 2%; border: 1px solid var(--color-border-default); background-color: var(--color-surface-elevated); }
+.c-tut-opt__letter { display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: var(--radius-sm); background-color: var(--color-background-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 700; }
+.c-tut-opt__line { display: block; width: calc(var(--lw) * 1%); height: 6px; border-radius: 999px; background-color: var(--color-border-default); }
+.c-tut-mark { border-radius: 999px; background-color: var(--color-icon-success); color: var(--color-icon-on-color); }
+.c-tut-mark--big { box-shadow: var(--shadow-md); }
+.c-tut-img { border-radius: var(--radius-md); background: linear-gradient(160deg, var(--color-surface-system-subtle), var(--color-surface-system-soft)); color: var(--color-text-brand); }
+.c-tut-dot { border-radius: 999px; background-color: var(--color-border-default); height: auto; aspect-ratio: 1; }
+.c-tut-dot--on { background-color: var(--color-action); }
+.c-tut-cell { border: 1px solid var(--color-border-subtle); color: var(--color-text-default); } /* sem fundo: a faixa da seleção aparece por trás */
+.c-tut-stripe { border-radius: 999px; background-color: var(--color-surface-system-subtle); border: 1.5px solid var(--color-surface-system-default); transform-origin: left center; }
+.c-tut-chip { border-radius: 999px; border: 1px solid var(--color-border-default); background-color: var(--color-surface-elevated); color: var(--color-text-default); }
+.c-tut-chip::before, .c-tut-chip::after { border-radius: 999px; }
+.c-tut-chip--strike[class*="t-ok-"] .c-tut-text { text-decoration: line-through; }
+.c-tut-chip--timer { background-color: var(--color-background-subtle); }
+.c-tut-chip--ok { border-color: var(--color-border-success); background-color: var(--color-background-success); color: var(--color-text-success); }
+.c-tut-caption { justify-content: flex-start; color: var(--color-text-secondary); }
+.c-tut-key { border: 1px solid var(--color-border-default); background-color: var(--color-surface-elevated); color: var(--color-text-default); box-shadow: 0 1px 0 var(--color-border-default); }
+.c-tut-slot { border-radius: 0; border-bottom: 2px solid var(--color-border-strong); }
+.c-tut-slot__letter { color: var(--color-text-default); }
+.c-tut-err { border-radius: var(--radius-sm); background-color: var(--color-border-default); }
+.c-tut-memback { border-radius: var(--radius-lg); background-color: var(--color-surface-system-default); color: var(--color-icon-on-system); }
+.c-tut-memface::after { border-width: 2px; }
+.c-tut-memface { border-radius: var(--radius-lg); border: 1px solid var(--color-border-default); background-color: var(--color-surface-elevated); color: var(--color-text-brand); }
+.c-tut-blank { border-radius: var(--radius-sm); border: 1.5px dashed var(--color-border-strong); }
+.c-tut-blank--fill { border: 1.5px solid var(--color-border-success); background-color: var(--color-background-success); color: var(--color-text-success); }
+.c-tut-zone { flex-direction: column; justify-content: flex-start; border: 1.5px dashed var(--color-border-default); background-color: var(--color-surface-elevated); border-radius: var(--radius-lg); overflow: hidden; }
+.c-tut-zone__head { align-self: stretch; display: flex; justify-content: center; padding: 2px 0; }
+.c-tut-zone--ok .c-tut-zone__head { background-color: var(--color-background-success); color: var(--color-text-success); }
+.c-tut-zone--bad .c-tut-zone__head { background-color: var(--color-background-error); color: var(--color-text-error); }
+.c-tut-ghost { transform: translate(-50%, -50%) rotate(-3deg); box-shadow: var(--shadow-md); z-index: 2; opacity: 0; }
+.c-tut-row { justify-content: flex-start; gap: 8px; padding: 0 2%; border: 1px solid var(--color-border-default); background-color: var(--color-surface-elevated); color: var(--color-text-default); }
+.c-tut-row > .c-icon { margin-left: auto; color: var(--color-icon-secondary); }
+.c-tut-row__n { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 999px; background-color: var(--color-background-subtle); font-size: 12px; line-height: 16px; font-weight: 700; }
+.c-tut-hint { border-radius: var(--radius-lg); pointer-events: none; }
+.c-tut-board { border: 1.5px dashed var(--color-border-strong); border-radius: var(--radius-md); }
+.c-tut-piece { border-radius: 0; border: 1px solid var(--color-surface-elevated); }
+.c-tut-piece--0 { background-color: var(--color-surface-system-soft); }
+.c-tut-piece--1 { background-color: var(--color-surface-system-muted); }
+.c-tut-piece--2 { background-color: var(--color-surface-system-subtle); }
+.c-tut-piece--3 { background-color: var(--color-surface-system-accent); }
+.c-tut-piece--4 { background-color: var(--color-surface-system-default); }
+.c-tut-piece--5 { background-color: var(--color-surface-system-emphasis); }
+.c-tut-scene { border-radius: var(--radius-md); border: 1px solid var(--color-border-subtle); background: linear-gradient(var(--color-background-info), var(--color-surface-elevated)); overflow: hidden; }
+.c-tut-sun { border-radius: 999px; background-color: var(--color-icon-warning); }
+.c-tut-hill { border-radius: 50% 50% 0 0; background-color: var(--color-background-success); border: 1px solid var(--color-border-success); }
+.c-tut-house { border-radius: 2px; background-color: var(--color-surface-system-soft); border: 1px solid var(--color-border-default); }
+.c-tut-tree { border-radius: 999px 999px 2px 2px; background-color: var(--color-icon-success); }
+.c-tut-ring { border-radius: 999px; border: 2.5px solid var(--color-border-error); }
+.c-tut-choice { border-radius: var(--radius-lg); border: 1px solid var(--color-border-default); background-color: var(--color-surface-elevated); color: var(--color-text-default); }
+.c-tut-poll { justify-content: flex-start; gap: 8px; padding: 0 2%; border: 1px solid var(--color-border-default); background-color: var(--color-surface-elevated); }
+.c-tut-poll__radio { flex: none; width: 12px; height: 12px; border-radius: 999px; border: 1.5px solid var(--color-border-strong); }
+.c-tut-bar { justify-content: flex-start; border-radius: var(--radius-md) 0 0 var(--radius-md); background-color: var(--color-surface-system-soft); opacity: 0.8; transform-origin: left center; pointer-events: none; }
+.c-tut-pct { color: var(--color-text-brand); }
+.c-tut-field { border: 1px solid var(--color-border-default); background-color: var(--color-surface-elevated); border-radius: var(--radius-md); }
+.c-tut-line[class*="t-grow-"] { transform-origin: left center; background-color: var(--color-border-strong); }
+.c-tut-tile { border: 1px solid var(--color-border-default); background-color: var(--color-surface-elevated); border-radius: var(--radius-lg); }
+.c-tut-step-pill { border-radius: 999px; background-color: var(--color-background-subtle); color: var(--color-text-secondary); }
+.c-tut-step-pill--on { background-color: var(--color-action); color: var(--color-on-action); }
+.c-tut-step-pill::before, .c-tut-step-pill::after { border-radius: 999px; }
+
+/* Dedo */
+.c-tut-cursor { position: absolute; z-index: 5; width: 22px; height: 22px; pointer-events: none; animation-name: tut-cursor; }
+.c-tut-cursor__dot { position: absolute; inset: 0; border-radius: 999px; border: 2px solid var(--color-surface-elevated); background-color: var(--color-surface-dark); opacity: 0.85; box-shadow: var(--shadow-md); }
+.c-tut-cursor__ring { position: absolute; inset: -6px; border-radius: 999px; border: 2px solid var(--color-surface-system-default); opacity: 0; }
+
+/* Passos */
+.c-tut__steps { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.c-tut__step { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius-lg); color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 500; }
+.c-tut__n { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 999px; background-color: var(--color-background-subtle); font-size: 12px; line-height: 16px; font-weight: 700; }
+.c-tut__actions { justify-content: flex-end; gap: 8px; }
+.c-tut__actions > * { flex: 0 0 auto; }
+
+@media (max-width: 767px) {
+  .c-tut__step { font-size: 12px; line-height: 16px; }
+  .c-tut__actions .c-button { flex: 1; }
+}
+
+/* Movimento reduzido: sem animação; o palco mostra o resultado final e os passos ficam todos visíveis. */
+@media (prefers-reduced-motion: reduce) {
+  .c-tut-b, .c-tut__step, .c-tut__n, .c-tut-b::before, .c-tut-b::after, .c-tut-cursor__ring { animation: none; }
+  .c-tut-cursor { display: none; }
+  .c-tut-b[class*="t-off-"], .c-tut-ghost { opacity: 0; }
+  .c-tut-b[class*="t-ok-"]::after, .c-tut-b[class*="t-bad-"]::after { opacity: 1; }
+}
+
+/* Slideshow: o tópico sai para a esquerda e o seguinte entra pela direita durante o arraste da fase 2 */
+/* t-gone-N: some quando a fase N solta (troca no lugar, sem buraco durante o arraste) */
+.t-gone-1 { --an-vis: tut-gone-1; }
+.t-gone-2 { --an-vis: tut-gone-2; }
+.t-gone-3 { --an-vis: tut-gone-3; }
+.t-out-2 { --an-vis: tut-out-2; }
+.t-in-2 { --an-vis: tut-in-2; }
+.t-on-1 { --an-vis: tut-on-1; }
+.t-off-1 { --an-vis: tut-off-1; }
+.t-hl-1 { --an-hl: tut-hl-1; }
+.t-grow-1 { --an-grow: tut-grow-1; }
+.t-grow-1.c-tut-late { --an-grow: tut-grow-1b; }
+.t-grow-1.c-tut-later { --an-grow: tut-grow-1c; }
+.t-ghost-1 { --an-vis: tut-ghost-1; }
+.t-sel-1 { --an-sel: tut-st-1; }
+.t-ok-1, .t-bad-1 { --an-ok: tut-st-1; }
+.c-tut__step.t-hl-1 { --an-hl: tut-step-1; --an-n: tut-stepn-1; }
+.c-tut-cursor__ring--1 { animation-name: tut-ring-1; }
+.t-on-2 { --an-vis: tut-on-2; }
+.t-off-2 { --an-vis: tut-off-2; }
+.t-hl-2 { --an-hl: tut-hl-2; }
+.t-grow-2 { --an-grow: tut-grow-2; }
+.t-grow-2.c-tut-late { --an-grow: tut-grow-2b; }
+.t-grow-2.c-tut-later { --an-grow: tut-grow-2c; }
+.t-ghost-2 { --an-vis: tut-ghost-2; }
+.t-sel-2 { --an-sel: tut-st-2; }
+.t-ok-2, .t-bad-2 { --an-ok: tut-st-2; }
+.c-tut__step.t-hl-2 { --an-hl: tut-step-2; --an-n: tut-stepn-2; }
+.c-tut-cursor__ring--2 { animation-name: tut-ring-2; }
+.t-on-3 { --an-vis: tut-on-3; }
+.t-off-3 { --an-vis: tut-off-3; }
+.t-hl-3 { --an-hl: tut-hl-3; }
+.t-grow-3 { --an-grow: tut-grow-3; }
+.t-grow-3.c-tut-late { --an-grow: tut-grow-3b; }
+.t-grow-3.c-tut-later { --an-grow: tut-grow-3c; }
+.t-ghost-3 { --an-vis: tut-ghost-3; }
+.t-sel-3 { --an-sel: tut-st-3; }
+.t-ok-3, .t-bad-3 { --an-ok: tut-st-3; }
+.c-tut__step.t-hl-3 { --an-hl: tut-step-3; --an-n: tut-stepn-3; }
+.c-tut-cursor__ring--3 { animation-name: tut-ring-3; }
+
+@keyframes tut-cursor {
+  0% { left: 96%; top: 98%; opacity: 0; transform: translate(-50%, -50%) scale(1); }
+  3% { left: 96%; top: 98%; opacity: 1; }
+  10% { left: calc(var(--a1x) * 1%); top: calc(var(--a1y) * 1%); transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  12% { left: calc(var(--a1x) * 1%); top: calc(var(--a1y) * 1%); transform: translate(-50%, -50%) scale(0.82); }
+  22% { left: calc(var(--b1x) * 1%); top: calc(var(--b1y) * 1%); transform: translate(-50%, -50%) scale(0.82); }
+  24% { left: calc(var(--b1x) * 1%); top: calc(var(--b1y) * 1%); transform: translate(-50%, -50%) scale(1); }
+  40% { left: calc(var(--a2x) * 1%); top: calc(var(--a2y) * 1%); transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  42% { left: calc(var(--a2x) * 1%); top: calc(var(--a2y) * 1%); transform: translate(-50%, -50%) scale(0.82); }
+  52% { left: calc(var(--b2x) * 1%); top: calc(var(--b2y) * 1%); transform: translate(-50%, -50%) scale(0.82); }
+  54% { left: calc(var(--b2x) * 1%); top: calc(var(--b2y) * 1%); transform: translate(-50%, -50%) scale(1); }
+  70% { left: calc(var(--a3x) * 1%); top: calc(var(--a3y) * 1%); transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  72% { left: calc(var(--a3x) * 1%); top: calc(var(--a3y) * 1%); transform: translate(-50%, -50%) scale(0.82); }
+  82% { left: calc(var(--b3x) * 1%); top: calc(var(--b3y) * 1%); transform: translate(-50%, -50%) scale(0.82); }
+  84% { left: calc(var(--b3x) * 1%); top: calc(var(--b3y) * 1%); transform: translate(-50%, -50%) scale(1); }
+  92% { left: calc(var(--b3x) * 1%); top: calc(var(--b3y) * 1%); opacity: 1; }
+  96% { left: calc(var(--b3x) * 1%); top: calc(var(--b3y) * 1%); opacity: 0; }
+  100% { left: 96%; top: 98%; opacity: 0; }
+}
+
+@keyframes tut-ring-1 {
+  0%, 11.9% { opacity: 0; transform: scale(0.4); }
+  12% { opacity: 0.7; transform: scale(0.4); }
+  21%, 100% { opacity: 0; transform: scale(2.4); }
+}
+
+@keyframes tut-on-1 {
+  0%, 23.9% { opacity: 0; transform: scale(0.92); }
+  26%, 92% { opacity: 1; transform: scale(1); }
+  96%, 100% { opacity: 0; transform: scale(1); }
+}
+
+@keyframes tut-off-1 {
+  0%, 12% { opacity: 1; }
+  13%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes tut-st-1 {
+  0%, 23.9% { opacity: 0; }
+  25%, 92% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+
+@keyframes tut-hl-1 {
+  0%, 1% { box-shadow: 0 0 0 0 transparent; }
+  4%, 27% { box-shadow: 0 0 0 2px var(--color-surface-system-default); }
+  30%, 100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@keyframes tut-step-1 {
+  0%, 1% { background-color: transparent; color: var(--color-text-secondary); }
+  4%, 27% { background-color: var(--color-surface-system-subtle); color: var(--color-text-default); }
+  30%, 100% { background-color: transparent; color: var(--color-text-secondary); }
+}
+
+@keyframes tut-stepn-1 {
+  0%, 1% { background-color: var(--color-background-subtle); color: var(--color-text-secondary); }
+  4%, 27% { background-color: var(--color-action); color: var(--color-on-action); }
+  30%, 100% { background-color: var(--color-background-subtle); color: var(--color-text-secondary); }
+}
+
+@keyframes tut-grow-1 {
+  0%, 12% { transform: scaleX(0); opacity: 1; }
+  22%, 92% { transform: scaleX(1); opacity: 1; }
+  96% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes tut-grow-1b {
+  0%, 16% { transform: scaleX(0); opacity: 1; }
+  26%, 92% { transform: scaleX(1); opacity: 1; }
+  96% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes tut-grow-1c {
+  0%, 20% { transform: scaleX(0); opacity: 1; }
+  30%, 92% { transform: scaleX(1); opacity: 1; }
+  96% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes tut-ghost-1 {
+  0%, 11.9% { opacity: 0; left: calc(var(--a1x) * 1%); top: calc(var(--a1y) * 1%); }
+  12% { opacity: 0.95; left: calc(var(--a1x) * 1%); top: calc(var(--a1y) * 1%); }
+  22% { opacity: 0.95; left: calc(var(--b1x) * 1%); top: calc(var(--b1y) * 1%); }
+  23%, 100% { opacity: 0; left: calc(var(--b1x) * 1%); top: calc(var(--b1y) * 1%); }
+}
+
+@keyframes tut-ring-2 {
+  0%, 41.9% { opacity: 0; transform: scale(0.4); }
+  42% { opacity: 0.7; transform: scale(0.4); }
+  51%, 100% { opacity: 0; transform: scale(2.4); }
+}
+
+@keyframes tut-on-2 {
+  0%, 53.9% { opacity: 0; transform: scale(0.92); }
+  56%, 92% { opacity: 1; transform: scale(1); }
+  96%, 100% { opacity: 0; transform: scale(1); }
+}
+
+@keyframes tut-off-2 {
+  0%, 42% { opacity: 1; }
+  43%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes tut-st-2 {
+  0%, 53.9% { opacity: 0; }
+  55%, 92% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+
+@keyframes tut-hl-2 {
+  0%, 31% { box-shadow: 0 0 0 0 transparent; }
+  34%, 57% { box-shadow: 0 0 0 2px var(--color-surface-system-default); }
+  60%, 100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@keyframes tut-step-2 {
+  0%, 31% { background-color: transparent; color: var(--color-text-secondary); }
+  34%, 57% { background-color: var(--color-surface-system-subtle); color: var(--color-text-default); }
+  60%, 100% { background-color: transparent; color: var(--color-text-secondary); }
+}
+
+@keyframes tut-stepn-2 {
+  0%, 31% { background-color: var(--color-background-subtle); color: var(--color-text-secondary); }
+  34%, 57% { background-color: var(--color-action); color: var(--color-on-action); }
+  60%, 100% { background-color: var(--color-background-subtle); color: var(--color-text-secondary); }
+}
+
+@keyframes tut-grow-2 {
+  0%, 42% { transform: scaleX(0); opacity: 1; }
+  52%, 92% { transform: scaleX(1); opacity: 1; }
+  96% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes tut-grow-2b {
+  0%, 46% { transform: scaleX(0); opacity: 1; }
+  56%, 92% { transform: scaleX(1); opacity: 1; }
+  96% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes tut-grow-2c {
+  0%, 50% { transform: scaleX(0); opacity: 1; }
+  60%, 92% { transform: scaleX(1); opacity: 1; }
+  96% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes tut-ghost-2 {
+  0%, 41.9% { opacity: 0; left: calc(var(--a2x) * 1%); top: calc(var(--a2y) * 1%); }
+  42% { opacity: 0.95; left: calc(var(--a2x) * 1%); top: calc(var(--a2y) * 1%); }
+  52% { opacity: 0.95; left: calc(var(--b2x) * 1%); top: calc(var(--b2y) * 1%); }
+  53%, 100% { opacity: 0; left: calc(var(--b2x) * 1%); top: calc(var(--b2y) * 1%); }
+}
+
+@keyframes tut-ring-3 {
+  0%, 71.9% { opacity: 0; transform: scale(0.4); }
+  72% { opacity: 0.7; transform: scale(0.4); }
+  81%, 100% { opacity: 0; transform: scale(2.4); }
+}
+
+@keyframes tut-on-3 {
+  0%, 83.9% { opacity: 0; transform: scale(0.92); }
+  86%, 92% { opacity: 1; transform: scale(1); }
+  96%, 100% { opacity: 0; transform: scale(1); }
+}
+
+@keyframes tut-off-3 {
+  0%, 72% { opacity: 1; }
+  73%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes tut-st-3 {
+  0%, 83.9% { opacity: 0; }
+  85%, 92% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+
+@keyframes tut-hl-3 {
+  0%, 61% { box-shadow: 0 0 0 0 transparent; }
+  64%, 87% { box-shadow: 0 0 0 2px var(--color-surface-system-default); }
+  90%, 100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@keyframes tut-step-3 {
+  0%, 61% { background-color: transparent; color: var(--color-text-secondary); }
+  64%, 87% { background-color: var(--color-surface-system-subtle); color: var(--color-text-default); }
+  90%, 100% { background-color: transparent; color: var(--color-text-secondary); }
+}
+
+@keyframes tut-stepn-3 {
+  0%, 61% { background-color: var(--color-background-subtle); color: var(--color-text-secondary); }
+  64%, 87% { background-color: var(--color-action); color: var(--color-on-action); }
+  90%, 100% { background-color: var(--color-background-subtle); color: var(--color-text-secondary); }
+}
+
+@keyframes tut-grow-3 {
+  0%, 72% { transform: scaleX(0); opacity: 1; }
+  82%, 92% { transform: scaleX(1); opacity: 1; }
+  96% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes tut-grow-3b {
+  0%, 76% { transform: scaleX(0); opacity: 1; }
+  86%, 92% { transform: scaleX(1); opacity: 1; }
+  96% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes tut-grow-3c {
+  0%, 80% { transform: scaleX(0); opacity: 1; }
+  90%, 92% { transform: scaleX(1); opacity: 1; }
+  96% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes tut-ghost-3 {
+  0%, 71.9% { opacity: 0; left: calc(var(--a3x) * 1%); top: calc(var(--a3y) * 1%); }
+  72% { opacity: 0.95; left: calc(var(--a3x) * 1%); top: calc(var(--a3y) * 1%); }
+  82% { opacity: 0.95; left: calc(var(--b3x) * 1%); top: calc(var(--b3y) * 1%); }
+  83%, 100% { opacity: 0; left: calc(var(--b3x) * 1%); top: calc(var(--b3y) * 1%); }
+}
+
+@keyframes tut-out-2 {
+  0%, 42% { transform: translateX(0); opacity: 1; }
+  52% { transform: translateX(-100cqw); opacity: 0; }
+  96% { transform: translateX(-100cqw); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+@keyframes tut-in-2 {
+  0%, 42% { transform: translateX(100cqw); opacity: 0; }
+  52%, 92% { transform: translateX(0); opacity: 1; }
+  96% { transform: translateX(0); opacity: 0; }
+  100% { transform: translateX(100cqw); opacity: 0; }
+}
+@keyframes tut-gone-1 {
+  0%, 24% { opacity: 1; }
+  25%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes tut-gone-2 {
+  0%, 54% { opacity: 1; }
+  55%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes tut-gone-3 {
+  0%, 84% { opacity: 1; }
+  85%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}

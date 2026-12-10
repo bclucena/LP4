@@ -2,6 +2,7 @@ import { createView, onEscape } from '../core/view.js';
 import { profileMenu, LANGS } from '../components/profile-menu.js';
 import { getAppearance, setAppearance } from '../core/appearance.js';
 import { soundOn, setSound, sfx } from '../core/sound.js';
+import { openCreationAssistant } from '../components/creation-assistant.js';
 
 /* Menu do perfil na app bar: um createView por pílula (mobile e desktop), com estado próprio, para abrir e fechar sem
    refazer a casca (o que remontaria a tela da área). Tema e contraste vão para js/core/appearance.js; o idioma fica só
@@ -46,6 +47,8 @@ export function mountProfiles(root) {
       actions: {
         toggleProfile: ctx => ctx.set({ open: !ctx.state.open, fresh: !ctx.state.open }),
         closeProfile: ctx => close(ctx, { focusPill: true }),
+        // Provisório: "Histórico de atividades" abre o Assistente de Criação (modal com scrim).
+        openAssistant: ctx => { close(ctx, { focusPill: true }); openCreationAssistant(); },
         pickLang: (ctx, el) => { saveLang(el.dataset.id); ctx.set({ lang: el.dataset.id }); },
         pickTheme: (ctx, el) => { setAppearance({ mode: el.dataset.id }); ctx.render(); },
         toggleContrast: ctx => { setAppearance({ contrast: !getAppearance().contrast }); ctx.render(); },

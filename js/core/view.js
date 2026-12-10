@@ -11,6 +11,7 @@
 //     data-action="nome"  → clique       data-input="nome"  → digitação (input)
 //     data-change="nome"  → mudança      data-key="nome"    → liga o foco ao mesmo campo depois de refazer o HTML
 //     data-scroll-key     → guarda a rolagem do elemento entre renderizações
+//     data-keep="nome"    → mantém o mesmo elemento entre renderizações (iframes não recarregam)
 // - Quem usa Angular depois: o estado vira signals, a `view` vira o template e as `actions` viram os handlers de (click).
 
 import { watchBreakpoints } from './media.js';
@@ -32,19 +33,38 @@ export function createView(root, { state, view, actions = {}, breakpoints = [768
       ctx.render();
     },
     render() {
+      // Um elemento mantido (data-keep) está em tela cheia (ex.: vídeo do YouTube): movê-lo tiraria da tela cheia. O estado já
+      // mudou; a tela é refeita quando a pessoa sair da tela cheia.
+      const fs = document.fullscreenElement;
+      if (fs && root.contains(fs) && fs.closest('[data-keep]')) {
+        if (!ctx.fsWait) {
+          ctx.fsWait = true;
+          const after = () => {
+            if (document.fullscreenElement) return;
+            document.removeEventListener('fullscreenchange', after);
+            ctx.fsWait = false;
+            ctx.render();
+          };
+          document.addEventListener('fullscreenchange', after);
+        }
+        return;
+      }
       const focus = captureFocus(root);
       const scrolls = captureScroll(root);
+      const kept = parkKept(root);
       root.innerHTML = view(ctx.state, ctx);
+      restoreKept(root, kept);
       restoreScroll(root, scrolls);
       restoreFocus(root, focus);
       // `fresh` só vale para a renderização em que foi ligado (abrir um painel ou menu): evita animar de novo a cada re-render.
       ctx.state.fresh = false;
       onRender?.(ctx);
     },
-    /** Ouvinte global (document) que sai junto com a tela: ctx.listen('keydown', fn). */
-    listen(type, handler, target = document) {
-      target.addEventListener(type, handler);
-      globals.push(() => target.removeEventListener(type, handler));
+    /** Ouvinte global (document) que sai junto com a tela: ctx.listen('keydown', fn). `options` vai para o addEventListener
+        (ex.: true para ouvir na captura, antes da delegação da raiz). */
+    listen(type, handler, target = document, options) {
+      target.addEventListener(type, handler, options);
+      globals.push(() => target.removeEventListener(type, handler, options));
     },
     destroy() {
       stop?.();
@@ -90,6 +110,38 @@ function restoreFocus(root, focus) {
   if (!el) return;
   el.focus({ preventScroll: true });
   if (focus.start !== null) el.setSelectionRange(focus.start, focus.end);
+}
+
+/* data-keep="chave" (08/12/2026): o elemento sobrevive às renderizações em vez de ser recriado. Serve para iframes (o PDF no
+   visualizador do navegador), que recarregariam e piscariam a cada ctx.set. Antes de refazer o HTML, o elemento é levado
+   para um estacionamento fora da raiz com moveBefore (move sem descarregar o iframe; Chrome 133+); depois, volta para o lugar
+   do novo elemento de mesma chave, que é descartado. Sem moveBefore, o elemento é movido do jeito comum (canvas e o resto
+   continuam; só um iframe recarregaria). Se a chave sumir da tela, o elemento sai. */
+let lot = null;
+const move = (parent, el, ref) => (typeof parent.moveBefore === 'function' ? parent.moveBefore(el, ref) : parent.insertBefore(el, ref));
+function parkKept(root) {
+  const els = [...root.querySelectorAll('[data-keep]')];
+  if (!els.length) return [];
+  if (!lot?.isConnected) {
+    lot = document.createElement('div');
+    lot.hidden = true;
+    document.body.append(lot);
+  }
+  // A rolagem de dentro (ex.: as páginas do PDF) volta a 0 quando o elemento sai da página; guarda para devolver depois.
+  const scrolled = els.flatMap(el => [el, ...el.querySelectorAll('*')].filter(n => n.scrollTop || n.scrollLeft).map(n => [n, n.scrollLeft, n.scrollTop]));
+  for (const el of els) move(lot, el, null);
+  return Object.assign(els, { scrolled });
+}
+
+function restoreKept(root, kept) {
+  if (!kept.length) return;
+  for (const old of kept) {
+    const slot = root.querySelector(`[data-keep="${CSS.escape(old.dataset.keep)}"]`);
+    if (slot) move(slot.parentNode, old, slot);
+    if (slot) slot.remove();
+    else old.remove();
+  }
+  for (const [n, left, top] of kept.scrolled) if (n.isConnected) { n.scrollLeft = left; n.scrollTop = top; }
 }
 
 function captureScroll(root) {

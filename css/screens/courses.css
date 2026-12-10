@@ -1,4 +1,4 @@
-/* Cursos (js/screens/courses.js). Cortes: 768 tablet (3 colunas), 1000 (4 colunas), 1180 desktop (cards grandes). */
+/* Cursos (js/screens/courses.js). Cortes: 768 tablet (3 colunas), 1000 cards grandes (3 colunas), 1180 desktop, 1920 (4 colunas). */
 
 .c-courses-swipe {
   touch-action: pan-y;
@@ -7,16 +7,24 @@
 /* ---------- Grades ---------- */
 .c-course-grid--desktop {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(336px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* Figma: 3 colunas de 1179 a 1440 (cards de 366, 287, 333 e 343) */
   gap: 16px;
   margin-top: 16px;
+}
+
+@media (max-width: 1179px) {
+  .c-course-grid--desktop { margin-top: 0; padding: 16px 24px; }
+}
+
+@media (min-width: 1920px) {
+  .c-course-grid--desktop { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .c-course-grid--compact {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 8px;
+  gap: 8px; /* Figma: 8 entre os cards, 16 abaixo do menu top, 8 nas laterais (24 no tablet) */
+  padding: 16px 8px;
 }
 
 @media (min-width: 768px) {
@@ -26,19 +34,13 @@
   }
 }
 
-@media (min-width: 1000px) {
-  .c-course-grid--compact {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 /* ---------- Card do desktop ---------- */
 .c-course-card {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--color-border-default);
   border-radius: 16px;
   background-color: var(--color-background-default);
   transition: box-shadow 0.15s ease-out;
@@ -48,6 +50,17 @@
 .c-course-card:hover,
 .c-course-compact:hover {
   box-shadow: var(--shadow-md);
+}
+
+/* Contorno por dentro, como no Figma: a imagem encosta na borda do card (343x193 em 1440). */
+.c-course-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  border: 1px solid var(--color-border-default);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .c-course-card__top {
@@ -124,6 +137,7 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  margin-bottom: 8px; /* Figma cardTitle: caixa de 48 para as duas linhas de 20 */
   color: var(--color-text-primary);
   font-size: 14px;
   line-height: 20px;
@@ -162,13 +176,24 @@
 
 /* ---------- Card compacto ---------- */
 .c-course-compact {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--color-border-default);
   border-radius: 8px;
   background-color: var(--color-background-default);
+}
+
+/* Contorno por dentro (Figma "card home cursos mobile"): a imagem fica com 152x86 a 8px da borda, em 168 de largura. */
+.c-course-compact::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  border: 1px solid var(--color-border-default);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .c-course-compact__top {

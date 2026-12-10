@@ -14,11 +14,15 @@
 @import url('./components/misc.css');
 @import url('./components/search.css');
 @import url('./components/feedback.css');
+@import url('./components/empty-state.css');
 @import url('./components/rail.css');
 @import url('./components/mobile.css');
 @import url('./components/mobile-sheets.css');
 @import url('./components/profile-menu.css');
 @import url('./components/tweaks.css');
+@import url('./components/creation-assistant.css');
+@import url('./components/image-viewer.css');
+@import url('./components/pdf-viewer.css');
 
 @import url('./shell.css');
 
@@ -26,12 +30,14 @@
 @import url('./screens/courses.css');
 @import url('./screens/team.css');
 @import url('./screens/missions.css');
+@import url('./screens/mission-detail.css');
 @import url('./screens/ranking.css');
 @import url('./screens/achievements.css');
 @import url('./screens/certificates.css');
 @import url('./screens/faq.css');
 @import url('./screens/store.css');
 @import url('./screens/feed.css');
+@import url('./screens/feed-post.css');
 @import url('./screens/events.css');
 @import url('./screens/extract.css');
 @import url('./screens/install-guide.css');
@@ -39,6 +45,8 @@
 @import url('./screens/board.css');
 @import url('./screens/learning-path.css');
 @import url('./screens/activity.css');
+@import url('./screens/activity-tutorial.css');
+@import url('./screens/assistant.css');
 
 /* ---------- Atalho de volta ao catálogo (só no mockup) ---------- */
 .c-back-catalog {

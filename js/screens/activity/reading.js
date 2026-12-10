@@ -6,24 +6,29 @@ import { icon } from '../../core/icons.js';
 import { slides as SLIDES } from '../../data/activity.js';
 import { finish } from './flow.js';
 import { head } from './head.js';
+import { expandButton } from '../../components/image-viewer.js';
 
 /* Trechos com tags HTML viram <code> (o texto passa por esc antes). */
 export const code = text => esc(text).replace(/&lt;\/?[a-z][a-z0-9]*(?:(?!&gt;).)*?&gt;/g, m => `<code class="c-act-code">${m}</code>`);
 
 
 export const figure = (img, cls = '') => `<figure class="${cx('c-act-figure', cls)}">
-  <img class="c-act-figure__img" src="${esc(img.src)}" alt="${esc(img.alt)}" loading="lazy" />
+  <div class="c-act-figure__media">
+    <img class="c-act-figure__img" src="${esc(img.src)}" alt="${esc(img.alt)}" loading="lazy" />
+    ${/* Botão de expandir (07/12/2026): abre a imagem grande sobre um scrim (components/image-viewer.js). */ ''}
+    ${expandButton({ src: img.src, alt: img.alt })}
+  </div>
   ${img.caption ? `<figcaption class="c-act-figure__caption">${esc(img.caption)}</figcaption>` : ''}
 </figure>`;
 
 const accent = '<span class="c-act-read__accent" aria-hidden="true"></span>';
 
-/* ---------- Slideshow ---------- */
+/* ---------- Slideshow ----------
+   Cada tópico: imagem 16:9, título e parágrafos (sem o rótulo "Tópico N de T" desde 30/11/2026). */
 function slidesView() {
   const topics = SLIDES.map((sl, i) => `<article class="c-act-slide" aria-labelledby="act-slide-${i + 1}">
       ${figure({ src: sl.img, alt: sl.t }, 'c-act-figure--wide')}
       <div class="c-act-slide__text">
-        <span class="c-act-read__kicker c-act-read__kicker--system">Tópico ${i + 1} de ${SLIDES.length}</span>
         <h3 class="c-act-slide__title" id="act-slide-${i + 1}">${esc(sl.t)}</h3>
         ${sl.ps.map(p => `<p class="c-act-read__p">${code(p)}</p>`).join('')}
       </div>

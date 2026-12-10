@@ -36,6 +36,41 @@ export const activities = modules.flatMap((m, mi) => m.activities.map(([kind, ti
 /** Índice da primeira atividade de cada módulo. */
 export const moduleStarts = modules.map((_, mi) => modules.slice(0, mi).reduce((sum, m) => sum + m.activities.length, 0));
 
+/** Atividades originais de cada módulo (para voltar ao padrão depois do tweak "Pins do módulo N"). */
+const baseActivities = modules.map(m => m.activities.slice());
+
+/** Tweak "Pins do módulo N" (30/11/2026; só no Tabuleiro): muda quantas atividades (pins) cada módulo tem. A última atividade
+    do módulo (avaliação, missão ou prova) continua sendo a última; para menos, saem as do meio a partir do fim; para mais,
+    entram cópias das atividades do módulo (com "(2)", "(3)"… no título) antes da última. `counts`: um número por módulo (ou
+    null = o padrão). Altera os arrays exportados no lugar (modules, activities, moduleStarts), então quem importa vê o novo.
+    O Tabuleiro chama com null ao sair, para as outras telas voltarem ao padrão. */
+export function setPinCounts(counts) {
+  modules.forEach((m, mi) => {
+    const base = baseActivities[mi];
+    const want = Math.round(Number(counts?.[mi]));
+    let list = base.slice();
+    if (want > 0 && want !== base.length) {
+      const last = base[base.length - 1];
+      const body = base.slice(0, -1);
+      if (want < base.length) list = [...body.slice(0, want - 1), last];
+      else {
+        const extra = [];
+        for (let k = 0; extra.length < want - base.length; k++) {
+          const src = body.length ? body[k % body.length] : last;
+          extra.push([src[0], `${src[1]} (${Math.floor(k / Math.max(1, body.length)) + 2})`, src[2]]);
+        }
+        list = [...body, ...extra, last];
+      }
+    }
+    m.activities.splice(0, m.activities.length, ...list);
+  });
+  activities.splice(0, activities.length, ...modules.flatMap((m, mi) => m.activities.map(([kind, title, min]) => ({ mi, kind, title, min }))));
+  moduleStarts.splice(0, moduleStarts.length, ...modules.map((_, mi) => modules.slice(0, mi).reduce((sum, m) => sum + m.activities.length, 0)));
+}
+
+/** Quantas atividades cada módulo tem por padrão (o valor inicial dos tweaks). */
+export const basePinCounts = baseActivities.map(a => a.length);
+
 /** Estrelas de cada atividade concluída (repete o padrão). */
 export const starsPattern = [3, 2, 3, 3, 1, 2, 3, 2, 3, 3, 2, 3];
 

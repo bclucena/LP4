@@ -1,9 +1,10 @@
 // Lista "Usuários" da tela Gestores: tabela a partir de 1024, cards abaixo (com busca e ordenação em sheet) e rodapé com paginação.
 import { esc } from '../../core/dom.js';
 import { icon } from '../../core/icons.js';
+import { lpIcon } from '../../core/lp-icons.js';
 import { minWidth } from '../../core/media.js';
 import { avatar } from '../../components/avatar.js';
-import { pagination } from '../../components/pagination.js';
+import { paginationBar } from '../../components/pagination.js';
 import { pillMenu, radioMenu } from '../../components/filters.js';
 import { menuTop, menuHeader } from '../../shell/shell.js';
 import { courseOptions, userOrderOptions } from './data.js';
@@ -27,7 +28,8 @@ export function listMenus(state) {
 const sortHead = (label, key, sort, extra = '') => {
   const on = sort.key === key;
   const aria = on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none';
-  return `<button type="button" class="c-tm-sort-head ${extra}" aria-sort="${aria}" data-action="sortBy" data-id="${key}">${label}${icon(on && sort.dir === 'asc' ? 'arrow-up' : 'arrow-down', 14)}</button>`;
+  // Como no Figma, a seta só aparece na coluna que está ordenando.
+  return `<button type="button" class="c-tm-sort-head ${extra}" aria-sort="${aria}" data-action="sortBy" data-id="${key}">${label}${on ? icon(sort.dir === 'asc' ? 'arrow-up' : 'arrow-down', 14) : ''}</button>`;
 };
 
 const nameCell = m =>
@@ -74,8 +76,8 @@ const userCard = m => `<li class="c-tm-user-item">
     </span>
     <span class="c-tm-user-card__facts">
       <span>${icon('book', 14, 'c-tm-icon')}Cursos <b>${m.courses}/128</b></span>
-      <span>${icon('award', 14, 'c-tm-icon')}Certificados <b>${m.certs}/128</b></span>
-      <span>${icon('log-in', 14, 'c-tm-icon')}Último acesso <b>${esc(m.last)}</b></span>
+      <span>${lpIcon('badge-3', 14, 'c-tm-icon')}Certificados <b>${m.certs}/128</b></span>
+      <span>${icon('calendar', 14, 'c-tm-icon')}Último acesso <b>${esc(m.last)}</b></span>
     </span>
   </button>
 </li>`;
@@ -105,10 +107,6 @@ export function listContent(state, list) {
       </header>
       ${wide ? table(state, list) : cards(state, list)}
     </section>
-    <div class="c-tm-footer">
-      <span>Mostrando <b>${list.length}</b> de 31</span>
-      <span class="c-tm-footer__pages">${pagination({ page: state.page, pages: 4 })}</span>
-      <span class="c-tm-footer__size">Exibir 12</span>
-    </div>
+    ${minWidth(1180) ? paginationBar({ shown: list.length, total: 31, page: state.page, pages: 4 }) : ''}
   </div>`;
 }

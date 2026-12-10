@@ -19,7 +19,9 @@
 .c-m-pill--system { background-color: var(--color-surface-system-light); color: var(--color-surface-system-emphasis); }
 
 /* ---------- Cards ---------- */
-.c-m-card { display: flex; flex: none; flex-direction: column; width: 168px; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: 8px; background-color: var(--color-background-default); }
+.c-m-card { position: relative; display: flex; flex: none; flex-direction: column; width: 168px; overflow: hidden; border-radius: 8px; background-color: var(--color-background-default); }
+/* Contorno por dentro, como no Figma ("card home ... mobile"): a imagem fica a 8px da borda. */
+.c-m-card::after { content: ''; position: absolute; inset: 0; z-index: 11; border: 1px solid var(--color-border-default); border-radius: inherit; pointer-events: none; }
 .c-m-card--achievement { width: 112px; }
 .c-m-card__top { position: relative; padding: 8px 8px 0; }
 .c-m-card__pills { position: absolute; right: 8px; bottom: -7px; left: 8px; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: 14px; padding: 0 4px; }

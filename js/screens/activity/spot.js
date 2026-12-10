@@ -1,5 +1,8 @@
 /* 10. Jogo dos 7 erros: duas versões da capa do curso; toca nas diferenças em qualquer uma. Achou: círculo verde;
-   errou: marca vermelha. "Mostrar onde" (15 moedas) circula um erro. Todos: +200 pts, +50 moedas. */
+   errou: marca vermelha. "Mostrar onde" (15 moedas) circula um erro. Todos: +200 pts, +50 moedas.
+   07/12/2026: as imagens ficam soltas no card (sem a moldura cinza nem os rótulos) e "Ampliar imagens" (no rodapé, ao lado de "Mostrar onde") abre as
+   duas grandes sobre um scrim, onde o jogo continua (os toques valem do mesmo jeito). O retorno de cada toque fica na pílula
+   do card; o rodapé (com "Ver explicação") só aparece ao encontrar os 7. */
 
 import { cx } from '../../core/dom.js';
 import { icon } from '../../core/icons.js';
@@ -11,7 +14,7 @@ import { pill } from '../../components/badges.js';
 import { head } from './head.js';
 
 const TOL = 2.5;
-const init = () => ({ found: [], miss: 0, missAt: null, hint: null, sec: 0, on: false, msg: null });
+const init = () => ({ found: [], miss: 0, missAt: null, hint: null, sec: 0, on: false, msg: null, zoom: false });
 
 /** Círculo que envolve a diferença (em % da imagem, compensando a proporção). */
 function circle(d) {
@@ -33,9 +36,25 @@ function picture(state, label, changed) {
   const hint = sp.hint != null ? `<span class="c-act-spot__hint" style="${circle(S.diffs[sp.hint])}"></span>` : '';
   const miss = sp.missAt && fx(state, 'spotMiss') ? `<span class="c-act-spot__miss" style="left:${sp.missAt.x}%;top:${sp.missAt.y}%">${icon('x', 14)}</span>` : '';
   return `<div class="c-act-spot__side">
-    <span class="c-act-spot__label">${label}</span>
+    <span class="u-sr-only">${label}</span>
     <div class="c-act-spot__pic" data-action="spotTap" style="background-image:url('${S.image}')">
       ${changed ? S.diffs.map(patch).join('') : ''}${marks}${hint}${miss}
+    </div>
+  </div>`;
+}
+
+/** As duas imagens grandes sobre o scrim (07/12/2026); o jogo continua nelas. Fecha no X, no scrim ou com Esc. */
+function zoomView(state) {
+  const done = state.spot.found.length === S.diffs.length;
+  return `<div class="${cx('c-act-spot-zoom', fx(state, 'spotZoom') && 'is-in')}" role="dialog" aria-modal="true" aria-label="Imagens ampliadas">
+    <div class="c-act-spot-zoom__scrim" data-action="spotZoom"></div>
+    <div class="c-act-spot-zoom__body">
+      <button type="button" class="c-act-spot-zoom__close" data-action="spotZoom" aria-label="Fechar imagens ampliadas" title="Fechar">${icon('x', 20)}</button>
+      <div class="c-act-spot-zoom__pics">
+        ${picture(state, 'Original', false)}
+        ${picture(state, 'Encontre as diferenças', true)}
+      </div>
+      <p class="c-act-spot-zoom__note" aria-live="polite">${done ? 'Você encontrou os 7 erros!' : 'Aqui você pode continuar clicando e selecionando as áreas com erro.'}</p>
     </div>
   </div>`;
 }
@@ -43,17 +62,20 @@ function picture(state, label, changed) {
 function view(state) {
   const sp = state.spot;
   const done = sp.found.length === S.diffs.length;
-  const dots = S.diffs.map((_, k) => `<span class="${cx('c-act-dot c-act-dot--sm', k < sp.found.length && 'is-ok')}"></span>`).join('');
+  // Retorno de cada toque na pílula do card (no fim ele vai para o rodapé).
+  const msg = sp.msg && !done ? toast(sp.msg.t, sp.msg.ok ? 'ok' : 'bad', fx(state, 'spotMsg')) : '';
   return `<section class="c-act-card c-act-spot" aria-label="Jogo dos 7 erros">
     ${head({ mech: 'Jogo dos 7 erros', task: 'Encontre as diferenças', how: 'Toque nas diferenças em qualquer uma das imagens', title: 'Encontre os 7 erros entre as imagens', aside: `
-        ${pill({ color: 'grey', outline: true, html: `<span class="c-act-dots">${dots}</span><b class="c-act-tone--success">${sp.found.length}/${S.diffs.length}</b>`, attrs: { title: 'Erros encontrados' } })}
+        ${pill({ color: 'green', iconName: 'check-circle', label: `${sp.found.length}/${S.diffs.length}`, attrs: { title: 'Erros encontrados' } })}
         ${pill({ color: sp.miss > 5 ? 'red' : 'grey', outline: true, label: plural(sp.miss, 'toque errado', 'toques errados') })}
       ` })}
-    ${sp.msg?.tip ? `<div class="c-act-msg" aria-live="polite">${toast(sp.msg.t, 'ok', fx(state, 'spotMsg'))}</div>` : ''}
     <div class="${cx('c-act-spot__board', done && 'is-done', done && fx(state, 'spotMsg') && 'is-glow')}">
       ${picture(state, 'Original', false)}
       ${picture(state, 'Encontre as diferenças', true)}
     </div>
+    ${/* Retorno abaixo das imagens, num espaço sempre reservado: as imagens não se movem quando ele aparece (07/12/2026). */ ''}
+    <div class="c-act-msg c-act-spot__msg" aria-live="polite">${msg}</div>
+    ${sp.zoom ? zoomView(state) : ''}
   </section>`;
 }
 
@@ -72,7 +94,7 @@ function tap(ctx, el, e) {
     upd(ctx, 'spot', { found, on: true, hint: sp.hint === i ? null : sp.hint, msg: { ok: true, t: left ? `Achou! Faltam ${left} ${left > 1 ? 'erros' : 'erro'}.` : 'Você encontrou os 7 erros!' } }, { ...streakOn(ctx, true), fx: { [`spotFound${i}`]: true, spotMsg: true } });
     if (!left) {
       later(ctx, 300, () => sfx('victory'));
-      later(ctx, 1500, () => finish(ctx, 10, { xp: 200, coins: 50 }));
+      later(ctx, 1500, () => { upd(ctx, 'spot', { zoom: false }); finish(ctx, 10, { xp: 200, coins: 50 }); });
     }
   } else if (S.diffs.some((d, k) => sp.found.includes(k) && inside(d))) {
     sfx('tick');
@@ -92,11 +114,14 @@ function tick(ctx) {
   if (t) t.textContent = `${String(Math.floor(sp.sec / 60)).padStart(2, '0')}:${String(sp.sec % 60).padStart(2, '0')}`;
 }
 
-/** Ajuda no rodapé: Mostrar onde (circula um erro). */
+/** Ajudas no rodapé: Ampliar imagens (ao lado, 07/12/2026) e Mostrar onde (circula um erro). */
 function aux(state) {
   const sp = state.spot;
   const done = sp.found.length === S.diffs.length;
-  return [{ icon: 'help-circle', action: 'spotHint', disabled: done || state.coins < S.hintCost || sp.hint != null, label: `Mostrar onde · ${S.hintCost} moedas` }];
+  return [
+    { icon: 'maximize', action: 'spotZoom', disabled: done, label: 'Ampliar imagens' },
+    { icon: 'help-circle', action: 'spotHint', disabled: done || state.coins < S.hintCost || sp.hint != null, label: `Mostrar onde · ${S.hintCost} moedas` },
+  ];
 }
 
 export default {
@@ -107,6 +132,11 @@ export default {
   view,
   actions: {
     spotTap: tap,
+    spotZoom: ctx => {
+      const zoom = !ctx.state.spot.zoom;
+      sfx('click');
+      upd(ctx, 'spot', { zoom }, { fx: zoom ? { spotZoom: true } : {} });
+    },
     spotHint: ctx => {
       const sp = ctx.state.spot;
       if (sp.found.length === S.diffs.length || ctx.state.coins < S.hintCost || sp.hint != null) return;
@@ -115,12 +145,15 @@ export default {
       upd(ctx, 'spot', { hint: left[Math.floor(Math.random() * left.length)], on: true, msg: { ok: true, tip: true, t: 'Olhe dentro do círculo dourado.' } }, { coins: ctx.state.coins - S.hintCost, fx: { spotMsg: true } });
     },
   },
-  footer: s => {
-    const sp = s.spot;
-    if (!sp.msg || sp.msg.tip) return null;
-    const done = sp.found.length === S.diffs.length;
-    return { ...defaultFooter(s), ...verdict(sp.msg.ok, { title: done ? 'Concluído!' : undefined, why: sp.msg.t }) };
-  },
+  // O resultado (e o "Ver explicação") só no fim, ao encontrar os 7 (07/12/2026); durante o jogo o retorno fica no card.
+  footer: s => (s.spot.found.length === S.diffs.length && s.spot.msg ? { ...defaultFooter(s), ...verdict(true, { title: 'Concluído!', why: s.spot.msg.t }) } : null),
+  // Esc fecha as imagens ampliadas antes de qualquer outra coisa da tela.
+  mount: ctx => ctx.listen('keydown', e => {
+    if (e.key !== 'Escape' || ctx.state.view !== 10 || !ctx.state.spot.zoom) return;
+    e.preventDefault();
+    e.stopPropagation();
+    upd(ctx, 'spot', { zoom: false });
+  }, document, true),
   tick,
   elapsed: s => s.spot.sec,
   pct: s => s.spot.found.length / S.diffs.length,

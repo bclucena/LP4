@@ -24,12 +24,23 @@ export const activities = [
   { id: 6, title: 'Misturadinho', mech: 'Misturadinho', xp: 150, icon: 'shuffle' },
   { id: 7, title: 'No lugar', mech: 'No lugar', xp: 180, icon: 'move' },
   { id: 8, title: 'Ordenadinho', mech: 'Ordenadinho', xp: 160, icon: 'list' },
+  { id: 18, title: 'Ordenadinho sem imagem', mech: 'Ordenadinho', xp: 160, icon: 'list' }, // 07/12/2026: a mesma mecânica sem a imagem de apoio
   { id: 9, title: 'Quebra-cabeça', mech: 'Quebra-cabeça', xp: 220, icon: 'image' },
   { id: 10, title: 'Jogo dos 7 erros', mech: 'Jogo dos 7 erros', xp: 200, icon: 'search' },
   { id: 11, title: 'This or that', mech: 'This or that', xp: 150, icon: 'columns' },
+  { id: 19, title: 'This or that só com texto', mech: 'This or that', xp: 150, icon: 'columns' }, // 08/12/2026: a mesma mecânica sem o quadro com a letra
   { id: 12, title: 'Enquete', mech: 'Enquete', xp: 50, icon: 'bar-chart-2' },
   { id: 13, title: 'Enquete aberta', mech: 'Enquete aberta', xp: 60, icon: 'message-square' },
   { id: 14, title: 'Mosaico', mech: 'Mosaico', xp: 160, icon: 'layout' },
+  { id: 20, title: 'Mosaico com imagens', mech: 'Mosaico', xp: 160, icon: 'layout' }, // 08/12/2026: a mesma mecânica com cards de foto e texto
+  { id: 21, title: 'Leitura de PDF', mech: 'PDF', xp: 100, icon: 'file-text' }, // 08/12/2026: o documento no visualizador de PDF do navegador
+  // Mecânicas externas (08/12/2026): conteúdo de outra plataforma embutido (embed), na largura da coluna.
+  { id: 22, title: 'Vídeo do YouTube', mech: 'YouTube', xp: 80, icon: 'video' },
+  { id: 23, title: 'Vídeo do Vimeo', mech: 'Vimeo', xp: 80, icon: 'video' },
+  { id: 24, title: 'Áudio do SoundCloud', mech: 'SoundCloud', xp: 80, icon: 'headphones' },
+  { id: 25, title: 'Podcast no Spotify', mech: 'Spotify', xp: 80, icon: 'headphones' },
+  { id: 26, title: 'Apresentação no Canva', mech: 'Canva', xp: 80, icon: 'monitor' },
+  { id: 27, title: 'Apresentação no Genially', mech: 'Genially', xp: 80, icon: 'layers' },
   { id: 15, title: 'Avaliação final', mech: 'Avaliação', xp: 1000, icon: 'challenge' } // LP-Icon (dois lápis cruzados), o mesmo da avaliação no Curso e no Tabuleiro,
 ];
 
@@ -75,6 +86,10 @@ export const intros = {
     'Uma página semântica tem uma estrutura previsível, de cima para baixo.',
     'Arraste as partes da página para a área de resposta na ordem em que elas aparecem, ou toque em cada uma para adicioná-la.',
   ] },
+  18: { t: 'Monte a ordem certa', ps: [
+    'Uma página semântica tem uma estrutura previsível, de cima para baixo.',
+    'Arraste as partes da página para a área de resposta na ordem em que elas aparecem, ou toque em cada uma para adicioná-la.',
+  ] },
   9: { t: 'Monte a imagem', ps: [
     'A imagem do curso de LGPD foi embaralhada em 12 peças.',
     'Arraste uma peça sobre outra para trocá-las de lugar. As peças que ficarem na posição certa travam com um ✓.',
@@ -85,6 +100,10 @@ export const intros = {
   ] },
   11: { t: 'Isso ou aquilo?', ps: [
     'Em cada pergunta, duas opções disputam a resposta certa. Escolha a que faz mais sentido para uma web acessível e bem estruturada.',
+    'Depois de confirmar, você vê a explicação de cada resposta.',
+  ] },
+  19: { t: 'É dado pessoal ou não?', ps: [
+    'Em cada situação, decida se a informação é um dado pessoal. As duas respostas possíveis são sempre as mesmas.',
     'Depois de confirmar, você vê a explicação de cada resposta.',
   ] },
   12: { t: 'Queremos ouvir você', ps: [
@@ -99,14 +118,48 @@ export const intros = {
     'Mais de uma alternativa pode responder à pergunta. Selecione todos os cards que você considera corretos.',
     'Ao confirmar, você vê o que acertou, o que errou e o que ficou faltando.',
   ] },
+  20: { t: 'Dado pessoal em imagens', ps: [
+    'Algumas imagens mostram informações que identificam uma pessoa; outras, não. Selecione todas as que mostram dados pessoais.',
+    'Ao confirmar, você vê o que acertou, o que errou e o que ficou faltando.',
+  ] },
+  22: { t: 'O que é e pra que serve a LGPD?', ps: [
+    'Assista ao vídeo do TecMundo (8 min) com uma visão geral da lei: o que muda, quem precisa se adequar e quais são os seus direitos.',
+    'Dê o play para continuar.',
+  ] },
+  23: { t: 'A LGPD em vídeo', ps: [
+    'Um vídeo curto (7 min), hospedado no Vimeo, sobre a Lei Geral de Proteção de Dados.',
+    'Dê o play para continuar.',
+  ] },
+  24: { t: 'Entendendo a LGPD', ps: [
+    'Ouça o episódio "Sei da lei", da Rádio PLFM, no SoundCloud, sobre os conceitos básicos da LGPD.',
+    'Dê o play para continuar.',
+  ] },
+  25: { t: 'Proteção de dados: desafios e perspectivas', ps: [
+    'Ouça no Spotify o episódio do podcast DNA BMA sobre os desafios da proteção de dados.',
+    'Dê o play para continuar.',
+  ] },
+  26: { t: 'Apresentação no Canva', ps: [
+    'Veja a apresentação feita no Canva. Use as setas para passar as páginas ou abra em tela cheia.',
+    'Interaja com a apresentação para continuar.',
+  ] },
+  27: { t: 'Apresentação no Genially', ps: [
+    'Explore a apresentação interativa feita no Genially. Toque nos elementos e avance pelas telas.',
+    'Interaja com a apresentação para continuar.',
+  ] },
+  21: { t: 'Leia a cartilha da LGPD', ps: [
+    'O documento abre no visualizador de PDF do navegador: use as miniaturas para pular entre as páginas, o zoom para ler melhor e os botões para baixar ou imprimir.',
+    'Quando terminar, toque em Concluir leitura.',
+  ] },
 };
 
 /** Mecânicas jogáveis do mockup (uma de cada; a avaliação final tem o próprio diálogo). */
 const PLAYABLE = activities.filter(a => a.id !== EXAM_ID).map(a => a.id);
 
 /** Quantas mecânicas tem cada atividade do curso, na ordem do curso (cada atividade é um conjunto de 1 a N mecânicas). A 1ª tem
-    12; as demais variam. Atividade sem número aqui fica com 1. */
-const MECHANICS_PER_ACTIVITY = [12, 3, 1, 4, 2, 5, 1, 3, 2, 6, 1, 4, 2, 3, 1, 5, 2, 1, 3, 2, 4, 1, 3, 2];
+    22 (o Ordenadinho sem imagem entrou em 07/12/2026; o This or that só com texto, o Mosaico com imagens, o PDF e as 6 mecânicas
+    externas em 08/12/2026); as
+    demais variam. Atividade sem número aqui fica com 1. */
+const MECHANICS_PER_ACTIVITY = [22, 3, 1, 4, 2, 5, 1, 3, 2, 6, 1, 4, 2, 3, 1, 5, 2, 1, 3, 2, 4, 1, 3, 2];
 
 /** Menu de atividades: segue os módulos do curso (os mesmos do Tabuleiro e da tela Curso, js/data/board.js — hoje 12, 6, 3 e 3
     atividades). Cada atividade do curso é um grupo recolhível ("Atividade N", com a numeração recomeçando a cada módulo, e o
@@ -114,12 +167,12 @@ const MECHANICS_PER_ACTIVITY = [12, 3, 1, 4, 2, 5, 1, 3, 2, 6, 1, 4, 2, 3, 1, 5,
     então elas são distribuídas em sequência e se repetem entre as atividades (nunca dentro da mesma). A avaliação final do
     mockup fica fora, no card do fim. */
 let nextMech = 0;
-export const activityGroups = boardModules.flatMap((m, mi) => m.activities.map(([, title], j) => {
+export const activityGroups = boardModules.flatMap((m, mi) => m.activities.map(([kind, title, min], j) => {
   const n = moduleStarts[mi] + j; // índice da atividade no curso
   const count = Math.min(PLAYABLE.length, MECHANICS_PER_ACTIVITY[n] ?? 1);
   const ids = Array.from({ length: count }, (_, k) => PLAYABLE[(nextMech + k) % PLAYABLE.length]);
   nextMech = (nextMech + count) % PLAYABLE.length;
-  return { key: `a${n}`, label: `Atividade ${j + 1}`, name: title, ids };
+  return { key: `a${n}`, label: `Atividade ${j + 1}`, name: title, ids, kind, min };
 }));
 
 /** Link da atividade n (0, 1, 2…) do Curso e do Tabuleiro: abre direto a tela de Atividades na 1ª mecânica dela. */
@@ -147,9 +200,9 @@ export const START = { xp: 250, coins: 80, lives: 3 };
 
 /* ---------- 1. Quiz ---------- */
 export const quiz = [
-  { q: 'Qual tag HTML5 é utilizada para definir a navegação principal de um site?', o: ["<div class='nav'>", '<nav>', '<navigation>', '<menu-bar>'], c: 1, e: 'A tag semanticamente correta para o bloco de navegação principal é a <nav>.' },
-  { q: 'Qual propriedade CSS é utilizada para alterar a cor de fundo de um elemento?', o: ['color', 'background-color', 'border-color', 'fill-style'], c: 1, e: "A propriedade 'background-color' define a cor do plano de fundo." },
-  { q: 'No Flexbox, qual propriedade alinha os itens no eixo transversal?', o: ['justify-content', 'align-items', 'flex-direction', 'grid-gap'], c: 1, e: "O 'align-items' controla o alinhamento no eixo transversal." },
+  { q: 'Qual tag HTML5 é utilizada para definir a navegação principal de um site?', o: ["<div class='nav'>", '<nav>', '<navigation>', '<menu-bar>'], c: 1, et: 'Tags semânticas e a navegação', e: 'Tags semânticas dizem o papel de cada parte da página, não só a aparência. A <nav> agrupa os links de navegação principais: leitores de tela a anunciam como uma região própria e permitem pular direto para ela, e buscadores entendem a estrutura do site. Uma <div> com classe "nav" só funciona visualmente; para o navegador, ela não significa nada.' },
+  { q: 'Qual propriedade CSS é utilizada para alterar a cor de fundo de um elemento?', o: ['color', 'background-color', 'border-color', 'fill-style'], c: 1, et: 'As camadas da caixa no CSS', e: 'No CSS, cada propriedade cuida de uma parte da caixa do elemento. O fundo é a área atrás do conteúdo e do padding, e pode receber cor (background-color), imagem ou gradiente. A cor do texto é outra propriedade (color), e a da borda também (border-color): separar essas camadas permite mudar uma sem afetar as outras.' },
+  { q: 'No Flexbox, qual propriedade alinha os itens no eixo transversal?', o: ['justify-content', 'align-items', 'flex-direction', 'grid-gap'], c: 1, et: 'Os dois eixos do Flexbox', e: 'O Flexbox trabalha com dois eixos. O principal segue a direção dos itens (linha ou coluna, definida em flex-direction) e é alinhado com justify-content. O transversal é perpendicular a ele, e é ali que align-items atua: numa linha, ele alinha os itens no sentido vertical (topo, centro, base ou esticados).' },
 ];
 export const QUIZ_TIME = 20;
 
@@ -160,15 +213,15 @@ export const quizSupport = [
   { t: 'Estrutura semântica da página', img: 'slideshow-img-3.webp', alt: 'Esquema de uma página com cabeçalho, navegação, conteúdo e rodapé',
     p: 'Uma página bem estruturada separa as regiões pelo papel de cada uma: <header> para o cabeçalho, <nav> para a navegação, <main> para o conteúdo principal e <footer> para o rodapé. Assim navegadores, buscadores e leitores de tela entendem o que é cada parte.',
     q: 'Qual elemento deve envolver o conteúdo principal e único da página?', o: ['<section>', '<main>', '<div>', '<article>'], c: 1,
-    e: 'O <main> marca o conteúdo principal da página e deve aparecer uma única vez.' },
+    et: 'O papel do <main>', e: 'Cada página tem um assunto central, e o <main> é a região que o envolve, sem o cabeçalho, o menu e o rodapé, que se repetem entre páginas. Por isso ele aparece uma única vez. Leitores de tela oferecem um atalho para pular direto ao <main>, poupando quem navega pelo teclado de passar por todo o menu a cada página.' },
   { t: 'O modelo de caixa', img: 'slideshow-img-5.webp', alt: 'Diagrama do modelo de caixa com conteúdo, padding, borda e margem',
     p: 'No CSS, todo elemento é uma caixa. De dentro para fora, ela tem o conteúdo, o padding (espaço interno), a borda e a margem (espaço externo, que separa a caixa das vizinhas).',
     q: 'Qual propriedade cria espaço entre o conteúdo e a borda do elemento?', o: ['margin', 'padding', 'gap', 'outline'], c: 1,
-    e: 'O padding é o espaço interno, entre o conteúdo e a borda; a margin fica do lado de fora.' },
+    et: 'Espaço interno e externo', e: 'No modelo de caixa, o espaço interno e o externo têm papéis diferentes. O padding afasta o conteúdo da borda e faz parte da caixa: recebe a cor de fundo e aumenta a área clicável. A margin fica do lado de fora, é transparente e serve para afastar a caixa das vizinhas.' },
   { t: 'Layout com Flexbox e Grid', img: 'slideshow-img-6.webp', alt: 'Comparação entre um layout em linha (Flexbox) e um em grade (Grid)',
     p: 'O Flexbox organiza itens em uma direção (linha ou coluna) e é ótimo para barras e listas. O Grid trabalha em duas dimensões ao mesmo tempo (linhas e colunas) e é indicado para o layout da página.',
     q: 'Para montar um layout em linhas e colunas ao mesmo tempo, qual recurso é o mais indicado?', o: ['Flexbox', 'Float', 'Grid', 'Position absolute'], c: 2,
-    e: 'O Grid é bidimensional: controla linhas e colunas juntas. O Flexbox trabalha em uma direção por vez.' },
+    et: 'Grid e Flexbox no layout', e: 'Layouts de página costumam ter regiões alinhadas nas duas direções, como cabeçalho, barra lateral, conteúdo e rodapé. O Grid define linhas e colunas ao mesmo tempo e posiciona cada região nessa grade. O Flexbox distribui itens em uma direção por vez, ideal para componentes como menus e listas, e os dois costumam ser usados juntos.' },
 ].map(x => ({ ...x, img: `${IMG}slots/${x.img}` }));
 
 /* ---------- 16. Slideshow ---------- */
@@ -201,6 +254,9 @@ export const slides = [
 
 /* ---------- 3. Caça-palavras ---------- */
 export const words = ['HTML', 'CSS', 'NAV', 'GRID', 'FLEX'];
+/** Explicação do caça-palavras (conceito): aparece em "Ver explicação" no fim. */
+export const wordsExplainTitle = 'A base das interfaces';
+export const wordsExplain = 'Essas palavras formam a base do desenvolvimento de interfaces. O HTML estrutura o conteúdo e, com tags como a NAV, diz o papel de cada parte. O CSS cuida da aparência, e dentro dele o FLEX (Flexbox) organiza itens em uma direção, enquanto o GRID monta layouts em linhas e colunas ao mesmo tempo.';
 export const WS_SIZE = 10;
 /** Caça-palavras: tempo limite para achar todas as palavras (segundos). */
 export const WS_TIME = 180;
@@ -209,6 +265,9 @@ export const WS_TIME = 180;
 export const hangman = {
   question: 'Tags semânticas facilitam a leitura do conteúdo por quais ferramentas de acessibilidade?',
   answer: 'leitores de tela',
+  /** Explicação (conceito, não a resposta): aparece em "Ver explicação" ao acertar ou ao ser emparedado. */
+  explainTitle: 'Como funcionam os leitores de tela',
+  explain: 'Leitores de tela são programas que transformam o conteúdo da página em voz ou em braille, usados principalmente por pessoas cegas ou com baixa visão. Eles não "veem" o layout: dependem da marcação do HTML para saber o que é cabeçalho, menu, conteúdo principal ou rodapé. Por isso as tags semânticas importam: com elas, a pessoa consegue pular entre regiões e entender a organização da página.',
   maxErrors: 5,
   hintCost: 20,
   maxHints: 2,
@@ -235,22 +294,29 @@ export const mix = {
   hintCost: 15,
   before: 'Usar tags como <header> e <nav> torna o HTML mais',
   after: ', ajudando leitores de tela e buscadores.',
+  /** Explicação (conceito, não a resposta). */
+  explainTitle: 'O que é HTML semântico',
+  explain: 'Um HTML é semântico quando cada tag descreve o papel do conteúdo, e não só a aparência. Em vez de usar <div> para tudo, usamos <header>, <nav>, <main>, <article> e <footer>. O resultado visual pode ser o mesmo, mas leitores de tela, buscadores e outros desenvolvedores passam a entender a estrutura da página, o que melhora a acessibilidade, o SEO e a manutenção do código.',
 };
 
 /* ---------- 7. No lugar ---------- */
 export const place = {
   question: 'Classifique cada prática conforme o impacto na acessibilidade de uma página.',
   zones: [{ id: 'a', label: 'Ajuda', tone: 'success' }, { id: 'b', label: 'Prejudica', tone: 'error' }],
+  // Cada opção tem no máximo 30 caracteres, contando espaços, acentos, números e sinais (07/12/2026).
   items: [
-    { id: 'p1', t: 'Usar <nav> para o menu principal', g: 'a' },
-    { id: 'p2', t: 'Botões feitos com <div> sem rótulo', g: 'b' },
+    { id: 'p1', t: 'Usar <nav> no menu principal', g: 'a' },
+    { id: 'p2', t: 'Botões em <div> sem rótulo', g: 'b' },
     { id: 'p3', t: 'Texto alternativo nas imagens', g: 'a' },
-    { id: 'p4', t: 'Informação transmitida só por cor', g: 'b' },
+    { id: 'p4', t: 'Informação passada só por cor', g: 'b' },
     { id: 'p5', t: 'Títulos em ordem hierárquica', g: 'a' },
-    { id: 'p6', t: 'Links com o texto “clique aqui”', g: 'b' },
-    { id: 'p7', t: 'Bom contraste entre texto e fundo', g: 'a' },
-    { id: 'p8', t: 'Pular do <h1> direto para o <h4>', g: 'b' },
+    { id: 'p6', t: 'Links com texto “clique aqui”', g: 'b' },
+    { id: 'p7', t: 'Bom contraste de texto e fundo', g: 'a' },
+    { id: 'p8', t: 'Pular do <h1> direto ao <h4>', g: 'b' },
   ],
+  /** Explicação (conceito, não a resposta). */
+  explainTitle: 'Boas práticas de acessibilidade',
+  explain: 'Acessibilidade é garantir que todas as pessoas consigam usar a página, inclusive quem usa leitor de tela, navega só pelo teclado ou tem baixa visão. As boas práticas têm algo em comum: deixam a informação explícita no código. Tags semânticas, texto alternativo, títulos em ordem e bom contraste ajudam; já depender só de cor, de textos vagos ou de elementos sem rótulo deixa parte das pessoas sem a informação.',
 };
 
 /* ---------- 8. Ordenadinho ---------- */
@@ -261,6 +327,12 @@ export const order = {
     { id: 'x1', t: '<div>' }, { id: 'x2', t: '<span>' },
   ],
   answer: ['o1', 'o2', 'o3', 'o4'],
+  /** Imagem de apoio (como a do Quiz com apoio: 16:9, com o botão de expandir). */
+  img: `${IMG}slots/slideshow-img-3.webp`,
+  alt: 'Esquema de uma página com cabeçalho, navegação, conteúdo e rodapé',
+  /** Explicação (conceito, não a resposta). */
+  explainTitle: 'A ordem da estrutura semântica',
+  explain: 'A estrutura semântica segue a leitura natural da página. O <header> abre com a identidade do site, logo seguido da <nav> com os caminhos principais. O <main> traz o conteúdo central, único de cada página, e o <footer> fecha com informações complementares. <div> e <span> não têm significado: servem só para agrupar e estilizar, quando nenhuma tag semântica se aplica.',
 };
 
 /* ---------- 9. Quebra-cabeça (4 x 3) ---------- */
@@ -284,13 +356,36 @@ export const spot = {
 };
 
 /* ---------- 11. This or that ---------- */
+// Todas as perguntas têm as mesmas duas alternativas (08/12/2026): link (<a>) ou botão (<button>). `c` diz qual é a certa.
+const TT_A = '<a> (link)';
+const TT_B = '<button> (botão)';
+// Imagem de cada alternativa no lugar das letras A e B (08/12/2026), fotos do Unsplash (licença Unsplash, uso livre):
+// corrente de metal, Edge2Edge Media (unsplash.com/photos/t1OalCBUYRc); mão apertando um botão, Brands&People
+// (unsplash.com/photos/pJlge_BE98I).
+export const thisOrThatImg = {
+  a: { src: `${IMG}tt/link-corrente.jpg`, alt: 'Elos de uma corrente de metal' },
+  b: { src: `${IMG}tt/botao-apertado.jpg`, alt: 'Mão apertando um botão vermelho' },
+};
 export const thisOrThat = [
-  { q: 'Qual tag define o conteúdo principal da página?', a: '<main>', b: '<section>', c: 'a', e: 'Deve existir um único <main> por página, com o conteúdo central.' },
-  { q: 'Qual afirmação sobre o atributo alt é verdadeira?', a: 'Descreve a imagem para quem usa leitor de tela', b: 'Serve apenas para melhorar o SEO', c: 'a', e: 'O alt é, antes de tudo, um recurso de acessibilidade.' },
-  { q: 'Para marcar o rodapé do site, use:', a: '<div id="footer">', b: '<footer>', c: 'b', e: 'O <footer> comunica o papel do bloco sem depender de classes ou ids.' },
-  { q: 'Qual combinação tem melhor legibilidade?', a: 'Texto cinza-claro sobre fundo branco', b: 'Texto escuro sobre fundo claro', c: 'b', e: 'Contraste de pelo menos 4,5:1 garante leitura para mais pessoas.' },
-  { q: 'Qual texto de link é mais acessível?', a: 'Clique aqui', b: 'Baixar o relatório de 2026 (PDF)', c: 'b', e: 'O link deve fazer sentido mesmo fora do contexto da frase.' },
-];
+  { q: 'Qual elemento usar para levar a pessoa a outra página do site?', c: 'a', et: 'Link leva, botão faz', e: 'Link é navegação: ele leva a pessoa para outro endereço. Por isso o <a> com href é o certo aqui. O navegador já oferece abrir em nova aba, copiar o endereço e voltar com o histórico, e o leitor de tela anuncia "link", avisando que a pessoa vai sair de onde está.' },
+  { q: 'Qual elemento usar para enviar um formulário de cadastro?', c: 'b', et: 'Link leva, botão faz', e: 'Enviar um formulário é uma ação, não uma navegação. O <button> já funciona com Enter e Espaço, envia o formulário sozinho e é anunciado como "botão" pelo leitor de tela. Um link estilizado como botão não faz nada disso sem código extra.' },
+  { q: 'Qual elemento usar para abrir um menu na mesma página?', c: 'b', et: 'Botões que abrem e fecham', e: 'Abrir um menu muda a tela, mas não leva a outro endereço: é uma ação. Com o <button> e o atributo aria-expanded, o leitor de tela avisa se o menu está aberto ou fechado. Um <a href="#"> faria a página pular para o topo e confundiria quem navega pelo teclado.' },
+  { q: 'Qual elemento usar para baixar o relatório de 2026 em PDF?', c: 'a', et: 'Links para arquivos', e: 'Baixar um arquivo é ir até um endereço, então é um link. O <a> com href (e, se quiser, o atributo download) deixa a pessoa copiar o endereço ou salvar o arquivo. Vale avisar no texto o formato e o tamanho, como "Relatório de 2026 (PDF, 2 MB)".' },
+  { q: 'Qual elemento usar para curtir uma publicação sem sair da página?', c: 'b', et: 'Ações na mesma página', e: 'Curtir muda um estado na própria página e não leva a lugar nenhum: é trabalho de botão. Com o <button> e o atributo aria-pressed, o leitor de tela diz se a publicação já está curtida, e o teclado funciona sem nenhum código extra.' },
+].map(x => ({ ...x, a: TT_A, b: TT_B }));
+
+/* ---------- 19. This or that só com texto (08/12/2026) ----------
+   As mesmas regras do 11 (duas alternativas iguais em todas as perguntas), sem o quadro com a letra: o texto da alternativa
+   ocupa o card. Pergunta até 200 caracteres, alternativa até 100. */
+const TTT_A = 'Sim, é um dado pessoal: ele identifica ou pode identificar uma pessoa';
+const TTT_B = 'Não é um dado pessoal: ele não leva a nenhuma pessoa';
+export const thisOrThatText = [
+  { q: 'A planilha da loja guarda o CPF de cada cliente que pediu nota fiscal. Esse CPF é um dado pessoal?', c: 'a', et: 'O que é dado pessoal', e: 'Para a LGPD, dado pessoal é qualquer informação ligada a uma pessoa identificada ou identificável. O CPF identifica a pessoa diretamente, então a loja precisa de uma base legal para guardá-lo (aqui, a obrigação de emitir a nota) e deve protegê-lo.' },
+  { q: 'O relatório mostra só o total de vendas do mês em cada cidade, sem nomes, documentos ou qualquer dado de cliente. Isso é um dado pessoal?', c: 'b', et: 'Dados agregados', e: 'Somas e médias por cidade não apontam para ninguém: não dá para chegar a uma pessoa a partir delas. Por isso esse total não é dado pessoal. O cuidado é com grupos muito pequenos, em que o número pode acabar revelando quem é a pessoa.' },
+  { q: 'O app de entregas registra a localização do celular do entregador durante o turno. Essa localização é um dado pessoal?', c: 'a', et: 'Localização também é dado pessoal', e: 'A localização está ligada a um entregador específico e mostra por onde ele anda e em que horários. Isso identifica a pessoa e revela a rotina dela, então é dado pessoal e só pode ser coletada com uma finalidade clara, como acompanhar a entrega.' },
+  { q: 'A fábrica anota a temperatura de uma máquina a cada hora, sem ligar o registro a nenhum funcionário. Essa temperatura é um dado pessoal?', c: 'b', et: 'Dados de máquinas e processos', e: 'A temperatura descreve a máquina, não uma pessoa. Enquanto o registro não estiver ligado a quem operava a máquina, ele não é dado pessoal e fica fora da LGPD. Se a planilha passar a guardar o nome do operador, isso muda.' },
+  { q: 'O site guarda o endereço IP de quem acessa a área do cliente, junto com o login usado. Esse IP é um dado pessoal?', c: 'a', et: 'Identificadores on-line', e: 'Sozinho, um IP pode parecer só um número, mas junto com o login ele leva direto a uma pessoa. Dados que identificam alguém quando combinados com outros também são dados pessoais e precisam do mesmo cuidado.' },
+].map(x => ({ ...x, a: TTT_A, b: TTT_B }));
 
 /* ---------- 12. Enquete ---------- */
 export const poll = {
@@ -326,6 +421,65 @@ export const mosaic = {
     { l: 'ROBUSTO', ok: true, icon: 'shield' },
     { l: 'INTRANSIGENTE', ok: false, icon: 'slash' },
   ],
+  topic: 'Os 4 princípios da acessibilidade',
+  why: (perfect, okN, total, missN) => (perfect ? 'Você encontrou os 4 princípios da acessibilidade: perceptível, operável, compreensível e robusto.'
+    : `Você acertou ${okN} de ${total}. Os 4 princípios são perceptível, operável, compreensível e robusto${missN ? ' (os que faltaram estão em amarelo)' : ''}.`),
+};
+
+/* ---------- 20. Mosaico com imagens (08/12/2026) ----------
+   Mesmas regras do 14, com cards de foto e texto. Fotos do Unsplash (licença Unsplash, uso livre), recortadas em 480x480:
+   digital (photo-1795773415089), passaporte (photo-1454496406107), cartão (photo-1613243555988), rosto (photo-1544005313),
+   montanha (photo-1464822759023), café (photo-1610632380989), planta (photo-1485955900006), nuvens (photo-1597200381847). */
+const MOS = `${IMG}mosaico/`;
+export const mosaicImg = {
+  question: 'Quais destas imagens mostram dados pessoais protegidos pela LGPD?',
+  cards: [
+    { l: 'Impressão digital', ok: true, img: `${MOS}digital.jpg` },
+    { l: 'Montanha', ok: false, img: `${MOS}montanha.jpg` },
+    { l: 'Passaporte', ok: true, img: `${MOS}passaporte.jpg` },
+    { l: 'Xícara de café', ok: false, img: `${MOS}cafe.jpg` },
+    { l: 'Foto do rosto', ok: true, img: `${MOS}rosto.jpg` },
+    { l: 'Vaso de planta', ok: false, img: `${MOS}planta.jpg` },
+    { l: 'Cartão bancário', ok: true, img: `${MOS}cartao.jpg` },
+    { l: 'Céu com nuvens', ok: false, img: `${MOS}nuvens.jpg` },
+  ],
+  topic: 'O que é dado pessoal',
+  why: (perfect, okN, total, missN) => (perfect ? 'Você encontrou os 4 dados pessoais: impressão digital e foto do rosto (dados biométricos, que são sensíveis), passaporte e cartão bancário.'
+    : `Você acertou ${okN} de ${total}. Os dados pessoais são a impressão digital, o passaporte, a foto do rosto e o cartão bancário: todos identificam uma pessoa${missN ? ' (os que faltaram estão em amarelo)' : ''}.`),
+};
+
+/* ---------- 21. PDF (08/12/2026) ----------
+   O documento abre no visualizador de PDF do próprio navegador (o do Chrome: miniaturas, zoom, página, girar, baixar e
+   imprimir). Arquivo de exemplo: "Cartilha LGPD" do Ministério Público de Minas Gerais (18 páginas), baixada de
+   https://www.mpmg.mp.br/data/files/75/C5/66/E7/666D981025FB8488760849A8/Cartilha%20LGPD.pdf. */
+/* ---------- 22 a 27. Mecânicas externas (08/12/2026) ----------
+   Conteúdo de outra plataforma embutido num iframe, sempre na largura da coluna. Links reais e públicos, conferidos pelo oEmbed
+   de cada plataforma (ou abrindo o embed) em 08/12/2026:
+   - kind: 'video' (16:9), 'audio' (altura fixa do player) ou 'deck' (apresentação, 16:9);
+   - by: autor/canal, para o título do iframe (leitor de tela). */
+export const embeds = {
+  22: { provider: 'YouTube', kind: 'video', title: 'Entenda: o que é e pra que serve a LGPD?', by: 'TecMundo',
+    src: 'https://www.youtube-nocookie.com/embed/oFRROvMVUWQ?rel=0', url: 'https://www.youtube.com/watch?v=oFRROvMVUWQ' },
+  23: { provider: 'Vimeo', kind: 'video', title: 'LGPD', by: 'canal LGPD no Vimeo',
+    src: 'https://player.vimeo.com/video/1148153989?title=0&byline=0&portrait=0', url: 'https://vimeo.com/1148153989' },
+  24: { provider: 'SoundCloud', kind: 'audio', height: 300, title: 'Sei da lei: entendendo a LGPD', by: 'Rádio PLFM',
+    src: 'https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F1320308386&color=%237b2fbe&visual=true&show_artwork=true&show_comments=false&show_reposts=false&hide_related=true',
+    url: 'https://soundcloud.com/radio-plfm/sei-da-lei-entendendo-a-lgpd' },
+  25: { provider: 'Spotify', kind: 'audio', height: 232, title: 'DNA BMA #60: proteção de dados, desafios e perspectivas para 2024', by: 'BMA Advogados',
+    src: 'https://open.spotify.com/embed/episode/5JJJKWm4AxKHKOvd44TdpM?utm_source=generator', url: 'https://open.spotify.com/episode/5JJJKWm4AxKHKOvd44TdpM' },
+  // Canva: design público de demonstração (publicado para testar embed); trocar pelo design do curso.
+  26: { provider: 'Canva', kind: 'deck', title: 'Mental Health', by: 'Rachelle Beaudry',
+    src: 'https://www.canva.com/design/DAHNFf4h73w/6DWPYUix74sd4-64YKS9yg/view?embed', url: 'https://www.canva.com/design/DAHNFf4h73w/6DWPYUix74sd4-64YKS9yg/view' },
+  27: { provider: 'Genially', kind: 'deck', title: 'Lei Geral de Proteção de Dados', by: 'Genially',
+    src: 'https://view.genially.com/66323ee43586d00014b337b4', url: 'https://view.genially.com/66323ee43586d00014b337b4' },
+};
+
+export const pdfDoc = {
+  title: 'Cartilha LGPD: o que você precisa saber',
+  src: `${IMG}pdf/cartilha-lgpd-mpmg.pdf`,
+  file: 'cartilha-lgpd.pdf',
+  pages: 18,
+  source: 'Ministério Público de Minas Gerais',
 };
 
 /* ---------- 15. Avaliação final ---------- */
@@ -363,11 +517,16 @@ export const searchText = {
   6: `${mix.before} ${mix.answer} ${mix.after}`,
   7: `${place.question} ${place.items.map(p => p.t).join(' ')}`,
   8: `${order.question} ${order.items.map(o => o.t).join(' ')}`,
+  18: `${order.question} ${order.items.map(o => o.t).join(' ')}`,
   9: 'Monte a imagem do curso de LGPD quebra-cabeça',
   10: 'Encontre os 7 erros entre as imagens LGPD',
   11: thisOrThat.map(x => `${x.q} ${x.a} ${x.b} ${x.e}`).join(' '),
+  19: thisOrThatText.map(x => `${x.q} ${x.a} ${x.b} ${x.e}`).join(' '),
   12: `${poll.question} ${poll.options.map(p => p.t).join(' ')}`,
   13: openPoll.question,
   14: `${mosaic.question} ${mosaic.cards.map(m => m.l).join(' ')}`,
+  20: `${mosaicImg.question} ${mosaicImg.cards.map(m => m.l).join(' ')}`,
+  21: `${pdfDoc.title} LGPD cartilha PDF documento`,
+  ...Object.fromEntries(Object.entries(embeds).map(([id, e]) => [id, `${e.provider} ${e.title} ${e.by}`])),
   15: exam.title,
 };

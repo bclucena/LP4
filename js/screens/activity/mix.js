@@ -24,11 +24,12 @@ function view(state) {
   const hinted = x.hint > 0 && !ok ? M.path.slice(0, x.hint) : [];
   const blanks = Array.from({ length: M.answer.length }, (_, i) => {
     const ch = x.path[i] != null ? M.letters[x.path[i]] : '';
-    return `<span class="${cx('c-act-mix__blank', ch && 'is-filled')}" data-blank="${i}"><span>${esc(ch)}</span></span>`;
+    // Ao soltar, as letras entram uma a uma (como no Emparedado) e, se a palavra está certa, fazem a onda.
+    return `<span class="${cx('c-act-mix__blank', ch && 'is-filled', ch && fx(state, 'mixMsg') && 'is-fresh')}" data-blank="${i}" style="--i:${i}"><span>${esc(ch)}</span></span>`;
   }).join('');
   const cells = M.letters.map((l, i) => `<span class="c-act-mix__cell"><span class="${cx('c-act-mix__letter', x.path.includes(i) && 'is-on', hinted.includes(i) && !x.path.includes(i) && 'is-hint')}" data-mix="${i}">${esc(l)}</span></span>`).join('');
   return `<section class="c-act-card c-act-mix" aria-label="Misturadinho">
-    ${head({ mech: 'Misturadinho', task: 'Complete a frase', how: 'Arraste sobre as letras vizinhas para formar a palavra', titleClass: 'c-act-mix__sentence', title: `${esc(M.before)} <span class="${cx('c-act-mix__blanks', ok && 'is-ok', bad && 'is-bad', fx(state, 'mixBad') && 'is-shake')}">${blanks}</span>${esc(M.after)}`, aside: `${pill({ color: 'grey', label: `${M.answer.length} letras` })}${pill({ color: 'grey', label: plural(x.tries, 'tentativa errada', 'tentativas erradas') })}` })}
+    ${head({ mech: 'Misturadinho', task: 'Complete a frase', how: 'Arraste sobre as letras vizinhas para formar a palavra', titleClass: 'c-act-mix__sentence', title: `${esc(M.before)} <span class="${cx('c-act-mix__blanks', ok && 'is-ok', bad && 'is-bad', fx(state, 'mixBad') && 'is-shake')}">${blanks}</span>${esc(M.after)}`, aside: `${pill({ color: 'grey', label: `${M.answer.length} letras` })}${pill({ color: 'grey', label: plural(x.tries, 'tentativa', 'tentativas') })}` })}
     <div class="${cx('c-act-mix__board', ok && 'is-ok', bad && 'is-bad', fx(state, 'mixBad') && 'is-shake')}" data-mix-board style="--cols:${COLS};--rows:${ROWS}">
       <svg class="c-act-mix__line" viewBox="0 0 ${COLS * 100} ${ROWS * 100}" aria-hidden="true"><polyline points="${x.path.map(point).join(' ')}"/></svg>
       <div class="c-act-mix__grid">${cells}</div>
@@ -53,12 +54,7 @@ function mount(ctx) {
       el.classList.toggle('is-near', !path.includes(i) && adj(path[path.length - 1], i));
     });
     ctx.root.querySelector('.c-act-mix__line polyline')?.setAttribute('points', path.map(point).join(' '));
-    ctx.root.querySelectorAll('[data-blank]').forEach(el => {
-      const i = Number(el.dataset.blank);
-      const ch = path[i] != null ? M.letters[path[i]] : '';
-      el.classList.toggle('is-filled', !!ch);
-      el.firstElementChild.textContent = ch;
-    });
+    // 07/12/2026: as lacunas da frase ficam em bolinhas durante o arrasto; as letras só aparecem ao soltar (pelo estado).
     ctx.root.querySelector('[data-mix-board]')?.classList.add('is-drag');
   };
   const step = i => {
@@ -144,7 +140,7 @@ export default {
       upd(ctx, 'mix', { hint: x.hint + 1, msg: null }, { coins: ctx.state.coins - M.hintCost });
     },
   },
-  footer: s => (s.mix.msg ? { ...defaultFooter(s), ...verdict(s.mix.msg.ok, { why: s.mix.msg.t }) } : null),
+  footer: s => (s.mix.msg ? { ...defaultFooter(s), ...verdict(s.mix.msg.ok, { why: M.explain, topic: M.explainTitle }) } : null),
   mount,
   pct: s => {
     const x = s.mix;

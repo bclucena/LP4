@@ -152,10 +152,10 @@
   font-weight: 500;
 }
 
-.c-tm-cards > .c-tm-sortbar .c-tm-sort-btn { margin-right: -8px; }
+.c-tm-cards > .c-tm-sortbar .c-tm-sort-btn { min-height: 16px; margin-right: 0; padding: 0; } /* Figma "link mobile": 16px, sem pílula */
 
 /* ---------- Lista de usuários ---------- */
-.c-tm-page { padding: 8px; }
+.c-tm-page { padding: 16px 8px 8px; } /* Figma: 16 abaixo do menu top, 8 nas laterais (24 no tablet) */
 
 @media (min-width: 768px) {
   .c-tm-page { padding: 16px 24px; }
@@ -182,27 +182,27 @@
 .c-tm-users {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 12px 0;
+  gap: 8px;
+  padding: 7px; /* Figma "card usuarios gestor mobile": padding 8 com a borda por dentro, raio 8, gap 8 (mobile e tablet) */
+  border-radius: 8px;
   overflow: hidden;
 }
 
-@media (min-width: 768px) {
-  .c-tm-users { gap: 16px; padding: 16px 0; }
+@media (min-width: 1024px) {
+  .c-tm-users { gap: 16px; padding: 15px 0; border-radius: 16px; }
 }
 
 @media (min-width: 1180px) {
-  .c-tm-users { padding: 16px; overflow: visible; }
+  .c-tm-users { padding: 15px; overflow: visible; } /* 16 do Figma com a borda por dentro */
 }
 
 .c-tm-users__head {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 0 12px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .c-tm-users__head { padding: 0 16px; }
 }
 
@@ -236,9 +236,8 @@
 
 .c-tm-icon-btn {
   display: flex;
-  width: 44px;
-  height: 44px;
-  margin: -4px -8px 0 0;
+  width: 28px; /* Figma "button icon mobile": 28 */
+  height: 28px;
   flex: none;
   align-items: center;
   justify-content: center;
@@ -252,12 +251,7 @@
 .c-tm-cards {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 0 12px;
-}
-
-@media (min-width: 768px) {
-  .c-tm-cards { padding: 0 16px; }
+  gap: 16px; /* Figma: 16 do "Ordenar por" à lista */
 }
 
 .c-tm-user-list {
@@ -266,7 +260,7 @@
 }
 
 @media (min-width: 768px) {
-  .c-tm-user-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .c-tm-user-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
 
 .c-tm-user-item { display: flex; }
@@ -276,10 +270,10 @@
   width: 100%;
   min-height: 44px;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
+  gap: 16px; /* Figma "usuário gestor item mobile card": padding 8, raio 8, 16 entre os blocos */
+  padding: 7px;
   border: 1px solid var(--color-border-default);
-  border-radius: 12px;
+  border-radius: 8px;
   background-color: var(--color-background-default);
   text-align: left;
 }
@@ -316,12 +310,22 @@
 }
 
 .c-tm-person--card { flex: 1; }
-.c-tm-person--card b { font-size: 14px; line-height: 20px; }
+/* Card de usuário (Figma "usuário gestor item mobile card"): barra de 8, percentuais e performance em 12/16 bold (o Figma
+   usa 10/12; nenhum texto abaixo de 12). */
+.c-tm-user-card .c-tm-meter { height: 8px; }
+.c-tm-user-card .c-tm-user-card__pct,
+.c-tm-user-card .c-tm-user-card__perf { font-size: 12px; line-height: 16px; font-weight: 700; }
+.c-tm-user-card .c-tm-user-card__perf .c-icon { width: 12px; height: 12px; }
+
+/* Mobile e tablet: título do cartão 12/18 e nome 12/16 (o Figma usa 10/12; nenhum texto abaixo de 12) */
+@media (max-width: 1023px) {
+  .c-tm-users__title h2 { font-size: 12px; line-height: 18px; }
+}
 
 .c-tm-user-card__metrics {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .c-tm-user-card__pct,
@@ -348,8 +352,7 @@
 .c-tm-user-card__facts {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 4px;
+  gap: 8px;
   color: var(--color-text-secondary);
   font-size: 12px;
   line-height: 16px;
@@ -419,7 +422,7 @@
 
 /* Larguras das colunas (cabeçalho e linhas) */
 .c-tm-col-name { width: 224px; flex: none; }
-.c-tm-col-progress { width: 160px; flex: none; }
+.c-tm-col-progress { width: 128px; flex: none; } /* Figma: barra + valor em 128 */
 .c-tm-col-perf { width: 112px; flex: none; }
 .c-tm-col-small { width: 80px; flex: none; }
 .c-tm-col-last { width: 128px; flex: none; }
@@ -459,50 +462,24 @@
   .c-tm-sort-head { min-height: 0; }
 }
 
-/* Rodapé: contagem, paginação e "Exibir" */
-.c-tm-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 12px;
-  border: 1px solid var(--color-border-default);
-  border-radius: 16px;
-  background-color: var(--color-background-default);
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.c-tm-footer b { color: var(--color-text-default); }
-.c-tm-footer__pages { display: none; }
-
-.c-tm-footer__size {
-  padding: 8px 12px;
-  border: 1px solid var(--color-surface-system-soft);
-  border-radius: 12px;
-  color: var(--color-surface-system-emphasis);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-}
-
-@media (min-width: 768px) {
-  .c-tm-footer { margin-top: 16px; padding: 16px; }
-  .c-tm-footer__pages { display: block; }
-}
-
 /* ---------- Página do usuário ---------- */
 .c-tm-profile {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
   padding: 16px 24px;
 }
 
-@media (min-width: 1180px) {
-  .c-tm-profile { gap: 16px; padding: 0; }
+/* Página de foco (Figma B.Gestores [Interna]): "Voltar" encostado à esquerda (24px) e o conteúdo com 24 de margem até 1365,
+   64 em 1366 e 96 em 1440; acima disso o conteúdo para em 1440 e a sobra vira margem. */
+.c-tm-back-link.c-tm-back-link--page { display: flex; margin: 16px 24px 0; min-height: 24px; font-weight: 800; }
+
+@media (min-width: 1366px) {
+  .c-tm-profile { padding-inline: max(64px, (100% - 1440px) / 2); }
+}
+
+@media (min-width: 1440px) {
+  .c-tm-profile { padding-inline: max(96px, (100% - 1440px) / 2); }
 }
 
 .c-tm-back-link {
@@ -570,8 +547,8 @@
   padding: 1px 8px;
   transform: translateX(-50%);
   border-radius: 999px;
-  background-color: var(--color-yellow-500);
-  color: var(--color-yellow-900);
+  background-color: var(--color-background-level);
+  color: var(--color-text-level);
   font-size: 12px;
   line-height: 16px;
   font-weight: 700;
@@ -667,7 +644,7 @@
   font-weight: 800;
 }
 
-.c-tm-wallet--coins { border-color: var(--color-yellow-500); }
+.c-tm-wallet--coins { border-color: var(--color-border-level); }
 
 @media (min-width: 1180px) {
   .c-tm-wallet { padding-block: 4px; font-size: 14px; line-height: 20px; }
@@ -744,7 +721,7 @@
 }
 
 @media (min-width: 1180px) {
-  .c-tm-stat { justify-content: center; gap: 0; padding: 17px 16px; border-radius: 16px; }
+  .c-tm-stat { justify-content: center; gap: 0; padding: 16px; border-radius: 16px; } /* Figma "info mini card": 86px */
   .c-tm-stat__label { font-size: 14px; line-height: 20px; font-weight: 700; }
   .c-tm-stat .c-tm-ibox { width: 20px; height: 20px; border-radius: 4px; }
   .c-tm-stat .c-tm-ibox .c-icon { width: 14px; height: 14px; }
@@ -759,9 +736,15 @@
   padding: 16px;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-section { gap: 16px; }
-  .c-tm-section--content { margin-top: 8px; }
+}
+
+/* Página do usuário (1024+): cartões com padding 16 por dentro da borda; no Conteúdo, as abas ficam a 8 do título (Figma
+   infoHeading: 40 + 8 + 40) e a tabela a 16 das abas. */
+@media (min-width: 1024px) {
+  .c-tm-profile .c-tm-section { padding: 15px; }
+  .c-tm-section--content .c-tm-content { margin-top: -8px; }
 }
 
 .c-tm-section__head {
@@ -796,6 +779,8 @@
 }
 
 /* Grade de horas, certificados, conquistas e missões */
+/* Horas, Certificados, Conquistas e Missões (02/12/2026): do 1024 em diante com as medidas do desktop (antes só a partir de
+   1180; entre 1024 e 1179 os cards ficavam bem mais altos, com títulos em 2 linhas e listas sem rolagem). */
 .c-tm-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -804,11 +789,7 @@
 }
 
 @media (min-width: 1024px) {
-  .c-tm-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); }
-}
-
-@media (min-width: 1180px) {
-  .c-tm-grid { grid-template-columns: minmax(0, 416fr) minmax(0, 808fr); gap: 24px; }
+  .c-tm-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px 24px; margin-top: 0; } /* Figma "more": 416 + 24 + 808 */
 }
 
 /* Horas de treinamento */
@@ -818,7 +799,7 @@
   gap: 8px;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-hours { gap: 0; }
 }
 
@@ -829,7 +810,7 @@
   justify-content: center;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-hours__donut-wrap { padding: 0 16px; }
 }
 
@@ -867,7 +848,7 @@
   font-weight: 500;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-donut { width: 200px; height: 200px; }
   .c-tm-donut__inner { inset: 24px; }
   .c-tm-donut__inner b { font-size: 30px; line-height: 40px; }
@@ -883,13 +864,13 @@
   gap: 16px;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-hours__side { height: 240px; }
 }
 
 .c-tm-hours__spacer { display: none; height: 16px; }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-hours__spacer { display: block; }
 }
 
@@ -902,8 +883,18 @@
   padding: 6px 8px;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-legend__item { padding-inline: 16px; }
+}
+
+/* 1024 a 1159: a coluna das horas é estreita demais para o donut de 200 com a legenda ao lado (a legenda era cortada); o donut
+   fica com 160 e os respiros laterais com 8. De 1160 em diante, as medidas do desktop. */
+@media (min-width: 1024px) and (max-width: 1159px) {
+  .c-tm-donut { width: 160px; height: 160px; }
+  .c-tm-donut__inner { inset: 20px; }
+  .c-tm-donut__inner b { font-size: 24px; line-height: 32px; }
+  .c-tm-hours__donut-wrap { padding: 0 8px; }
+  .c-tm-legend__item { padding-inline: 8px; }
 }
 
 .c-tm-legend__swatch {
@@ -960,22 +951,18 @@
   padding: 16px 0;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-badges { padding: 24px 0; }
 }
 
+/* Selo: a imagem (Figma "info card gestores": 116 numa coluna de 3; 02/12/2026), quadrada e na largura da coluna. */
 .c-tm-badge {
-  display: flex;
-  width: 64px;
-  height: 64px;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
-}
-
-@media (min-width: 768px) {
-  .c-tm-badge { width: 80px; height: 80px; }
+  display: block;
+  width: 100%;
+  max-width: 116px;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 
 /* Listas roláveis de certificados e missões (a partir de 1024) */
@@ -984,7 +971,7 @@
 .c-tm-scroll__head { display: flex; align-items: center; }
 .c-tm-scroll__body { display: flex; flex-direction: column; }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-scroll__head { padding-left: 50px; }
   .c-tm-scroll__body { height: 211px; overflow-y: auto; }
 }
@@ -1008,7 +995,7 @@
   padding: 8px 0;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-lrow { padding-inline: 16px; }
 }
 
@@ -1039,7 +1026,7 @@
   line-height: 20px;
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-lrow__text b { display: block; text-overflow: ellipsis; white-space: nowrap; }
 }
 
@@ -1065,7 +1052,7 @@
 
 .c-tm-download:hover { background-color: var(--color-surface-system-subtle); }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-download { width: auto; height: auto; padding: 6px; }
 }
 
@@ -1098,7 +1085,7 @@
 .c-tm-status { position: relative; display: inline-flex; }
 .c-tm-status--corner { margin: -8px -8px 0 0; flex: none; }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-status--head { margin-right: 16px; }
 }
 
@@ -1117,7 +1104,7 @@
 
 .c-tm-status__btn:hover { background-color: var(--color-surface-system-subtle); }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .c-tm-status__btn { min-height: 0; padding-block: 4px; }
 }
 
@@ -1266,74 +1253,65 @@
 
 /* Barra com Voltar e abas (versão B) */
 .c-tm-profile--b {
-  gap: 12px;
-  padding: 8px;
+  gap: 0;
+  padding: 0;
 }
 
-@media (min-width: 768px) {
-  .c-tm-profile--b { padding: 16px 24px; }
-}
-
-.c-tm-topbar {
-  position: sticky;
-  top: 44px;
-  z-index: 20;
+/* Faixa do usuário (Figma "user header mobile"): padding 8, 16 entre o Voltar e o usuário, linha por dentro. */
+.c-tm-mhead {
   display: flex;
-  min-height: 48px;
-  align-items: center;
-  gap: 4px;
-  margin: -8px -8px 0;
-  padding: 0 4px;
-  border-bottom: 1px solid var(--color-border-default);
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px;
+  box-shadow: inset 0 -1px 0 var(--color-border-default);
   background-color: var(--color-background-default);
 }
 
-@media (min-width: 768px) {
-  .c-tm-topbar { top: 64px; margin: -16px -24px 0; padding: 0 16px; }
-}
+.c-tm-mhead .c-tm-head { padding: 0 0 8px; border: 0; border-radius: 0; background: none; }
 
 .c-tm-topbar__back {
   display: inline-flex;
-  min-height: 44px;
+  width: fit-content;
+  min-height: 16px;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   padding: 0 8px;
   border-radius: 8px;
   color: var(--color-surface-system-emphasis);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 700;
+  font-size: 12px; /* Figma "link mobile": 10/12 extrabold; nenhum texto abaixo de 12 */
+  line-height: 16px;
+  font-weight: 800;
 }
 
 .c-tm-topbar__back:active { background-color: var(--color-surface-system-subtle); }
 
+/* Faixa das abas (Figma "menu top mobile"): 54px, abas de 30 (12/18 bold, padding 6, raio 8). */
 .c-tm-tabs {
   position: sticky;
-  top: 92px;
+  top: 44px;
   z-index: 10;
   display: flex;
   gap: 4px;
-  margin-inline: -8px;
-  padding: 8px;
+  padding: 12px 8px;
   overflow-x: auto;
-  border-bottom: 1px solid var(--color-border-default);
+  box-shadow: inset 0 -1px 0 var(--color-border-default);
   background-color: var(--color-background-default);
 }
 
 @media (min-width: 768px) {
-  .c-tm-tabs { top: 112px; margin-inline: -24px; padding-inline: 24px; }
+  .c-tm-tabs { top: 64px; }
 }
 
 .c-tm-tab {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 30px;
   flex: none;
   align-items: center;
-  padding: 0 8px;
-  border-radius: 12px;
+  padding: 6px;
+  border-radius: 8px;
   color: var(--color-surface-system-emphasis);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 12px;
+  line-height: 18px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1341,21 +1319,18 @@
 .c-tm-tab:active { background-color: var(--color-surface-system-subtle); }
 .c-tm-tab.is-on { background-color: var(--color-surface-system-light); }
 
-@media (min-width: 768px) {
-  .c-tm-tab { padding: 0 12px; }
-}
-
-.c-tm-panel { display: flex; flex-direction: column; gap: 12px; }
+.c-tm-panel { display: flex; flex-direction: column; gap: 16px; padding: 16px 8px; } /* Figma pageContent: 16/8 (também no tablet), 16 entre os cartões */
 
 /* Resumo */
 .c-tm-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start; /* Figma: os atalhos (com chevron) têm 56 mesmo na fileira dos indicadores de 64 */
   gap: 8px;
 }
 
 @media (min-width: 768px) {
-  .c-tm-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .c-tm-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 }
 
 .c-tm-hero {
@@ -1390,10 +1365,10 @@
   display: flex;
   min-height: 56px;
   align-items: center;
-  gap: 8px;
-  padding: 12px;
+  gap: 16px; /* Figma "rotas usuário gestor item mobile card": padding 8, raio 8, 16 entre título e indicadores */
+  padding: 8px;
   border: 1px solid var(--color-border-default);
-  border-radius: 12px;
+  border-radius: 8px;
   background-color: var(--color-background-default);
   text-align: left;
 }
@@ -1445,7 +1420,36 @@
 
 .c-tm-pair {
   display: grid;
-  gap: 12px;
+  gap: 16px;
+}
+
+/* Indicadores do Resumo (Figma "info mini card mobile"): padding 8 por dentro da borda, raio 8, rótulo 12/18 bold com ícone
+   em quadrado de 20 (raio 4, glifo 14); valor 12/18 bold e barra de 8, recuados 24. Cards de 64 (com barra) e 56. */
+.c-tm-summary .c-tm-hero,
+.c-tm-summary .c-tm-shortcut { min-height: 0; gap: 0; padding: 8px; border-radius: 8px; } /* no Figma o conteúdo começa 1px depois da borda: 1 + 8 + 46 + 8 + 1 = 64 */
+.c-tm-summary .c-tm-shortcut__body { gap: 0; }
+.c-tm-summary :is(.c-tm-hero__label, .c-tm-shortcut__label) { align-items: center; gap: 4px; color: var(--color-text-primary); font-size: 12px; line-height: 18px; font-weight: 700; }
+.c-tm-summary .c-tm-shortcut__text { padding-top: 0; }
+.c-tm-summary .c-tm-ibox { width: 20px; height: 20px; border-radius: 4px; }
+.c-tm-summary .c-tm-ibox .c-icon { width: 14px; height: 14px; }
+.c-tm-summary :is(.c-tm-hero > b, .c-tm-shortcut__body > b) { padding-left: 24px; font-size: 12px; line-height: 18px; }
+.c-tm-summary .c-tm-shortcut__body small { margin-left: 0; color: inherit; font-size: 12px; line-height: 18px; font-weight: 700; }
+.c-tm-summary .c-tm-hero .c-tm-meter { height: 8px; margin-left: 24px; }
+.c-tm-summary .c-tm-shortcut__go { width: 16px; height: 16px; }
+.c-tm-summary :is(.c-tm-hero__label, .c-tm-shortcut__label) { min-height: 20px; }
+
+/* Cartões do Resumo e das abas (Figma "info card gestores mobile"): padding 8 por dentro da borda, raio 8, 8 entre o título e
+   o conteúdo; conquistas: os 6 selos em 3 colunas, como no card do desktop (03/12/2026; antes 8 selos em 4 colunas). */
+.c-tm-profile--b .c-tm-section { gap: 8px; padding: 7px; border-radius: 8px; }
+.c-tm-profile--b .c-tm-badges { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0; }
+/* Figma "info card gestores mobile" (03/12/2026): selos de 64 no mobile e 57 no tablet (3 colunas, 16 entre as fileiras), donut de
+   130 e a legenda com bolinhas de 8. */
+.c-tm-profile--b .c-tm-badge { width: 64px; max-width: none; }
+.c-tm-profile--b .c-tm-donut { width: 130px; height: 130px; }
+.c-tm-profile--b .c-tm-legend__swatch { height: 8px; margin-top: 4px; border-radius: 50%; } /* centrada na 1ª linha */
+
+@media (min-width: 768px) {
+  .c-tm-profile--b .c-tm-badge { width: 57px; }
 }
 
 @media (min-width: 768px) {
@@ -1459,7 +1463,7 @@
   gap: 16px;
 }
 
-.c-tm-content--cards { gap: 12px; }
+.c-tm-content--cards { gap: 16px; } /* Figma: 16 entre as abas, o "Ordenar por" e a lista */
 
 .c-tm-slide {
   display: flex;
@@ -1501,39 +1505,40 @@
   color: var(--color-surface-system-emphasis);
 }
 
-.c-tm-ctabs--cards {
-  width: 100%;
-  padding: 4px;
-  border-radius: 16px;
-  background-color: var(--color-background-subtle);
+/* Abas de tipo nos cards (Figma "button badge mobile"): 30px, padding 6, raio 8, 12/18 bold; contador 12/16. */
+.c-tm-ctabs--cards .c-tm-ctab { gap: 4px; padding: 6px; border-radius: 8px; font-size: 12px; line-height: 18px; white-space: nowrap; }
+.c-tm-ctabs--cards .c-tm-ctab__count { padding: 0 2px; }
+
+.c-tm-section--narrow { gap: 16px; }
+
+/* Certificados e Missões abaixo de 1024 (Figma "info card gestores mobile"): 8 entre título, cabeçalho e lista; linhas de 44
+   com ícone em quadrado de 24 (raio 8, fundo subtle), título numa linha (12/16 bold) e divisor recuado 40. */
+.c-tm-section--list { gap: 8px; }
+.c-tm-section--list .c-tm-section__action { padding: 0; }
+.c-tm-lhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px 8px 40px;
+  box-shadow: inset 0 -1px 0 var(--color-background-muted);
 }
-
-.c-tm-ctabs--cards .c-tm-ctab {
-  min-height: 44px;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 6px;
-  white-space: nowrap;
-}
-
-.c-tm-ctabs--cards .c-tm-ctab:hover { background-color: transparent; }
-.c-tm-ctabs--cards .c-tm-ctab:active { background-color: var(--color-surface-system-subtle); }
-.c-tm-ctabs--cards .c-tm-ctab--rota { flex: none; }
-.c-tm-ctabs--cards .c-tm-ctab--curso { min-width: 0; flex: 1; }
-
-.c-tm-ctabs--cards .c-tm-ctab.is-on {
-  background-color: var(--color-surface-system-light);
-  box-shadow: var(--shadow-sm);
-}
-
-.c-tm-ctabs--cards .c-tm-ctab__count { background-color: var(--color-background-default); }
-.c-tm-ctabs--cards .c-tm-ctab.is-on .c-tm-ctab__count { background-color: var(--color-surface-system-soft); }
+.c-tm-lhead__title { display: inline-flex; align-items: center; gap: 4px; color: var(--color-text-primary); font-size: 12px; line-height: 16px; font-weight: 700; }
+.c-tm-lhead .c-tm-sort-btn,
+.c-tm-lhead .c-tm-status__btn { min-height: 16px; margin: 0; padding: 0; }
+.c-tm-lhead .c-tm-status__btn { color: var(--color-surface-system-emphasis); font-weight: 800; }
+.c-tm-section--list .c-tm-mlist { padding-top: 0; }
+.c-tm-section--list .c-tm-mrow { align-items: center; gap: 8px; padding: 8px; }
+.c-tm-section--list .c-tm-mrow__icon { width: 24px; height: 24px; color: var(--color-icon-default); }
+.c-tm-section--list .c-tm-mrow__body { gap: 4px; }
+.c-tm-section--list .c-tm-mrow__body > b { overflow: hidden; font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.c-tm-section--list .c-tm-mrow__download { width: 28px; height: 28px; margin: 0; }
+.c-tm-section--list .c-tm-rule--inset { margin-left: 40px; }
+.c-tm-section--narrow .c-tm-section__action { padding: 0; }
+.c-tm-profile--b .c-tm-section__title h2 { font-size: 12px; line-height: 18px; }
+.c-tm-sortbar .c-tm-sort-btn { min-height: 16px; margin-right: 0; padding: 0; } /* Figma "link mobile" */
 
 .c-tm-ctab__label { overflow: hidden; text-overflow: ellipsis; }
-
-@media (max-width: 359px) {
-  .c-tm-ctabs--cards .c-tm-ctab__count { display: none; }
-}
 
 /* Faixa "voltar um nível" (tabela) */
 .c-tm-back {
@@ -1604,6 +1609,11 @@
 .c-tm-ctable__cols.is-compact { gap: 16px; }
 .c-tm-ctable__first { min-width: 0; flex: 1; }
 
+/* Rota e curso no desktop (Figma "header lista curso usuário"): nome em 320, 24 até a Progressão e as demais colunas e o
+   chevron espalhados por igual até a borda. */
+.c-tm-ctable.is-spread :is(.c-tm-ctable__first, .c-tm-crow__main) { flex: 0 0 320px; }
+.c-tm-ctable.is-spread .c-tm-ccol ~ :is(.c-tm-ccol, .c-tm-chevron, .c-tm-chevron-space) { margin-left: auto; }
+
 .c-tm-chead {
   display: inline-flex;
   align-items: center;
@@ -1616,6 +1626,7 @@
 }
 
 .c-tm-ctable__first .c-tm-chead { justify-content: flex-start; }
+.c-tm-chead--sort:hover { text-decoration: underline; } /* como o cabeçalho da tabela da home */
 .c-tm-ccol { flex: none; }
 .c-tm-ccol .c-tm-chead { width: 100%; }
 .c-tm-chevron-space { width: 28px; flex: none; }
@@ -1800,10 +1811,17 @@ button.c-tm-ccard:active { background-color: var(--color-surface-system-subtle);
 .c-tm-ccard__text { min-width: 0; flex: 1; }
 .c-tm-ccard__go { margin-top: 2px; color: var(--color-icon-default); }
 
+/* Figma: ícone em quadrado de 24 (fundo surface-system-light, raio 4), título 14/18 bold; barra de 8 e números 12/16 bold. */
+.c-tm-ccard__title { align-items: center; line-height: 18px; }
+.c-tm-ccard__icon { display: flex; width: 24px; height: 24px; margin-top: 0; align-items: center; justify-content: center; border-radius: 4px; background-color: var(--color-surface-system-light); }
+.c-tm-ccard .c-tm-meter { height: 8px; }
+.c-tm-ccard :is(.c-tm-lean__pct, .c-tm-lean__perf) { font-size: 12px; line-height: 16px; font-weight: 700; }
+.c-tm-ccard .c-tm-lean__perf .c-icon { width: 12px; height: 12px; }
+
 .c-tm-lean {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .c-tm-lean__meta {

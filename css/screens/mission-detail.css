@@ -1,0 +1,347 @@
+/* Página interna da Missão (js/screens/mission-detail.js). Figma "3.1 Missões [Interna]". Prefixo c-md-.
+   Desktop (1024+): página de foco com margem de 24 até 1365, 64 em 1366 e 96 em 1440 (máx. 1440 de conteúdo); banner de 456 com
+   o cartão lateral (400) entrando 128 por cima; colunas com 24 entre elas e 16 de folga à direita do cartão.
+   Mobile/tablet: faixa com Voltar, abas e cartões de raio 8; a rodada abre num bottom sheet. */
+
+/* ---------- Desktop ---------- */
+.c-md-back {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  margin: 16px 24px 0;
+  color: var(--color-surface-system-emphasis);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 800;
+}
+
+.c-md-back:hover { text-decoration: underline; }
+
+.c-md {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-rows: auto 1fr;
+  column-gap: 24px;
+  padding: 16px 40px 32px 24px; /* à direita: 24 da página + 16 de folga do cartão lateral */
+}
+
+@media (min-width: 1366px) {
+  .c-md { padding-inline: max(64px, (100% - 1440px) / 2) calc(max(64px, (100% - 1440px) / 2) + 16px); }
+}
+
+@media (min-width: 1440px) {
+  .c-md { padding-inline: max(96px, (100% - 1440px) / 2) calc(max(96px, (100% - 1440px) / 2) + 16px); }
+}
+
+/* Banner: ocupa as duas colunas (e os 16 de folga), conteúdo à esquerda centralizado na altura. */
+.c-md-banner {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  height: 456px;
+  margin-right: -16px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px calc(400px + 48px) 24px 24px;
+  overflow: hidden;
+  border-radius: 16px;
+  background-color: var(--color-surface-dark);
+  background-image: radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--color-action) 70%, transparent), transparent 60%); /* roxo da marca nos dois temas: o banner é sempre escuro */
+}
+
+.c-md-banner__pills { position: absolute; top: 24px; left: 24px; display: flex; gap: 4px; }
+
+.c-md-banner__title {
+  color: var(--color-text-on-color);
+  font-size: 48px;
+  line-height: 44px;
+  font-weight: 700;
+}
+
+/* Coluna direita: entra 128 por cima do banner. */
+.c-md-side {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  z-index: 1;
+  display: flex;
+  margin-top: 128px;
+  flex-direction: column;
+  gap: 16px;
+  align-self: start;
+}
+
+.c-md-main {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  margin-top: 72px; /* Figma: o frame do banner tem 510 (456 visíveis + 54); a coluna começa 16 depois dele */
+  flex-direction: column;
+  gap: 16px;
+}
+
+.c-md-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background-color: var(--color-background-default);
+}
+
+/* Contorno por dentro, como no Figma */
+.c-md-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 1px solid var(--color-border-default);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.c-md-card--pad { gap: 16px; padding: 16px; }
+.c-md-card--list { gap: 16px; padding: 16px; }
+.c-md-card--cover { padding-bottom: 16px; }
+.c-md-card--cover .c-md-cover { aspect-ratio: 16 / 9; }
+.c-md-card__pad { display: flex; flex-direction: column; gap: 16px; padding: 16px 16px 0; }
+
+.c-md-card__head h2,
+.c-md-card__title {
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.c-md-card__head p {
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.c-md-text { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
+.c-md-text + .c-md-text { margin-top: -16px; padding-top: 20px; }
+
+/* Linha de informações: escopo · período · prazo */
+.c-md-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.c-md-info > span { display: inline-flex; align-items: center; gap: 4px; }
+.c-md-info b { color: var(--color-text-default); font-weight: 700; }
+.c-md-dot { width: 2px; height: 2px; border-radius: 50%; background-color: var(--color-icon-tertiary); }
+
+/* Recompensas: duas caixas de 62 (ícone em quadrado de 26, valor 14/20 bold, rótulo 12/16) */
+.c-md-rewards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+.c-md-reward {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 8px;
+}
+
+.c-md-reward__value { display: flex; align-items: center; gap: 4px; color: var(--color-text-default); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-md-reward__icon { display: flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 4px; background-color: var(--color-background-subtle); color: var(--color-icon-default); }
+.c-md-reward__label { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+
+/* Histórico de rodadas */
+.c-md-history { display: flex; flex-direction: column; }
+.c-md-history li { display: flex; flex-direction: column; }
+
+.c-md-round {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 8px;
+  border-radius: 8px;
+  text-align: left;
+  cursor: default;
+}
+
+button.c-md-round[data-action]:hover { background-color: var(--color-surface-system-subtle); cursor: pointer; }
+.c-md-round__text { display: flex; flex-direction: column; font-size: 12px; line-height: 16px; }
+.c-md-round__text b { color: var(--color-text-default); }
+.c-md-round__text span { color: var(--color-text-secondary); font-weight: 500; }
+
+.c-md-rule { display: block; height: 1px; background-color: var(--color-background-muted); }
+.c-md-pages { display: flex; justify-content: center; }
+.c-md-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Rodada atual */
+.c-md-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.c-md-round-body { display: flex; flex-direction: column; gap: 8px; }
+.c-md-round-body--box .c-md-form { padding: 15px; border: 1px solid var(--color-border-default); border-radius: 16px; }
+
+.c-md-form { display: flex; flex-direction: column; gap: 16px; }
+.c-md-field { display: flex; flex-direction: column; gap: 8px; }
+.c-md-field__label { color: var(--color-text-primary); font-size: 12px; line-height: 16px; font-weight: 700; }
+.c-md-field__count { align-self: flex-end; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+
+.c-md-input {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 8px;
+  background-color: var(--color-background-default);
+  color: var(--color-icon-default);
+}
+
+.c-md-input--area { min-height: 44px; }
+.c-md-input:focus-within { border-color: var(--color-surface-system-default); }
+
+.c-md-input input,
+.c-md-input textarea {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-text-default);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  resize: vertical;
+}
+
+.c-md-input :is(input, textarea)::placeholder { color: var(--color-text-secondary); }
+
+.c-md-file {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 8px;
+  background-color: var(--color-background-default);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+
+.c-md-file:hover { background-color: var(--color-surface-system-subtle); }
+.c-md-file b { color: var(--color-text-default); }
+.c-md-file__icon { display: flex; flex: none; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 4px; background-color: var(--color-background-subtle); color: var(--color-icon-default); }
+.c-md-form__actions { display: flex; justify-content: flex-end; }
+
+/* Versões enviadas (Figma "module mission" com "missionHeading") */
+.c-md-version { overflow: hidden; border: 1px solid var(--color-border-default); border-radius: 16px; }
+
+.c-md-version__head {
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  gap: 8px;
+  padding: 15px;
+}
+
+.c-md-version__info { display: flex; align-items: center; gap: 4px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.c-md-version__info > span:first-of-type { color: var(--color-text-default); font-weight: 700; }
+.c-md-version__toggle { display: flex; margin-left: auto; padding: 6px; border-radius: 8px; color: var(--color-icon-default); }
+.c-md-version__toggle:hover { background-color: var(--color-surface-system-subtle); }
+.c-md-version__body { padding: 16px; border-top: 1px solid var(--color-background-muted); }
+
+.c-md-answer {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: 8px;
+  background-color: var(--color-background-subtle);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.c-md-answer b { color: var(--color-text-default); }
+
+/* ---------- Mobile e tablet ---------- */
+.c-md-mhead {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  box-shadow: inset 0 -1px 0 var(--color-border-default);
+  background-color: var(--color-background-default);
+}
+
+.c-md-mback {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  color: var(--color-surface-system-emphasis);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 800;
+}
+
+.c-md-mtabs {
+  position: sticky;
+  top: 44px;
+  z-index: 10;
+  display: flex;
+  gap: 4px;
+  padding: 12px 8px;
+  box-shadow: inset 0 -1px 0 var(--color-border-default);
+  background-color: var(--color-background-default);
+}
+
+@media (min-width: 768px) {
+  .c-md-mtabs { top: 64px; padding-inline: 24px; }
+  .c-md-mhead { padding-inline: 24px; }
+}
+
+.c-md-mbody { display: flex; flex-direction: column; gap: 16px; padding: 16px 8px 96px; }
+
+@media (min-width: 768px) {
+  .c-md-mbody { padding-inline: 24px; }
+}
+
+.c-md-card--m { gap: 16px; padding: 8px; border-radius: 8px; }
+.c-md-card--m .c-md-cover { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; }
+.c-md-cover__pill { display: flex; margin: -8px 0 -8px; } /* Figma: selo logo abaixo da capa, colado no título */
+
+.c-md-mtitle { display: flex; align-items: flex-start; gap: 8px; }
+.c-md-mtitle h1 { flex: 1; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 700; }
+.c-md-fav { display: flex; padding: 2px; border-radius: 4px; color: var(--color-surface-system-emphasis); }
+
+.c-md-mrewards { display: flex; align-items: center; gap: 8px; color: var(--color-text-default); font-size: 12px; line-height: 16px; font-weight: 700; }
+.c-md-mrewards span { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; }
+
+.c-md-sheet .c-panel__body { gap: 16px; padding: 8px 16px 16px; }
+.c-md-sheet__footer { padding: 16px; box-shadow: inset 0 1px 0 var(--color-background-muted); }
+
+/* Tweak "Card de informações" = small (02/12/2026; tablet, 768 a 1023): o card do topo da aba "Sobre a missão" no modelo do card
+   de informações do Curso no tablet (c-cd-mcard, css/screens/course-detail.css: padding de 8, como os cards de baixo). */
+.c-md-icard .c-cd-mcard__cover { display: flex; border-radius: 4px; } /* capa de exemplo: o título fica embaixo, longe do selo */
+.c-md-icard .c-md-icard__name { flex-direction: row; align-items: flex-start; gap: 8px; }
+.c-md-icard .c-md-icard__name .c-cd-mcard__title { flex: 1; }
