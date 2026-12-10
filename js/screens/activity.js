@@ -6,7 +6,7 @@ import { buttonIcon } from '../components/button.js';
 import { sfx, soundOn, setSound } from '../core/sound.js';
 import { START, EXAM_ID, activityGroups, activityModules } from '../data/activity.js';
 import { statusForState, firstOpen, nextOpen, defaultFooter, statusOf, ORDER, fx } from './activity/flow.js';
-import { groupIds, groupProgress, groupState, isAbandoned, trail, trailSheet, moreSheet, hud, footer, exitDialog, switchDialog, finalDialog, explainDialog, skeleton } from './activity/parts.js';
+import { dismissStreak, groupIds, groupProgress, groupState, isAbandoned, trail, trailSheet, moreSheet, hud, footer, exitDialog, switchDialog, finalDialog, explainDialog, skeleton } from './activity/parts.js';
 import { leavePanel } from '../components/panel.js';
 import quiz, { quizSupportMech } from './activity/quiz.js';
 import { slidesMech, trackScroll } from './activity/reading.js';
@@ -552,7 +552,7 @@ export function mountActivity(root, { loading = true } = {}) {
     state: initialState(loading),
     view,
     actions,
-    breakpoints: [768, SIDE],
+    breakpoints: [600, 768, SIDE], // 600: No lugar troca para a versão de uma opção por vez (place.js)
     onRender: c => {
       // App bar: visível no carregamento e na apresentação; some (sobe em 600ms, css/shell.css) quando a mecânica começa.
       const shell = document.getElementById('shell');
@@ -570,6 +570,8 @@ export function mountActivity(root, { loading = true } = {}) {
     onMount: c => {
       MECHS.forEach(m => m.mount?.(c));
       mountEmbeds(c); // mecânicas externas: concluem quando a pessoa interage com o conteúdo (js/screens/activity/embed.js)
+      // Botão principal do rodapé: o "N seguidos" da barra sai (parts.js, dismissStreak). Antes do clique chegar à ação.
+      c.listen('click', e => { if (e.target.closest?.('[data-key="act-continue"]:not(:disabled)')) dismissStreak(); }, c.root, true);
       c.listen('click', e => holdForStatusExit(c, e), c.root, true);
       c.listen('keydown', e => onKey(c, e));
       c.listen('scroll', () => trackScroll(c), window);

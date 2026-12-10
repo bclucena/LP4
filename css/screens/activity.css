@@ -1060,9 +1060,10 @@
 .c-act-hang__frame.is-won { border-color: var(--color-icon-success); }
 .c-act-hang__frame.is-shake { animation: act-shake 0.4s ease-in-out; }
 
-/* Mobile (um embaixo do outro): a imagem fica menor para o teclado aparecer sem rolar tanto. */
+/* Mobile (um embaixo do outro): 09/12/2026, a área da imagem ocupa a largura da coluna em 16:9, como as demais imagens das
+   mecânicas no mobile (antes até 200px em 6:5, para o teclado aparecer sem rolar). */
 @media (max-width: 599px) {
-  .c-act-hang__frame { max-width: 200px; }
+  .c-act-hang__frame { max-width: none; aspect-ratio: 16 / 9; }
 }
 
 .c-act-hang__scene { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: var(--radius-lg); background-color: var(--color-background-subtle); }
@@ -1085,23 +1086,6 @@
 }
 
 .c-act-hang__flash { position: absolute; inset: 0; background-color: var(--color-icon-error); opacity: 0; pointer-events: none; animation: act-flash 0.5s ease-out; }
-
-/* Pills da linha de cima (03/12/2026): os erros ("0/5 erros") e, ao lado, o resultado da última letra. O resultado entra crescendo da
-   largura 0 e empurra as tentativas para o lado; fica até a próxima letra. */
-/* A largura cresce de 0 até a da pill (grid 0fr → 1fr), então as tentativas andam para o lado no ritmo da entrada. */
-.c-act-hang__live { display: inline-grid; grid-template-columns: 1fr; }
-.c-act-hang__live:empty { display: none; }
-.c-act-hang__live > .c-act-hang__fb { min-width: 0; overflow: hidden; white-space: nowrap; }
-.c-act-hang__live.is-in { animation: act-hang-fb-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-
-@keyframes act-hang-fb-in {
-  from { grid-template-columns: 0fr; opacity: 0; }
-  to { grid-template-columns: 1fr; opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .c-act-hang__live.is-in { animation: none; }
-}
 
 .c-act-hang__answer { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; }
 .c-act-hang__words { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 24px; }
@@ -1580,21 +1564,6 @@
 .c-act-ghost.c-act-ghost--piece { position: fixed; }
 .c-act-puz__piece.is-snap { animation: act-snap 0.35s ease-out; }
 
-.c-act-puz__peek {
-  position: absolute;
-  inset: 8px;
-  border-radius: var(--radius-lg);
-  background-position: center;
-  background-size: cover;
-  box-shadow: var(--shadow-lg);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s;
-}
-
-.c-act-puz__board.is-peek .c-act-puz__peek { opacity: 1; }
-[data-peek] { touch-action: none; user-select: none; }
-
 /* ==================== 7 erros ==================== */
 /* 07/12/2026: as imagens ficam soltas no card (sem a moldura cinza nem os rótulos "Original"/"Encontre as diferenças"),
    ocupando a largura toda. */
@@ -1990,12 +1959,13 @@
 .c-act-open__answer { padding: 12px 16px; border-radius: var(--radius-lg); background-color: var(--color-surface-elevated); color: var(--color-text-primary); font-size: 16px; line-height: 24px; white-space: pre-wrap; text-wrap: pretty; }
 
 /* ==================== Mosaico ==================== */
+/* 09/12/2026: no mobile, mesma grade da Memória (3 colunas, gap 8, largura da coluna), para as cartas terem o mesmo tamanho.
+   Antes: 2 colunas, gap 12, até 348px. */
 .c-act-mos__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   width: 100%;
-  max-width: 348px;
   margin: 0 auto;
 }
 
@@ -3179,7 +3149,6 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 
 /* 07/12/2026: sem a área cinza em volta (borda, fundo e respiro) e sem o limite de 560px: as peças ocupam a largura da coluna. */
 .c-act-puz__board { max-width: none; margin-inline: auto; padding: 0; border: 0; background-color: transparent; }
-.c-act-puz__peek { inset: 0; }
 
 .c-act-option { gap: 12px; padding: 12px 16px; }
 .c-act-option__text { font-size: 14px; line-height: 20px; }
@@ -4194,4 +4163,204 @@ html:has(.c-act)::-webkit-scrollbar-thumb:hover { background-color: var(--color-
 @media (min-width: 1179px) {
   .c-act-explain .c-act-dialog__text,
   .c-act-explain .c-act-dialog__title { font-size: 14px; line-height: 20px; }
+}
+
+/* ==================== Misturadinho: frase na escala do card "Descrição" (09/12/2026) ====================
+   A frase com lacunas segue o título das mecânicas: 700 em text-primary, 12 até 1178px e 14 a partir de 1179 (antes 18–20).
+   A altura de linha é a das lacunas (24 e 28), para as linhas com e sem lacunas terem o mesmo passo. As lacunas diminuem
+   junto: a letra preenchida fica um passo acima do texto (14 e 16, 800). */
+.c-act .c-act-mix__sentence,
+.c-act--type-b .c-act-mix__sentence { font-size: 12px; line-height: 24px; }
+.c-act .c-act-mix__blanks { gap: 2px; padding: 2px 4px; }
+.c-act .c-act-mix__blank,
+.c-act--type-b .c-act-mix__blank,
+.c-act--type-c .c-act-mix__blank { width: 12px; height: 20px; font-size: 14px; line-height: 20px; }
+.c-act .c-act-mix__blank:not(.is-filled)::before { width: 6px; height: 6px; }
+
+@media (min-width: 1179px) {
+  .c-act .c-act-mix__sentence,
+  .c-act--type-b .c-act-mix__sentence { font-size: 14px; line-height: 28px; }
+  .c-act .c-act-mix__blank,
+  .c-act--type-b .c-act-mix__blank,
+  .c-act--type-c .c-act-mix__blank { width: 14px; height: 24px; font-size: 16px; line-height: 24px; }
+}
+
+/* ==================== No lugar, versão mobile: uma opção por vez (09/12/2026, place.js abaixo de 600px) ====================
+   A opção da vez num card grande (com as próximas empilhadas atrás), os dois quadros logo abaixo como botões grandes lado a
+   lado (toque ou arraste o card até um deles) e, embaixo, o que já foi para cada quadro (tocar devolve para a vez). */
+.c-act-place--m { display: flex; flex-direction: column; gap: 16px; }
+
+.c-act-plm__stage { position: relative; isolation: isolate; padding-bottom: 12px; }
+/* As próximas opções aparecem como cartas empilhadas atrás da da vez. */
+.c-act-plm__stage.has-next::before,
+.c-act-plm__stage.has-more::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: 24px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface-elevated);
+}
+.c-act-plm__stage.has-more::after { left: 24px; right: 24px; bottom: 0; z-index: -1; }
+.c-act-plm__stage.has-next::before { z-index: 0; }
+
+.c-act-plm__card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 128px;
+  padding: 16px;
+  border: 1px solid var(--color-border-default);
+  border-bottom-width: 3px;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface-elevated);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-primary);
+  text-align: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.c-act-plm__card.is-in { animation: lp-slide-in-right 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.c-act-plm__card.is-dragging { opacity: 0.35; }
+.c-act-plm__count { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; font-weight: 600; }
+.c-act-plm__text { font-size: 16px; line-height: 24px; font-weight: 700; text-wrap: balance; }
+
+.c-act-plm__stage.is-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 140px;
+  padding: 16px;
+  border: 2px dashed var(--color-border-default);
+  border-radius: var(--radius-xl);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+.c-act-plm__stage.is-empty svg { color: var(--color-icon-success); }
+
+.c-act-plm__targets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.c-act-plm__target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 88px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-text-on-color) 12%, transparent) 0 14px, transparent 14px 44px);
+  color: var(--color-text-on-color);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+}
+.c-act-plm__target--success { background-color: var(--color-text-success); }
+.c-act-plm__target--error { background-color: var(--color-text-error); }
+.c-act-plm__target:active:not(:disabled) { transform: scale(0.97); }
+.c-act-plm__target.is-over { box-shadow: 0 0 0 3px var(--color-background-default), 0 0 0 6px var(--color-action); transform: scale(1.03); }
+.c-act-plm__target:disabled { opacity: 0.45; cursor: default; }
+
+.c-act-plm__lists { display: flex; flex-direction: column; gap: 16px; }
+.c-act-plm__list { display: flex; flex-direction: column; gap: 8px; }
+.c-act-plm__list-head { display: flex; align-items: center; gap: 8px; color: var(--color-text-primary); font-size: 12px; line-height: 18px; font-weight: 700; }
+.c-act-plm__dot { width: 8px; height: 8px; border-radius: 999px; }
+.c-act-plm__dot--success { background-color: var(--color-text-success); }
+.c-act-plm__dot--error { background-color: var(--color-text-error); }
+.c-act-plm__n { margin-left: auto; color: var(--color-text-tertiary); font-weight: 600; }
+.c-act-plm__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.c-act-plm__chip { cursor: pointer; touch-action: manipulation; }
+.c-act-plm__none { color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-act-plm__card.is-in { animation: none; }
+  .c-act-plm__target { transition: none; }
+}
+
+/* No lugar mobile: deslizar ou arrastar o card (09/12/2026). O card segue o dedo (transform inline, place.js swipe) e ganha a
+   cor do quadro de destino; sem destino, volta ao lugar com mola curta; com destino, sai voando para o lado ou encolhe sobre o
+   quadro. A animação de entrada sai durante o gesto (o "both" dela prenderia o transform). */
+.c-act-plm__card { transition: transform 0.25s cubic-bezier(0.34, 1.4, 0.64, 1), border-color 0.15s, background-color 0.15s; }
+.c-act-plm__card.is-swiping { z-index: 5; animation: none; transition: border-color 0.15s, background-color 0.15s; cursor: grabbing; box-shadow: var(--shadow-md); }
+.c-act-plm__card.is-leaving { animation: none; opacity: 0; transition: transform 0.18s ease-in, opacity 0.18s ease-in; }
+.c-act-plm__card[data-to='success'] { border-color: var(--color-border-success); background-color: var(--color-background-success); }
+.c-act-plm__card[data-to='error'] { border-color: var(--color-border-error); background-color: var(--color-background-error); }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-act-plm__card, .c-act-plm__card.is-leaving { transition: none; }
+}
+
+/* Barra superior sem pílulas (09/12/2026): tempo, vidas, pontos e o "+ pts" ficam só com ícone e texto, sem fundo, contorno e
+   respiro; o vão entre eles sobe de 8 para 16px para continuarem separados. As cores seguem as de antes (tempo em vermelho nos
+   últimos segundos, coração vermelho, pontos na cor da marca). */
+.c-act-hud__chips { gap: 16px; }
+.c-act-hud__chips > .c-pill { padding: 0; background-color: transparent; }
+.c-act-hud__chips > .c-pill::after { content: none; }
+.c-act-hud__chips > .c-pill--system { color: var(--color-text-brand-strong); }
+
+/* Sequência de acertos em texto acima da barra (09/12/2026; antes um selo na ponta do preenchimento, por 2 s). Fica no
+   alto da barra de desempenho, alinhado ao começo da barra, sem mexer na altura dela; entra subindo de leve depois de a
+   barra crescer e fica até a pessoa seguir para a próxima mecânica. */
+.c-act-hud__streak-text {
+  position: absolute;
+  left: 0;
+  bottom: calc(50% + 8px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-brand-strong);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: act-streak-text-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-act-hud__streak-text .c-icon { flex: none; color: var(--color-icon-warning); }
+
+@keyframes act-streak-text-in { from { opacity: 0; transform: translateY(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-act-hud__streak-text { animation: none; }
+}
+
+/* "N seguidos" no centro do preenchimento da barra (09/12/2026): a caixa começa no início da barra e tem a largura do
+   preenchimento (--pct, do .c-act-hud__track) ou a do texto, a que for maior; o texto fica no centro dela. Com a barra ainda
+   curta, a caixa fica do tamanho do texto e ele encosta à esquerda. Sai com fade e uma leve descida (.is-out). */
+.c-act-hud__streak-text { justify-content: center; width: max-content; min-width: var(--pct, 0%); max-width: 100%; }
+.c-act-hud__streak-text.is-out { animation: act-streak-text-out 0.3s ease-in both; }
+@keyframes act-streak-text-out { to { opacity: 0; transform: translateY(4px); } }
+
+/* Chama animada: tremula (balança e estica a partir da base) e alterna entre o amarelo e o laranja do aviso. */
+.c-act-hud__flame { display: inline-flex; flex: none; transform-origin: 50% 90%; animation: act-flame 0.9s ease-in-out infinite; }
+.c-act-hud__flame .c-icon { color: var(--color-icon-warning); animation: act-flame-color 1.8s ease-in-out infinite; }
+.c-act-hud__flame .c-icon * { fill: color-mix(in srgb, currentColor 30%, transparent); }
+
+@keyframes act-flame {
+  0%, 100% { transform: rotate(-4deg) scale(1, 1); }
+  25% { transform: rotate(3deg) scale(0.96, 1.08); }
+  50% { transform: rotate(-2deg) scale(1.03, 0.95); }
+  75% { transform: rotate(4deg) scale(0.97, 1.06); }
+}
+@keyframes act-flame-color { 50% { color: color-mix(in srgb, var(--color-icon-warning) 55%, var(--color-icon-error)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-act-hud__streak-text.is-out { animation: none; opacity: 0; }
+  .c-act-hud__flame, .c-act-hud__flame .c-icon { animation: none; }
 }

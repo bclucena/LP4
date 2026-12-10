@@ -44,22 +44,16 @@ function view(state) {
   // Erros numa pill vermelha, como as das outras mecânicas (03/12/2026): "0/5 erros".
   const tries = pill({ color: 'red', label: `${err}/${H.maxErrors} erros`, className: 'c-act-hang__tries' });
 
-  // Resultado da última letra numa pill ao lado das tentativas (03/12/2026): entra crescendo e empurra as tentativas para o lado,
-  // e fica até a próxima letra. Antes da 1ª letra e no fim do jogo não aparece.
+  // 09/12/2026: sem a pill de acerto/erro da letra (desk, tablet e mobile); o resultado fica só para leitores de tela.
   const feedback = L && !h.won && !lost
-    ? pill({
-      color: L.hit ? 'green' : 'red',
-      iconName: L.hit ? 'check-circle' : 'x-circle',
-      label: L.hit ? `${L.hint ? 'Dica: a' : 'Boa! A'} letra ${L.k} aparece ${L.count > 1 ? `${L.count} vezes` : '1 vez'}` : `Não tem ${L.k} · o muro subiu`,
-      className: 'c-act-hang__fb',
-    })
+    ? (L.hit ? `${L.hint ? 'Dica: a' : 'A'} letra ${L.k} aparece ${L.count > 1 ? `${L.count} vezes` : '1 vez'}` : `Não tem ${L.k}. O muro subiu`)
     : '';
-  const fbIn = !!feedback && fx(state, 'hangKey');
 
   /* Estrutura do rascunho (03/12/2026): a pergunta; embaixo, a imagem do emparedado (o personagem e o muro subindo) à esquerda
      e o segmento de resposta (as lacunas de cada palavra) à direita; o teclado embaixo dos dois, na largura toda. */
   return `<section class="c-act-card c-act-hang" aria-label="Emparedado">
-    ${head({ mech: 'Emparedado', task: 'Descubra a palavra', how: 'Toque nas letras ou use o teclado', title: esc(H.question), aside: `${tries}<span class="${cx('c-act-hang__live', fbIn && 'is-in')}" aria-live="polite">${feedback}</span>` })}
+    ${head({ mech: 'Emparedado', task: 'Descubra a palavra', how: 'Toque nas letras ou use o teclado', title: esc(H.question), aside: tries })}
+    <span class="u-sr-only" aria-live="polite">${feedback}</span>
     <div class="c-act-hang__layout">
       <div class="c-act-hang__top">
         <div class="c-act-hang__stage">

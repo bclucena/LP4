@@ -1149,7 +1149,7 @@ Catálogo (páginas de documentação, em `index.html`):
   - Memória: Recomeçar;
   - Misturadinho: Dica / Mais uma letra;
   - Ordenadinho: Limpar;
-  - Quebra-cabeça: Segure para espiar, Encaixar uma e Reembaralhar;
+  - Quebra-cabeça: Encaixar uma (Segure para espiar e Reembaralhar removidos em 09/12/2026; o "Ver explicação" só aparece com a imagem montada);
   - 7 erros: Mostrar onde.
 - Os botões saíram do conteúdo e da linha das pills. O "Segure para espiar" segue funcionando pelo `[data-peek]` em qualquer
   ponto da tela.
@@ -1750,3 +1750,29 @@ que responde com base nos conteúdos da plataforma e mostra de onde veio cada re
 - Estado vazio no formato "prompt": o **campo de pergunta grande** fica centralizado (`.c-as-ask`; a saudação "Olá, Mariana! / O que você quer aprender hoje?" é o placeholder (mesma fonte do texto digitado, 16/24 regular, numa linha só, com "O que você quer aprender hoje?" na cor da marca), um `h2` sobre o textarea que some com `:not(:placeholder-shown)`; textarea de 3 linhas que cresce até 200px, pílula de fontes, "Respostas com a fonte citada" e botão de enviar redondo), acima das 4 sugestões; o bloco tem no máximo 800px (cards de ~190px). Nesse estado o campo preso embaixo (`composer`) não aparece; quando a conversa começa, ele volta. Abaixo de 1180 a lista reserva 96px para a navigation bar.
 - O botão "Fontes" saiu do cabeçalho da página. O painel de fontes abre pela pílula "N fontes" do campo grande (estado vazio).
 - "Nova conversa" no cabeçalho virou botão só de ícone (`buttonIcon` com `plus`, rótulo no aria-label/title), ao lado do botão de conversas.
+
+### No lugar: versão mobile com uma opção por vez (09/12/2026)
+
+- Abaixo de 600px, a mecânica No lugar (`js/screens/activity/place.js`, `mobileView`) deixa de mostrar os quadros empilhados
+  com as opções no fim da página (~1180px de altura, e arrastar exigia rolar). Agora (~470px):
+  - a opção da vez num card grande ("3 de 8"), com as próximas empilhadas atrás;
+  - os dois quadros logo abaixo, lado a lado, como botões grandes (`.c-act-plm__target`): tocar envia a opção; arrastar o card
+    até um deles também funciona (`data-drop-place`);
+  - embaixo, a lista de cada quadro; tocar numa opção devolve ela para a vez (até conferir).
+- "Confirmar" continua no rodapé; as erradas voltam para a fila e as certas travam com ✓. De 600px para cima, nada mudou.
+- `js/screens/activity.js`: o corte de 600px entrou nos `breakpoints` para a tela trocar de versão ao redimensionar.
+- CSS: bloco "No lugar, versão mobile" no fim de `css/screens/activity.css` (prefixo `c-act-plm__`).
+- Gestos no card (mesmo dia, `swipe` em place.js): o card segue o dedo; deslizar para a esquerda (mais de 25% da largura ou um
+  gesto rápido) envia para "Ajuda" e para a direita para "Prejudica", como os botões; soltar sobre um botão também envia. Durante
+  o gesto o quadro de destino se destaca e o card ganha a cor dele; sem destino, volta ao lugar.
+
+### Barra de desempenho sem pílulas e sequência em texto (09/12/2026)
+
+- Tempo, vidas, pontos e "+ pts" ficam só com ícone e texto (sem fundo, contorno e respiro), com 16px entre eles.
+- A sequência de acertos deixou de ser o selo "N SEGUIDOS" na ponta da barra (que sumia em 2 s): agora é um texto acima da
+  barra (`.c-act-hud__streak-text`, chama + "N seguidos", 12/16 700 na cor da marca), que fica até a pessoa continuar para a
+  próxima mecânica (ou errar, que zera a sequência). `js/screens/activity/parts.js`, `hud()`.
+- Ajustes (mesmo dia): o "N seguidos" sai com fade ao tocar no botão principal do rodapé (próxima etapa ou próxima mecânica;
+  `dismissStreak`, ligado em `activity.js`) e volta com o número novo se o toque for um acerto; fica centralizado no
+  preenchimento da barra (caixa com `min-width: var(--pct)`), encostado à esquerda enquanto o preenchimento é menor que o
+  texto; a chama tremula (`act-flame`) e alterna entre amarelo e laranja (desligado com movimento reduzido).

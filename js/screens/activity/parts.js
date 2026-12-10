@@ -5,6 +5,7 @@ import { cx, esc, norm, range } from '../../core/dom.js';
 import { icon, hasIcon } from '../../core/icons.js';
 import { lpIcon } from '../../core/lp-icons.js';
 import { pill } from '../../components/badges.js';
+import { pts } from './gain.js';
 import { searchField } from '../../components/search.js';
 import { feedback } from '../../components/feedback.js';
 import { button, buttonIcon } from '../../components/button.js';
@@ -383,8 +384,16 @@ export const moreSheet = state => (state.moreOpen
 /** Última sequência mostrada: o selo só "pula" quando ela muda (a tela é refeita a cada resposta). */
 let lastStreak = 0;
 let streakAt = 0;
-/** Tempo que o selo da sequência fica na tela (expande, mostra e retrai). */
-const STREAK_MS = 2000;
+/** Texto da sequência (09/12/2026): aparece a cada novo acerto da sequência e fica até a pessoa tocar no botão principal do
+    rodapé (próxima etapa da mecânica ou próxima mecânica) ou mudar de mecânica; aí sai com uma transição curta. */
+let streakView = null;
+let streakShown = 0;     // número mostrado (para o texto que está saindo)
+let streakHide = false;  // pedido de saída (botão principal do rodapé)
+let streakOutAt = 0;     // quando começou a sair
+const STREAK_OUT = 300;
+/** O botão principal do rodapé foi tocado: o "N seguidos" sai na próxima renderização (activity.js, onMount). Se o mesmo toque
+    aumentar a sequência (resposta certa), o texto volta com o número novo. */
+export const dismissStreak = () => { streakHide = true; };
 /** Barra: cresce do valor anterior ao novo em BAR_MS (ease-in-out). A tela pode ser refeita no meio; a animação continua. */
 const BAR_MS = 700;
 let lastBar = 0;
@@ -400,19 +409,30 @@ export function hud(state, { side, elapsed, timer, progress = 0 }) {
   // Selo da sequência, em sequência com a barra (27/11/2026): a barra cresce e termina; só então o selo nasce na ponta, expande,
   // fica um tempo e encolhe até sumir (2 s). Aparece a cada novo acerto da sequência (a partir de 2). A tela pode ser refeita
   // nesse tempo; o selo continua de onde estava (animation-delay negativo).
+  // 09/12/2026: sem o selo; a sequência vira um texto acima da barra ("🔥 6 seguidos"), que entra depois de a barra crescer e
+  // fica até a pessoa continuar para a próxima mecânica (ou errar, que zera a sequência).
   if (state.streak !== lastStreak) {
     lastStreak = state.streak;
     streakAt = state.streak > 1 ? Date.now() + (grow ? BAR_MS - barSince : 0) : 0;
+    streakView = state.streak > 1 ? state.view : null;
+    if (state.streak > 1) { streakShown = state.streak; streakHide = false; streakOutAt = 0; }
   }
-  const since = streakAt ? Date.now() - streakAt : Infinity; // negativo: ainda esperando a barra terminar
-  const showStreak = state.streak > 1 && since < STREAK_MS;
+  if (streakView !== null && (streakHide || streakView !== state.view || state.streak < 2)) {
+    streakView = null;
+    streakOutAt = Date.now();
+  }
+  streakHide = false;
+  const since = streakAt ? Date.now() - streakAt : 0; // negativo: ainda esperando a barra terminar
+  const showStreak = streakView !== null;
+  const outSince = streakOutAt ? Date.now() - streakOutAt : Infinity;
+  const leaving = !showStreak && outSince < STREAK_OUT && streakShown > 1;
   const done = ORDER.filter(id => state.status[id] === 'done').length;
   const low = timer != null && timer <= 5;
   const timerPill = timer == null ? '' : pill({ color: low ? 'red' : 'grey', outline: true, iconName: 'clock', className: 'c-act-hud__timer',
     html: `<span data-tick="quiz">${clock2(Math.max(0, timer))}</span>`, attrs: { title: 'Tempo restante', 'data-tick-box': 'quiz' } });
   const elapsedPill = elapsed == null ? '' : pill({ color: 'grey', outline: true, iconName: 'clock',
     html: `<span data-tick="elapsed">${clock2(elapsed)}</span>`, attrs: { title: 'Tempo decorrido' } });
-  const gain = state.gain ? pill({ color: 'green', outline: true, iconName: 'star', label: `+ ${state.gain} pts`,
+  const gain = state.gain ? pill({ color: 'green', outline: true, iconName: 'star', label: `+ ${pts(state.gain)} pts`,
     className: cx('c-act-hud__gain', fx(state, 'gain') && 'is-in'), attrs: { 'aria-live': 'polite' } }) : '';
   // Mobile e tablet: o botão de menu (abre a lista de atividades no bottom sheet) à esquerda da barra e o fechar à direita, no
   // mesmo modelo do « e do X do desktop.
@@ -420,7 +440,7 @@ export function hud(state, { side, elapsed, timer, progress = 0 }) {
   // por 2 s (expande e retrai); no lugar da pílula com a chama.
   const track = `<div class="${cx('c-act-hud__track', grow && 'is-grow')}" style="--pct:${pct}%;--from:${barFrom}%${grow ? `;--bar-delay:-${barSince}ms` : ''}">
         ${progressBar({ value: pct, label: 'Progresso da atividade', valueText: `${pct}% da atividade`, className: 'c-act-hud__bar' })}
-        ${showStreak ? `<span class="c-act-hud__streakbadge" role="status" title="Sequência de acertos" style="animation-delay:${-since}ms">${lpIcon('flame', 12)}<span class="c-act-hud__streaktext">${state.streak} seguidos</span></span>` : ''}
+        ${showStreak || leaving ? `<span class="${cx('c-act-hud__streak-text', leaving && 'is-out')}" ${leaving ? 'aria-hidden="true"' : 'role="status"'} title="Sequência de acertos" style="animation-delay:${leaving ? -outSince : -since}ms"><span class="c-act-hud__flame">${lpIcon('flame', 16)}</span>${showStreak ? state.streak : streakShown} seguidos</span>` : ''}
       </div>`;
   // Mobile e tablet (08/12/2026): a barra de progresso fica na primeira linha, entre o botão de atividades e o som; as pílulas,
   // na linha de baixo. Desktop: a barra dentro da barra de desempenho, como antes.
@@ -432,7 +452,7 @@ export function hud(state, { side, elapsed, timer, progress = 0 }) {
         ${elapsedPill}${timerPill}
         ${/* Vidas (27/11/2026: em todas as larguras, como no mobile): uma pílula só, com o coração e o número ("♥ 3"). */ ''}
         ${pill({ color: 'grey', outline: true, className: cx('c-act-hud__lives-count', state.lives <= 1 && 'is-low'), html: `${icon('heart', 16)}<span>${state.lives}</span>`, attrs: { title: 'Vidas', role: 'img', 'aria-label': `${state.lives} de 3 vidas` } })}
-        ${pill({ color: 'system', outline: true, iconName: 'star', html: `<span data-pts>${state.gainFrom ?? state.xp}</span> pts`, attrs: { title: 'Pontos' } })}
+        ${pill({ color: 'system', outline: true, iconName: 'star', html: `<span data-pts>${pts(state.gainFrom ?? state.xp)}</span> pts`, attrs: { title: 'Pontos' } })}
         ${gain}
       </div>
     </section>

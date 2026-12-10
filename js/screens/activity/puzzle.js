@@ -1,5 +1,6 @@
 /* 9. Quebra-cabeça: a capa do curso em 12 peças (4 x 3). Toca em duas peças (ou arrasta uma sobre a outra) para trocá-las;
-   peça no lugar certo trava com ✓. "Segure para espiar" mostra a imagem inteira; "Encaixar uma" custa 15 moedas.
+   peça no lugar certo trava com ✓. "Encaixar uma" custa 15 moedas (09/12/2026: sem "Segure para espiar" e "Reembaralhar").
+   Durante a montagem o rodapé mostra só o selo da troca; o "Ver explicação" aparece quando a última peça é encaixada.
    Imagem completa: +220 pts, +55 moedas. O tempo corre na barra de desempenho. */
 
 import { cx } from '../../core/dom.js';
@@ -42,7 +43,6 @@ function view(state) {
     <div class="c-act-card__center">
       <div class="${cx('c-act-puz__board', z.done && 'is-done', z.done && fx(state, 'puzSnap') && 'is-glow')}" data-puz-board>
         <div class="c-act-puz__grid">${cells}</div>
-        <div class="c-act-puz__peek" aria-hidden="true" style="background-image:url('${Z.image}')"></div>
         ${/* Imagem montada: o botão de expandir, como nas imagens do Quiz (07/12/2026). */ z.done ? expandButton({ src: Z.image, alt: 'Imagem do curso LGPD Descomplicada' }) : ''}
       </div>
     </div>
@@ -87,7 +87,6 @@ const actions = {
     ctx.state.coins -= Z.hintCost;
     swap(ctx, z.order.indexOf(target), target, true);
   },
-  puzShuffle: ctx => { sfx('flip'); upd(ctx, 'puz', z => ({ order: scramble(z.order), sel: null, msg: null })); },
 };
 
 function mount(ctx) {
@@ -99,11 +98,6 @@ function mount(ctx) {
     ghostClass: 'c-act-ghost--piece',
     hoverSound: true,
   });
-  // "Segure para espiar": mostra a imagem inteira enquanto o botão estiver pressionado.
-  const peek = on => ctx.root.querySelector('[data-puz-board]')?.classList.toggle('is-peek', on);
-  ctx.listen('pointerdown', e => { if (e.target.closest('[data-peek]')) peek(true); }, ctx.root);
-  ctx.listen('pointerup', () => peek(false), window);
-  ctx.listen('pointercancel', () => peek(false), window);
 }
 
 function tick(ctx) {
@@ -114,13 +108,11 @@ function tick(ctx) {
   if (t) t.textContent = `${String(Math.floor(z.sec / 60)).padStart(2, '0')}:${String(z.sec % 60).padStart(2, '0')}`;
 }
 
-/** Ajudas no rodapé: Segure para espiar (o toque é tratado em mount: [data-peek]), Encaixar uma e Reembaralhar. */
+/** Ajuda no rodapé: Encaixar uma. */
 function aux(state) {
   const z = state.puz;
   return [
-    { icon: 'eye', label: 'Segure para espiar', data: { peek: '' } },
     { icon: 'help-circle', action: 'puzHint', disabled: z.done || state.coins < Z.hintCost, label: `Encaixar uma · ${Z.hintCost} moedas` },
-    { icon: 'shuffle', label: 'Reembaralhar', action: 'puzShuffle', disabled: z.done },
   ];
 }
 
@@ -131,7 +123,7 @@ export default {
   init,
   view,
   actions,
-  footer: s => (s.puz.msg ? { ...defaultFooter(s), ...verdict(s.puz.msg.ok, { title: s.puz.done ? 'Concluído!' : undefined, why: s.puz.msg.t }) } : null),
+  footer: s => (s.puz.msg ? { ...defaultFooter(s), ...verdict(s.puz.msg.ok, s.puz.done ? { title: 'Concluído!', why: s.puz.msg.t } : {}) } : null),
   mount,
   tick,
   elapsed: s => s.puz.sec,
